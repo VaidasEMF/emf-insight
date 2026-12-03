@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session
 
+from copy import deepcopy
+
 from auth.dependencies import (
     get_current_user,
     get_db,
@@ -11,6 +13,7 @@ from models.property import Property
 from models.property_health_record import PropertyHealthRecord
 from models.assessment import Assessment
 from models.home_deeper_analysis import HomeDeeperAnalysis
+from models.report import Report
 from engine.deeper_analysis_pdf import (
     build_deeper_analysis_pdf,
 )
@@ -295,6 +298,100 @@ professional_project.id AS matched_professional_project_id,
         "properties": list(properties.values()),
     }
 
+# ==================================================
+# HOME WELLNESS — MY PROPERTIES
+# ==================================================
+
+@router.get("/home/properties/mine")
+def get_my_home_properties(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if getattr(current_user, "role", None) == "professional":
+        raise HTTPException(
+            status_code=403,
+            detail="Home Wellness account required",
+        )
+
+    property_records = (
+        db.query(Property)
+        .filter(Property.owner_user_id == current_user.id)
+        .order_by(Property.created_at.desc())
+        .all()
+    )
+
+    result = []
+
+    for property_record in property_records:
+
+        home_projects = (
+            db.query(Project)
+            .filter(
+                Project.property_id == property_record.id,
+                Project.user_id == current_user.id,
+            )
+            .order_by(Project.created_at.desc())
+            .all()
+        )
+
+        home_projects = [
+            project
+            for project in home_projects
+            if (
+                (project.data or {}).get("type")
+                or (project.data or {}).get("projectType")
+                or (project.data or {}).get("project_type")
+            ) == "home"
+        ]
+
+        if not home_projects:
+            continue
+
+        health_record = (
+            db.query(PropertyHealthRecord)
+            .filter(
+                PropertyHealthRecord.property_id == property_record.id
+            )
+            .first()
+        )
+
+        result.append({
+            "property_id": property_record.property_uid,
+            "property_reference": property_record.property_reference,
+            "name": property_record.name,
+            "property_type": property_record.property_type,
+            "country": property_record.country,
+            "city": property_record.city,
+            "address": property_record.address,
+            "postal_code": property_record.postal_code,
+            "unit": property_record.unit,
+            "property_health_record_id": (
+                health_record.phr_uid if health_record else None
+            ),
+            "phr_reference": (
+                health_record.phr_reference if health_record else None
+            ),
+            "projects": [
+                {
+                    "id": project.id,
+                    "name": project.name,
+                    "created_at": (
+                        project.created_at.isoformat()
+                        if project.created_at else None
+                    ),
+                    "updated_at": (
+                        project.updated_at.isoformat()
+                        if project.updated_at else None
+                    ),
+                }
+                for project in home_projects
+            ],
+        })
+
+    return {
+        "success": True,
+        "properties": result,
+    }
 
 # =====================
 # CREATE PROJECT
@@ -382,10 +479,16 @@ def create_project(
                 property_record = Property(
                     property_uid=property_uid,
                     owner_user_id=current_user.id,
-                    name=project_name,
+                    name=(
+                        project_data.get("propertyName")
+                        or project_name
+                    ),
                     address=project_data.get("address"),
                     country=project_data.get("country"),
                     city=project_data.get("city"),
+                    property_type=project_data.get("propertyType"),
+                    postal_code=project_data.get("postalCode"),
+                    unit=project_data.get("unit"),
                 )
 
                 db.add(property_record)
@@ -499,17 +602,6 @@ def create_project(
         db.rollback()
         raise
 
-    print(
-        "PROJECT CREATED",
-        {
-            "project_id": project.id,
-            "name": project.name,
-            "type": project.data.get("type"),
-            "property_id": project.data.get("propertyId"),
-            "phr_id": project.data.get("propertyHealthRecordId"),
-            "assessment_id": project.data.get("assessmentId"),
-        }
-    )
 
     return {
         "project_id": project.id,
@@ -722,9 +814,15 @@ def get_project(
                 response["property"] = {
                     "id": property_record.property_uid,
                     "propertyReference": property_record.property_reference,
+                    "isOwner": (
+                        property_record.owner_user_id == current_user.id
+                    ),
                     "name": property_record.name,
+                    "propertyType": property_record.property_type,
                     "address": property_record.address,
+                    "unit": property_record.unit,
                     "city": property_record.city,
+                    "postalCode": property_record.postal_code,
                     "country": property_record.country,
                     "createdAt": (
                         property_record.created_at.isoformat()
@@ -904,6 +1002,34 @@ def create_measurement_cycle(
             )
 
         # =====================
+        # REQUIRE FIRST ANALYSIS FOR FOLLOW-UP CYCLES
+        # =====================
+
+        previous_cycle_exists = (
+            db.query(MeasurementCycle.id)
+            .filter(
+                MeasurementCycle.project_id == project_id
+            )
+            .first()
+        )
+
+        if previous_cycle_exists:
+
+            first_analysis_exists = db.query(HomeDeeperAnalysis).filter(
+                HomeDeeperAnalysis.project_id == project_id,
+                HomeDeeperAnalysis.property_id == property_record.id,
+                HomeDeeperAnalysis.property_health_record_id == health_record.id,
+                HomeDeeperAnalysis.credit_product_key == "home_deeper_first",
+            ).first()
+
+            if not first_analysis_exists:
+                raise HTTPException(
+                    403,
+                    "Complete your first Deeper Understanding analysis "
+                    "before starting a Follow-up Measurement Cycle",
+                )
+
+        # =====================
         # VALIDATE ALL PROPERTY FLOORS
         # =====================
 
@@ -981,18 +1107,28 @@ def create_measurement_cycle(
             })
 
         # =====================
-        # NEXT PROPERTY CYCLE NUMBER
+        # NEXT PROJECT CYCLE NUMBER
         # =====================
 
         max_cycle_number = (
             db.query(func.max(MeasurementCycle.cycle_number))
             .filter(
-                MeasurementCycle.property_id == property_record.id
+                MeasurementCycle.project_id == project_id
             )
             .scalar()
         )
 
         next_cycle_number = (max_cycle_number or 0) + 1
+
+        print(
+            "[CYCLE NUMBER DEBUG]",
+            {
+                "project_id": project_id,
+                "property_id": property_record.id,
+                "max_cycle_number": max_cycle_number,
+                "next_cycle_number": next_cycle_number,
+            },
+        )
 
         # =====================
         # CREATE MEASUREMENT CYCLE
@@ -1014,6 +1150,52 @@ def create_measurement_cycle(
         # CREATE CYCLE FLOORS
         # =====================
 
+        previous_cycle_floors = []
+
+        if next_cycle_number > 1:
+            previous_cycle = (
+                db.query(MeasurementCycle)
+                .filter(
+                    MeasurementCycle.project_id == project_id,
+                    MeasurementCycle.cycle_number == max_cycle_number,
+                )
+                .first()
+            )
+
+            if not previous_cycle:
+                raise HTTPException(
+                    409,
+                    "Previous Measurement Cycle not found",
+                )
+
+            previous_cycle_floors = (
+                db.query(MeasurementCycleFloor)
+                .filter(
+                    MeasurementCycleFloor.measurement_cycle_id
+                    == previous_cycle.id
+                )
+                .all()
+            )
+
+            if not previous_cycle_floors:
+                raise HTTPException(
+                    409,
+                    "Previous Measurement Cycle has no linked floors",
+                )
+
+            previous_floor_map = {
+                str(item.floor_id): str(item.plan_version_id)
+                for item in previous_cycle_floors
+            }
+
+            validated_floors = [
+                {
+                    "floor_id": floor_id,
+                    "plan_version_id": previous_floor_map[floor_id],
+                }
+                for floor_id in previous_floor_map
+            ]
+
         for floor_data in validated_floors:
 
             db.add(
@@ -1024,18 +1206,84 @@ def create_measurement_cycle(
                 )
             )
 
-                    # =====================
-        # CREATE INITIAL CYCLE DATA
         # =====================
+        # CREATE CYCLE DATA
+        # =====================
+
+        if next_cycle_number == 1:
+
+            # FIRST CYCLE — EMPTY INITIAL SNAPSHOT
+
+            cycle_snapshot = {
+                "schemaVersion": 1,
+                "floors": {},
+            }
+
+        else:
+
+            # FOLLOW-UP CYCLE — COPY PREVIOUS SNAPSHOT
+
+            previous_cycle_data = (
+                db.query(MeasurementCycleData)
+                .filter(
+                    MeasurementCycleData.measurement_cycle_id
+                    == previous_cycle.id
+                )
+                .first()
+            )
+
+            if not previous_cycle_data:
+                raise HTTPException(
+                    409,
+                    "Previous Measurement Cycle data not found",
+                )
+
+            if previous_cycle_data.schema_version != 1:
+                raise HTTPException(
+                    422,
+                    "Unsupported previous Measurement Cycle schema version",
+                )
+
+            previous_snapshot = previous_cycle_data.data
+
+            if not isinstance(previous_snapshot, dict):
+                raise HTTPException(
+                    422,
+                    "Invalid previous Measurement Cycle snapshot",
+                )
+
+            previous_snapshot_floors = previous_snapshot.get("floors")
+
+            if not isinstance(previous_snapshot_floors, dict):
+                raise HTTPException(
+                    422,
+                    "Previous Measurement Cycle floors are invalid",
+                )
+
+            expected_floor_ids = {
+                str(item["floor_id"])
+                for item in validated_floors
+            }
+
+            saved_floor_ids = {
+                str(floor_id)
+                for floor_id in previous_snapshot_floors.keys()
+            }
+
+            if saved_floor_ids != expected_floor_ids:
+                raise HTTPException(
+                    409,
+                    "Previous Measurement Cycle snapshot floors "
+                    "do not match its linked floors",
+                )
+
+            cycle_snapshot = deepcopy(previous_snapshot)
 
         db.add(
             MeasurementCycleData(
                 measurement_cycle_id=cycle.id,
                 schema_version=1,
-                data={
-                    "schemaVersion": 1,
-                    "floors": {},
-                },
+                data=cycle_snapshot,
             )
         )
 
@@ -1544,6 +1792,143 @@ def get_active_measurement_cycle_data(
         db.rollback()
         raise
 
+
+# =================================================
+# GET SPECIFIC MEASUREMENT CYCLE DATA
+# READ ONLY — HISTORICAL CYCLE ACCESS
+# =================================================
+
+@router.get("/project/{project_id}/measurement-cycles/{cycle_id}/data")
+def get_measurement_cycle_data(
+    project_id: int,
+    cycle_id: int,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        # FIND PROJECT
+        project = (
+            db.query(Project)
+            .filter(Project.id == project_id)
+            .first()
+        )
+
+        if not project:
+            raise HTTPException(
+                status_code=404,
+                detail="Project not found",
+            )
+
+        # OWNERSHIP CHECK
+        if project.user_id != current_user.id:
+            raise HTTPException(
+                status_code=403,
+                detail="Forbidden",
+            )
+
+        # HOME PROJECT VALIDATION
+        project_data = project.data or {}
+
+        if not isinstance(project_data, dict):
+            raise HTTPException(
+                status_code=422,
+                detail="Invalid project data",
+            )
+
+        if project_data.get("type") != "home":
+            raise HTTPException(
+                status_code=400,
+                detail="Measurement Cycles are available only for Home Wellness projects",
+            )
+
+        # FIND REQUESTED CYCLE
+        cycle = (
+            db.query(MeasurementCycle)
+            .filter(
+                MeasurementCycle.id == cycle_id,
+                MeasurementCycle.project_id == project_id,
+            )
+            .first()
+        )
+
+        if not cycle:
+            raise HTTPException(
+                status_code=404,
+                detail="Measurement Cycle not found",
+            )
+
+        # LOAD CYCLE SNAPSHOT
+        cycle_data = (
+            db.query(MeasurementCycleData)
+            .filter(
+                MeasurementCycleData.measurement_cycle_id == cycle.id
+            )
+            .first()
+        )
+
+        if not cycle_data:
+            raise HTTPException(
+                status_code=404,
+                detail="Measurement Cycle data not found",
+            )
+
+        if cycle_data.schema_version != 1:
+            raise HTTPException(
+                status_code=422,
+                detail="Unsupported Measurement Cycle schema version",
+            )
+
+        if not isinstance(cycle_data.data, dict):
+            raise HTTPException(
+                status_code=422,
+                detail="Invalid Measurement Cycle data",
+            )
+
+        # LOAD LINKED FLOORS
+        cycle_floors = (
+            db.query(MeasurementCycleFloor)
+            .filter(
+                MeasurementCycleFloor.measurement_cycle_id == cycle.id
+            )
+            .order_by(MeasurementCycleFloor.id.asc())
+            .all()
+        )
+
+        return {
+            "status": "ok",
+            "project_id": project_id,
+            "read_only": True,
+            "cycle": {
+                "cycle_id": cycle.id,
+                "cycle_uid": cycle.cycle_uid,
+                "cycle_number": cycle.cycle_number,
+                "cycle_status": cycle.status,
+                "started_at": cycle.started_at,
+                "completed_at": cycle.completed_at,
+                "floors": [
+                    {
+                        "floor_id": floor.floor_id,
+                        "plan_version_id": floor.plan_version_id,
+                    }
+                    for floor in cycle_floors
+                ],
+            },
+            "cycle_data": {
+                "schema_version": cycle_data.schema_version,
+                "data": cycle_data.data,
+                "created_at": cycle_data.created_at,
+                "updated_at": cycle_data.updated_at,
+            },
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        db.rollback()
+        raise
+
+
 # =================================================
 # PREVIEW ACTIVE MEASUREMENT CYCLE COMPLETION
 # READ ONLY
@@ -1620,6 +2005,14 @@ def preview_active_measurement_cycle_completion(
             .all()
         )
 
+        cycle_floors_payload = [
+            {
+                "floor_id": str(item.floor_id),
+                "plan_version_id": str(item.plan_version_id),
+            }
+            for item in cycle_floors
+        ]
+
         expected_floor_ids = {
             str(item.floor_id)
             for item in cycle_floors
@@ -1632,6 +2025,7 @@ def preview_active_measurement_cycle_completion(
                     "cycle_id": cycle.id,
                     "cycle_number": cycle.cycle_number,
                     "cycle_status": cycle.status,
+                    "floors": cycle_floors_payload,
                 },
                 "completion": {
                     "eligible": False,
@@ -1656,6 +2050,7 @@ def preview_active_measurement_cycle_completion(
                     "cycle_id": cycle.id,
                     "cycle_number": cycle.cycle_number,
                     "cycle_status": cycle.status,
+                    "floors": cycle_floors_payload,
                 },
                 "completion": {
                     "eligible": False,
@@ -1698,6 +2093,7 @@ def preview_active_measurement_cycle_completion(
                     "cycle_id": cycle.id,
                     "cycle_number": cycle.cycle_number,
                     "cycle_status": cycle.status,
+                    "floors": cycle_floors_payload,
                 },
                 "completion": {
                     "eligible": False,
@@ -1720,6 +2116,7 @@ def preview_active_measurement_cycle_completion(
                 "cycle_uid": cycle.cycle_uid,
                 "cycle_number": cycle.cycle_number,
                 "cycle_status": cycle.status,
+                "floors": cycle_floors_payload,
             },
             "completion": completion,
             "read_only": True,
@@ -3084,6 +3481,253 @@ def get_home_deeper_analyses(
         ],
     }
 
+    # ==================================================
+# LIST PROPERTY HOME DEEPER ANALYSES
+# ==================================================
+
+
+@router.get("/property/{property_uid}/deeper-analyses")
+def get_property_home_deeper_analyses(
+    property_uid: str,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    # =====================
+    # LOAD PROPERTY BY PUBLIC UID
+    # =====================
+
+    property_record = (
+        db.query(Property)
+        .filter(
+            Property.property_uid == property_uid,
+            Property.owner_user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if not property_record:
+        raise HTTPException(
+            status_code=404,
+            detail="Property not found",
+        )
+
+    # =====================
+    # LOAD PROPERTY ANALYSES
+    # =====================
+
+    analyses = (
+        db.query(HomeDeeperAnalysis)
+        .filter(
+            HomeDeeperAnalysis.property_id == property_record.id,
+        )
+        .order_by(
+            HomeDeeperAnalysis.created_at.desc(),
+            HomeDeeperAnalysis.id.desc(),
+        )
+        .all()
+    )
+
+    return {
+        "status": "ok",
+        "property_uid": property_record.property_uid,
+        "property_health_record_id": (
+            property_record.health_record.id
+            if property_record.health_record
+            else None
+        ),
+        "total": len(analyses),
+        "analyses": [
+            {
+                "analysis_id": item.id,
+                "project_id": item.project_id,
+                "property_id": item.property_id,
+                "property_health_record_id": (
+                    item.property_health_record_id
+                ),
+                "measurement_cycle_id": item.measurement_cycle_id,
+                "measurement_cycle_number": (
+                    item.measurement_cycle_number
+                ),
+                "coverage_percent": item.coverage_percent,
+                "credit_used": item.credit_product_key,
+                "analysis": item.analysis_data,
+                "warnings": item.warnings or [],
+                "created_at": (
+                    item.created_at.isoformat()
+                    if item.created_at else None
+                ),
+            }
+            for item in analyses
+        ],
+    }
+
+# ==================================================
+# UPDATE PROPERTY PROFILE
+# ==================================================
+
+@router.patch("/property/{property_uid}")
+def update_property_profile(
+    property_uid: str,
+    payload: dict,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    # ======================================
+    # LOAD PROPERTY AND VERIFY OWNERSHIP
+    # ======================================
+
+    property_record = (
+        db.query(Property)
+        .filter(
+            Property.property_uid == property_uid,
+            Property.owner_user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if not property_record:
+        raise HTTPException(
+            status_code=404,
+            detail="Property not found",
+        )
+
+    # ======================================
+    # ALLOWED PROPERTY FIELDS
+    # ======================================
+
+    field_mapping = {
+        "name": "name",
+        "propertyType": "property_type",
+        "country": "country",
+        "city": "city",
+        "postalCode": "postal_code",
+        "address": "address",
+        "unit": "unit",
+    }
+
+    unknown_fields = (
+        set(payload.keys())
+        - set(field_mapping.keys())
+        - {"projectId"}
+    )
+
+    if unknown_fields:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported Property fields",
+        )
+
+    required_fields = [
+        "name",
+        "propertyType",
+        "country",
+        "city",
+    ]
+
+    missing_fields = [
+        field
+        for field in required_fields
+        if not isinstance(payload.get(field), str)
+        or not payload[field].strip()
+    ]
+
+    if missing_fields:
+        raise HTTPException(
+            status_code=400,
+            detail="Required Property fields are missing",
+        )
+
+        # ======================================
+    # LOAD AND VERIFY RELATED HOME PROJECT
+    # ======================================
+
+    project_id = payload.get("projectId")
+
+    if not isinstance(project_id, int) or isinstance(project_id, bool):
+        raise HTTPException(
+            status_code=400,
+            detail="Valid Project ID is required",
+        )
+
+    project_record = (
+        db.query(Project)
+        .filter(
+            Project.id == project_id,
+            Project.property_id == property_record.id,
+            Project.user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if not project_record:
+        raise HTTPException(
+            status_code=404,
+            detail="Related Home Project not found",
+        )
+
+    # ======================================
+    # UPDATE PROPERTY DATA
+    # ======================================
+
+    for api_field, model_field in field_mapping.items():
+
+        if api_field not in payload:
+            continue
+
+        value = payload[api_field]
+
+        if not isinstance(value, str):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid value for {api_field}",
+            )
+        setattr(
+            property_record,
+            model_field,
+            value.strip() or None,
+        )
+    # ======================================
+    # UPDATE RELATED HOME PROJECT NAME
+    # ======================================
+
+    project_record.name = property_record.name
+
+    project_data = dict(project_record.data or {})
+    project_data["name"] = property_record.name
+
+    project_record.data = project_data
+
+    try:
+        db.commit()
+        db.refresh(property_record)
+
+    except Exception:
+        db.rollback()
+        raise
+
+    # ======================================
+    # RETURN UPDATED PROPERTY
+    # ======================================
+
+    return {
+        "status": "ok",
+        "property": {
+            "id": property_record.property_uid,
+            "propertyReference": property_record.property_reference,
+            "name": property_record.name,
+            "propertyType": property_record.property_type,
+            "country": property_record.country,
+            "city": property_record.city,
+            "postalCode": property_record.postal_code,
+            "address": property_record.address,
+            "unit": property_record.unit,
+            "updatedAt": (
+                property_record.updated_at.isoformat()
+                if property_record.updated_at else None
+            ),
+        },
+    }
+
 # =====================
 # UPLOAD FLOOR PLAN
 # =====================
@@ -3572,7 +4216,11 @@ def delete_project(
     ),
 ):
 
-    project = db.query(Project).filter(Project.id == project_id).first()
+    project = (
+        db.query(Project)
+        .filter(Project.id == project_id)
+        .first()
+    )
 
     if not project:
 
@@ -3589,7 +4237,7 @@ def delete_project(
         )
 
     # =====================
-    # PROTECT PROFESSIONAL ASSESSMENT HISTORY
+    # PROTECT PROFESSIONAL PROJECTS
     # =====================
 
     professional_access = get_professional_project_access(
@@ -3599,6 +4247,7 @@ def delete_project(
     )
 
     if professional_access is not None:
+
         raise HTTPException(
             status_code=403,
             detail=(
@@ -3606,6 +4255,100 @@ def delete_project(
                 "cannot be deleted through this endpoint."
             ),
         )
+
+    # =====================
+    # PROTECT HOME PROJECT HISTORY
+    # =====================
+
+    # 1. Protect projects with Measurement Cycles
+    linked_cycle = (
+        db.query(MeasurementCycle)
+        .filter(
+            MeasurementCycle.project_id == project.id,
+        )
+        .first()
+    )
+    if linked_cycle:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "This Home Project cannot be deleted because "
+                "it contains Measurement Cycle history."
+            ),
+        )
+
+    # 2. Protect projects with Deeper Analysis
+    linked_analysis = (
+        db.query(HomeDeeperAnalysis)
+        .filter(
+            HomeDeeperAnalysis.project_id == project.id,
+        )
+        .first()
+    )
+
+    if linked_analysis:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "This Home Project cannot be deleted because "
+                "it contains Deeper Analysis history."
+            ),
+        )
+
+    # 3. Protect projects with Reports
+    linked_report = (
+        db.query(Report)
+        .filter(
+            Report.project_id == project.id,
+        )
+        .first()
+    )
+
+    if linked_report:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "This Project cannot be deleted because "
+                "it contains Reports."
+            ),
+        )
+
+    # 4. Inspect linked Assessments
+    linked_assessments = (
+        db.query(Assessment)
+        .filter(
+            Assessment.project_id == project.id,
+        )
+        .all()
+    )
+
+    for assessment in linked_assessments:
+
+        is_empty_home_draft = (
+            assessment.assessment_type == "home"
+            and assessment.status == "draft"
+            and assessment.professional_request_id is None
+            and assessment.professional_request_contact_id is None
+            and assessment.professional_user_id is None
+            and assessment.assessment_data == {}
+        )
+
+        if not is_empty_home_draft:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "This Home Project cannot be deleted because "
+                    "it contains Assessment history."
+                ),
+            )
+
+    # 5. Delete only empty automatic Home Draft Assessments
+    for assessment in linked_assessments:
+        db.delete(assessment)
+
+    # =====================
+    # DELETE PROJECT
+    # =====================
 
     db.delete(project)
 

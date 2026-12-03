@@ -148,8 +148,6 @@
 
     window.openHomeWellnessProject = async function (projectId) {
 
-        alert("HOME WELLNESS PROJECT FUNCTION");
-
         console.log("[HOME PROJECT OPEN START]", projectId);
 
         console.log("[HOME LOADING] ELEMENT CHECK",

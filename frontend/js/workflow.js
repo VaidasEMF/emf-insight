@@ -37,6 +37,94 @@ function updateHomeWorkflow() {
         return;
     }
 
+    // =====================
+    // HOME WORKFLOW MODE
+    // =====================
+
+    const workflowType =
+        project.homeWorkflow?.type || "not_selected";
+
+    const hasSelectedWorkflow =
+        ["simple_report", "guided_measurement"]
+            .includes(workflowType);
+
+
+
+    const businessModeItem =
+        document.getElementById(
+            "workspaceBusinessCurrentModeItem"
+        );
+
+    const businessModeDivider =
+        document.getElementById(
+            "workspaceBusinessCurrentModeDivider"
+        );
+
+    if (businessModeItem) {
+        businessModeItem.style.display = "none";
+    }
+
+    if (businessModeDivider) {
+        businessModeDivider.style.display = "none";
+    }
+
+    // Change Mode button
+    const changeModeButton =
+        document.getElementById(
+            "homeWorkflowChangeModeButton"
+        );
+
+    if (changeModeButton) {
+        changeModeButton.style.display =
+            project.type === "home" && hasSelectedWorkflow
+                ? "inline-flex"
+                : "none";
+    }
+
+    // Current workflow label
+    const workflowModeLabel =
+        document.getElementById(
+            "homeWorkflowModeLabel"
+        );
+
+    if (workflowModeLabel) {
+
+        workflowModeLabel.textContent =
+            workflowType === "simple_report"
+                ? "Simple Property Report"
+                : workflowType === "guided_measurement"
+                    ? "Guided Measurement"
+                    : "";
+
+        workflowModeLabel.style.whiteSpace = "nowrap";
+        workflowModeLabel.style.lineHeight = "1.2";
+        workflowModeLabel.style.textAlign = "left";
+
+        workflowModeLabel.style.display =
+            project.type === "home" && hasSelectedWorkflow
+                ? "inline-flex"
+                : "none";
+    }
+
+    if (workflowModeLabel) {
+        workflowModeLabel.textContent =
+            workflowType === "simple_report"
+                ? "Simple Property Report"
+                : workflowType === "guided_measurement"
+                    ? "Guided Measurement"
+                    : "";
+
+        workflowModeLabel.style.whiteSpace = "nowrap";
+        workflowModeLabel.style.flex = "0 0 auto";
+        workflowModeLabel.style.minWidth = "max-content";
+
+        workflowModeLabel.style.display =
+            project.type === "home" && hasSelectedWorkflow
+                ? "inline-flex"
+                : "none";
+    }
+
+
 
     // =====================
     // CURRENT FLOOR
@@ -91,6 +179,57 @@ function updateHomeWorkflow() {
 
     const hasLifestyle =
         lifestyleAreas.length > 0;
+
+    // ================================
+    // GUIDED MEASUREMENT PANEL
+    // ================================
+
+    const guidedPanel =
+        document.getElementById("homeGuidedRightPanel");
+
+    const canvasArea =
+        document.querySelector(".canvas-area");
+
+    const isGuidedMode =
+        workflowType === "guided_measurement";
+
+    const canOpenGuidedPanel =
+        isGuidedMode &&
+        hasScale &&
+        hasLifestyle;
+
+    if (guidedPanel) {
+        guidedPanel.style.display =
+            canOpenGuidedPanel ? "" : "none";
+    }
+
+    if (canvasArea) {
+        canvasArea.classList.toggle(
+            "home-guided-layout",
+            canOpenGuidedPanel
+        );
+    }
+
+    // Open Measurement Setup only once
+    // when the required conditions are met.
+    if (!canOpenGuidedPanel) {
+        if (guidedPanel) {
+            delete guidedPanel.dataset.setupOpenedFor;
+        }
+    } else {
+        const setupKey =
+            `${project.project_id || "project"}:${floor.id || floorIndex}`;
+
+        if (
+            guidedPanel &&
+            guidedPanel.dataset.setupOpenedFor !== setupKey &&
+            window.HomeMeasurements?.openWorkspace
+        ) {
+            window.HomeMeasurements.openWorkspace("method");
+
+            guidedPanel.dataset.setupOpenedFor = setupKey;
+        }
+    }
 
 
     // =====================
@@ -7643,3 +7782,624 @@ window.updateHomeSidebarStatus =
 window.getRoomMeasurementStats =
     getRoomMeasurementStats;
 
+
+// =====================================================
+// HOME PROJECT WORKFLOW MODE SELECTION
+// =====================================================
+
+// =====================================================
+// HOME WORKFLOW SELECTION — DYNAMIC PRICING
+// =====================================================
+
+window.loadHomeWorkflowSelectionPricing = async function () {
+
+    const simplePriceElement = document.getElementById(
+        "homeWorkflowSimpleReportPrice"
+    );
+
+    const guidedPriceElement = document.getElementById(
+        "homeWorkflowGuidedMeasurementPrice"
+    );
+
+    const unlockPriceElement = document.getElementById(
+        "homeGuidedMeasurementPrice"
+    );
+
+    const unlockButtonPriceElement =
+        document.getElementById("homeGuidedMeasurementUnlockPrice");
+
+    const currency = String(
+        window.EMF_SELECTED_CURRENCY ||
+        localStorage.getItem("emf_selected_currency") ||
+        "EUR"
+    ).toUpperCase();
+
+    const region = currency === "USD" ? "US" : "EU";
+
+    const apiBase =
+        window.location.hostname === "localhost" ||
+            window.location.hostname === "127.0.0.1"
+            ? "http://127.0.0.1:8000"
+            : "https://emf-insight.onrender.com";
+
+    try {
+
+        const response = await fetch(
+            `${apiBase}/pricing`,
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load pricing.");
+        }
+
+        const pricing = await response.json();
+
+        const products = pricing?.regions?.[region]?.products;
+
+        const simpleProduct = products?.HOME_SIMPLE_REPORT;
+        const guidedProduct = products?.HOME_MEASURE_MONTHLY;
+
+        const formatPrice = product => {
+
+            if (
+                !product ||
+                !product.available ||
+                !Number.isFinite(Number(product.price))
+            ) {
+                return "Currently unavailable";
+            }
+
+            return new Intl.NumberFormat(undefined, {
+                style: "currency",
+                currency,
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            }).format(Number(product.price));
+        };
+
+        if (simplePriceElement) {
+            simplePriceElement.textContent =
+                formatPrice(simpleProduct);
+        }
+
+        if (guidedPriceElement) {
+            guidedPriceElement.textContent =
+                formatPrice(guidedProduct);
+        }
+
+        if (unlockPriceElement) {
+            unlockPriceElement.textContent =
+                formatPrice(guidedProduct);
+        }
+
+        if (unlockButtonPriceElement) {
+            unlockButtonPriceElement.textContent =
+                guidedProduct?.available &&
+                    Number.isFinite(Number(guidedProduct.price))
+                    ? ` – ${formatPrice(guidedProduct)}/month`
+                    : "";
+        }
+
+        console.log("[HOME WORKFLOW] Pricing loaded", {
+            currency,
+            region,
+            simpleReport: simpleProduct,
+            guidedMeasurement: guidedProduct
+        });
+
+    } catch (error) {
+
+        console.error(
+            "[HOME WORKFLOW] Pricing load failed:",
+            error
+        );
+
+        if (simplePriceElement) {
+            simplePriceElement.textContent = "Price unavailable";
+        }
+
+        if (guidedPriceElement) {
+            guidedPriceElement.textContent = "Price unavailable";
+        }
+
+        if (unlockPriceElement) {
+            unlockPriceElement.textContent = "Price unavailable";
+        }
+
+        if (unlockButtonPriceElement) {
+            unlockButtonPriceElement.textContent = "";
+        }
+    }
+};
+
+window.openHomeWorkflowSelection = function (allowChange = false) {
+
+    const project = window.AppState?.project;
+
+    if (
+        window.AppMode?.current !== "home" ||
+        project?.type !== "home"
+    ) {
+        return false;
+    }
+
+    const workflowType =
+        project.homeWorkflow?.type || "not_selected";
+
+    if (!allowChange && workflowType !== "not_selected") {
+        return false;
+    }
+
+    const modal = document.getElementById(
+        "homeWorkflowSelectionModal"
+    );
+
+    if (!modal) {
+        console.error(
+            "[HOME WORKFLOW] Selection modal not found"
+        );
+        return false;
+    }
+    // Default selection: Guided Measurement.
+    delete modal.dataset.selectedMode;
+
+    const openButton = document.getElementById(
+        "homeWorkflowOpenButton"
+    );
+
+    if (openButton) {
+        openButton.disabled = true;
+        openButton.textContent = "Open";
+        openButton.style.opacity = "0.45";
+        openButton.style.cursor = "not-allowed";
+    }
+
+    const simpleCard = modal.querySelector(
+        '[onclick="selectHomeWorkflowMode(\'simple_report\')"]'
+    );
+
+    const guidedCard = modal.querySelector(
+        '[onclick="selectHomeWorkflowMode(\'guided_measurement\')"]'
+    );
+
+    // Selection indicators for workflow cards.
+    [simpleCard, guidedCard].forEach(card => {
+        if (!card) return;
+
+        card.style.position = "relative";
+
+        let indicator = card.querySelector(".home-workflow-selection-indicator");
+
+        if (!indicator) {
+            indicator = document.createElement("span");
+            indicator.className = "home-workflow-selection-indicator";
+
+            Object.assign(indicator.style, {
+                position: "absolute",
+                top: "16px",
+                right: "16px",
+                width: "20px",
+                height: "20px",
+                borderRadius: "50%",
+                border: "2px solid #cbd5e1",
+                background: "#ffffff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxSizing: "border-box"
+            });
+
+            const dot = document.createElement("span");
+            dot.className = "home-workflow-selection-dot";
+            Object.assign(dot.style, {
+                width: "8px",
+                height: "8px",
+                borderRadius: "50%",
+                background: "#2563eb",
+                display: "none"
+            });
+
+            indicator.appendChild(dot);
+            card.appendChild(indicator);
+        }
+    });
+
+    if (simpleCard) {
+        simpleCard.style.border = "1px solid #dbe3ee";
+        simpleCard.style.background = "#ffffff";
+    }
+
+    if (guidedCard) {
+        guidedCard.style.border = "2px solid #bfdbfe";
+        guidedCard.style.background = "#f5f9ff";
+    }
+
+    modal.style.display = "flex";
+    modal.setAttribute("aria-hidden", "false");
+
+    // Initial selection defaults to Guided Measurement.
+    // Change Mode keeps the currently active workflow selected.
+    window.selectHomeWorkflowMode(
+        allowChange ? workflowType : "guided_measurement"
+    );
+
+    // ESC closes without selecting or saving a mode.
+    modal.onkeydown = function (event) {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            window.closeHomeWorkflowSelection();
+        }
+    };
+
+    modal.setAttribute("tabindex", "-1");
+    modal.focus();
+
+    window.loadHomeWorkflowSelectionPricing();
+
+    return true;
+};
+
+window.openHomeWorkflowModeChange = function () {
+
+    const project = window.AppState?.project;
+    const workflowType = project?.homeWorkflow?.type;
+
+    if (
+        window.AppMode?.current !== "home" ||
+        project?.type !== "home" ||
+        !["simple_report", "guided_measurement"].includes(workflowType)
+    ) {
+        return false;
+    }
+
+    return window.openHomeWorkflowSelection(true);
+};
+
+
+// =====================================================
+// CLOSE WITHOUT SELECTING
+// =====================================================
+
+window.closeHomeWorkflowSelection = function () {
+
+    const modal = document.getElementById(
+        "homeWorkflowSelectionModal"
+    );
+
+    if (modal) {
+        modal.style.display = "none";
+        modal.setAttribute("aria-hidden", "true");
+
+        delete modal.dataset.selectedMode;
+        modal.onkeydown = null;
+    }
+
+    // No workflow mode is saved when closing.
+    return true;
+};
+
+
+// =====================================================
+// SELECT WORKFLOW MODE — VISUAL SELECTION ONLY
+// =====================================================
+
+window.selectHomeWorkflowMode = function (mode) {
+
+    const modal = document.getElementById(
+        "homeWorkflowSelectionModal"
+    );
+
+    if (!modal) return false;
+
+    if (
+        !["simple_report", "guided_measurement"].includes(mode)
+    ) {
+        console.error(
+            "[HOME WORKFLOW] Invalid mode:",
+            mode
+        );
+        return false;
+    }
+
+    // Store temporary selection only.
+    // Do not save the project at this stage.
+    modal.dataset.selectedMode = mode;
+
+    const simpleCard = modal.querySelector(
+        '[onclick="selectHomeWorkflowMode(\'simple_report\')"]'
+    );
+
+    const guidedCard = modal.querySelector(
+        '[onclick="selectHomeWorkflowMode(\'guided_measurement\')"]'
+    );
+
+    // Selection indicators for workflow cards.
+    [simpleCard, guidedCard].forEach(card => {
+        if (!card) return;
+
+        card.style.position = "relative";
+
+        let indicator = card.querySelector(".home-workflow-selection-indicator");
+
+        if (!indicator) {
+            indicator = document.createElement("span");
+            indicator.className = "home-workflow-selection-indicator";
+
+            Object.assign(indicator.style, {
+                position: "absolute",
+                top: "16px",
+                right: "16px",
+                width: "20px",
+                height: "20px",
+                borderRadius: "50%",
+                border: "2px solid #cbd5e1",
+                background: "#ffffff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxSizing: "border-box"
+            });
+
+            const dot = document.createElement("span");
+            dot.className = "home-workflow-selection-dot";
+            Object.assign(dot.style, {
+                width: "8px",
+                height: "8px",
+                borderRadius: "50%",
+                background: "#2563eb",
+                display: "none"
+            });
+
+            indicator.appendChild(dot);
+            card.appendChild(indicator);
+        }
+    });
+
+    // Update active selection indicators.
+    [simpleCard, guidedCard].forEach(card => {
+        if (!card) return;
+
+        const selected = card === (
+            mode === "simple_report" ? simpleCard : guidedCard
+        );
+
+        const indicator = card.querySelector(
+            ".home-workflow-selection-indicator"
+        );
+
+        const dot = indicator?.querySelector(
+            ".home-workflow-selection-dot"
+        );
+
+        if (indicator) {
+            indicator.style.borderColor = selected
+                ? "#2563eb"
+                : "#cbd5e1";
+        }
+
+        if (dot) {
+            dot.style.display = selected ? "block" : "none";
+        }
+    });
+
+    if (simpleCard) {
+        const selected = mode === "simple_report";
+        simpleCard.style.border = selected
+            ? "2px solid #2563eb"
+            : "1px solid #dbe3ee";
+        simpleCard.style.background = selected
+            ? "#eff6ff"
+            : "#ffffff";
+    }
+
+    if (guidedCard) {
+        const selected = mode === "guided_measurement";
+        guidedCard.style.border = selected
+            ? "2px solid #2563eb"
+            : "2px solid #bfdbfe";
+        guidedCard.style.background = selected
+            ? "#eff6ff"
+            : "#ffffff";
+    }
+
+    const openButton = document.getElementById(
+        "homeWorkflowOpenButton"
+    );
+
+    if (openButton) {
+        openButton.disabled = false;
+        openButton.style.opacity = "1";
+        openButton.style.cursor = "pointer";
+    }
+
+    console.log(
+        "[HOME WORKFLOW] Temporary selection:",
+        mode
+    );
+
+    return true;
+};
+
+
+// =====================================================
+// CONFIRM WORKFLOW MODE — SAVE AND OPEN
+// =====================================================
+
+window.confirmHomeWorkflowMode = async function () {
+
+    const project = window.AppState?.project;
+
+    const modal = document.getElementById(
+        "homeWorkflowSelectionModal"
+    );
+
+    if (
+        window.AppMode?.current !== "home" ||
+        project?.type !== "home"
+    ) {
+        console.error(
+            "[HOME WORKFLOW] No active Home Project"
+        );
+        return false;
+    }
+
+    const mode = modal?.dataset.selectedMode;
+
+    if (
+        !["simple_report", "guided_measurement"].includes(mode)
+    ) {
+        alert("Please select a workflow first.");
+        return false;
+    }
+
+    const previousWorkflow = project.homeWorkflow;
+
+    project.homeWorkflow = {
+        ...(previousWorkflow || {}),
+        type: mode
+    };
+
+    // Generate visible, locked measurement points when entering Guided Mode.
+    if (mode === "guided_measurement") {
+
+        const generatePoints =
+            window.HomeMeasurements?.generateLifestyleMeasurementPoints;
+
+        if (typeof generatePoints !== "function") {
+            throw new Error(
+                "Lifestyle measurement point generator is unavailable."
+            );
+        }
+
+        const lifestyleTypes = [
+            "sleep",
+            "rest",
+            "relax",
+            "work",
+            "child",
+            "bed",
+            "work_area",
+            "child_area"
+        ];
+
+        for (const floor of project.floors || []) {
+
+            for (const zone of floor.zones || []) {
+
+                const lifestyleType = zone.zoneType || zone.type;
+
+                if (!lifestyleTypes.includes(lifestyleType)) {
+                    continue;
+                }
+
+                const generatedPoints = generatePoints(zone, floor);
+
+                if (!generatedPoints.length) {
+                    continue;
+                }
+
+                const existingPoints = Array.isArray(zone.measurementPoints)
+                    ? zone.measurementPoints
+                    : [];
+
+                const existingPointsById = new Map(
+                    existingPoints.map(point => [point.id, point])
+                );
+
+                zone.measurementPoints = generatedPoints.map(generated => {
+
+                    const existing = existingPointsById.get(generated.id);
+
+                    if (existing) {
+                        return {
+                            ...generated,
+                            ...existing,
+                            x: generated.x,
+                            y: generated.y,
+                            zoneId: zone.id
+                        };
+                    }
+
+                    return {
+                        ...generated,
+                        status: "pending",
+                        measured: false,
+                        readings: {}
+                    };
+                });
+            }
+        }
+    }
+
+    const openButton = document.getElementById(
+        "homeWorkflowOpenButton"
+    );
+
+    if (openButton) {
+        openButton.disabled = true;
+        openButton.textContent = "Opening...";
+    }
+
+    try {
+
+        const saveFunction =
+            window.HomeMeasurements?.saveHomeProject;
+
+        if (typeof saveFunction !== "function") {
+            throw new Error(
+                "Home Project save function is unavailable."
+            );
+        }
+
+        const saved = await saveFunction();
+
+        if (saved === false) {
+            throw new Error(
+                "Could not save Home Project workflow mode."
+            );
+        }
+
+        if (modal) {
+            modal.style.display = "none";
+            modal.setAttribute("aria-hidden", "true");
+            delete modal.dataset.selectedMode;
+        }
+
+        window.updateHomeWorkflow?.();
+        window.updateHomeLocks?.();
+        window.requestRender?.();
+
+        console.log(
+            "[HOME WORKFLOW] Mode confirmed and saved",
+            {
+                projectId: project.project_id,
+                workflow: project.homeWorkflow
+            }
+        );
+
+        return true;
+
+    } catch (error) {
+
+        project.homeWorkflow = previousWorkflow;
+
+        console.error(
+            "[HOME WORKFLOW] Mode save failed:",
+            error
+        );
+
+        alert(
+            error.message ||
+            "Could not save your workflow selection."
+        );
+
+        if (openButton) {
+            openButton.disabled = false;
+            openButton.textContent = "Open";
+        }
+
+        return false;
+    }
+};

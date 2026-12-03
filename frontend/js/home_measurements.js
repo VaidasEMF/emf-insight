@@ -88,7 +88,6 @@
                 });
 
                 return {
-                    ...baseZone,
                     ...(existingCycleZone || {}),
                     ...baseZone,
                     measurementPoints
@@ -263,58 +262,85 @@
             return;
         }
 
+        // ================================
+        // WORKFLOW MODE
+        // ================================
 
-        // Always calculate measurement points from the current
-        // Lifestyle Area geometry.
-        const generatedPoints =
-            generateLifestyleMeasurementPoints(zone, floor);
+        const workflowType =
+            window.AppState?.project?.homeWorkflow?.type ||
+            "not_selected";
 
-        if (!generatedPoints.length) {
-            console.warn(
-                "[HOME MEASUREMENTS] No measurement points generated."
+        // Simple Report does not generate
+        // or modify measurement points.
+        if (workflowType === "simple_report") {
+
+            window.HomeMeasurements.activeLifestyleArea = zone;
+
+            console.log(
+                "[HOME MEASUREMENTS] Simple Report mode – measurement points skipped.",
+                { zoneId: zone.id }
             );
-            return;
-        }
 
-        const existingPoints = Array.isArray(zone.measurementPoints)
-            ? zone.measurementPoints
-            : [];
+        } else {
 
-        const existingPointsById = new Map(
-            existingPoints.map(point => [point.id, point])
-        );
+            // Guided Measurement keeps the existing
+            // measurement point synchronization logic.
 
-        const measurementPoints = generatedPoints.map(generated => {
-            const existing = existingPointsById.get(generated.id);
+            const generatedPoints =
+                generateLifestyleMeasurementPoints(zone, floor);
 
-            // Keep readings only if the measurement position
-            // has not changed.
-            const samePosition =
-                existing &&
-                Math.abs(Number(existing.x) - generated.x) < 0.01 &&
-                Math.abs(Number(existing.y) - generated.y) < 0.01;
-
-            if (samePosition) {
-                return {
-                    ...generated,
-                    ...existing,
-                    x: generated.x,
-                    y: generated.y,
-                    zoneId: zone.id
-                };
+            if (!generatedPoints.length) {
+                console.warn(
+                    "[HOME MEASUREMENTS] No measurement points generated."
+                );
+                return;
             }
 
-            return {
-                ...generated,
-                status: "pending",
-                measured: false,
-                readings: {}
-            };
-        });
+            const existingPoints = Array.isArray(zone.measurementPoints)
+                ? zone.measurementPoints
+                : [];
 
-        zone.measurementPoints = measurementPoints;
+            const existingPointsById = new Map(
+                existingPoints.map(point => [point.id, point])
+            );
 
-        saveHomeProject();
+            const measurementPoints = generatedPoints.map(generated => {
+                const existing = existingPointsById.get(generated.id);
+
+                const samePosition =
+                    existing &&
+                    Math.abs(Number(existing.x) - generated.x) < 0.01 &&
+                    Math.abs(Number(existing.y) - generated.y) < 0.01;
+
+                if (samePosition) {
+                    return {
+                        ...generated,
+                        ...existing,
+                        x: generated.x,
+                        y: generated.y,
+                        zoneId: zone.id
+                    };
+                }
+
+                return {
+                    ...generated,
+                    status: "pending",
+                    measured: false,
+                    readings: {}
+                };
+            });
+
+            zone.measurementPoints = measurementPoints;
+
+            saveHomeProject();
+
+            console.log("[HOME MEASUREMENTS] Measurement points synchronized", {
+                zoneId: zone.id,
+                pointCount: measurementPoints.length,
+                previousPointCount: existingPoints.length
+            });
+
+        }
 
         console.log("[HOME MEASUREMENTS] Measurement points synchronized", {
             zoneId: zone.id,
@@ -555,6 +581,10 @@
         console.log("[OPEN GUIDED AREA CALLED]", zone?.name, zone?.lifestylePreset);
 
         if (window.AppMode?.current !== HOME_MODE) return;
+        if (window.homeMeasureMonthlyActive !== true) {
+            console.log("[GUIDED] Subscription required.");
+            return;
+        }
         if (!zone) return;
 
         const floor = getHomeFloor();
@@ -1510,6 +1540,10 @@ margin-top:8px;
                 title: "Measurement Results",
                 subtitle: "Review your saved readings and measurement progress."
             },
+            historicalCycle: {
+                title: "Measurement Cycle History",
+                subtitle: "Read-only view of a previous Measurement Cycle."
+            },
             deeperUnderstanding: {
                 title: "Deeper Understanding",
                 subtitle: "Your purchased analysis, report history and repeat analysis options."
@@ -1582,6 +1616,7 @@ margin-top:8px;
             "guided",
             "completed",
             "results",
+            "historicalCycle",
             "report",
             "deeperUnderstanding",
             "deeperReport"
@@ -1654,7 +1689,242 @@ margin-top:8px;
     `)
                 .join("");
 
+            const hasGuidedSubscription =
+                window.homeMeasureMonthlyActive === true;
+
+            const unlockProject = window.AppState?.project || {};
+
+            const unlockProjectName =
+                unlockProject.name || "Current Home Project";
+
+            const unlockProjectId =
+                unlockProject.project_id ?? unlockProject.id ?? "—";
+
             content.innerHTML = `
+
+
+${!hasGuidedSubscription ? `
+    <div class="home-measurements-placeholder home-setup-compact"
+         style="
+            padding:14px;
+            background:#ffffff;
+            border:1px solid #dbeafe;
+            border-radius:14px;
+            box-shadow:0 3px 12px rgba(37,99,235,0.06);
+         ">
+
+        <!-- HEADER -->
+        <div style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+            margin-bottom:13px;
+        ">
+            <div style="
+                width:42px;
+                height:42px;
+                flex-shrink:0;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                border-radius:12px;
+                background:#eaf2ff;
+                color:#2563eb;
+                font-size:23px;
+            ">〰</div>
+
+            <div style="min-width:0;">
+                <h2 style="
+                    margin:0 0 4px;
+                    font-size:17px;
+                    line-height:1.2;
+                    color:#172554;
+                ">Unlock Guided Measurements</h2>
+
+                <p style="
+                    margin:0;
+                    font-size:11px;
+                    line-height:1.45;
+                    color:#64748b;
+                ">
+                    Get full access to the Guided Measurement workflow
+                    and continuously improve your property's EMF environment.
+                </p>
+            </div>
+        </div>
+
+        <!-- PROJECT IDENTITY -->
+        <div style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:8px;
+            padding:9px 10px;
+            margin-bottom:11px;
+            border:1px solid #dbeafe;
+            border-radius:10px;
+            background:#f8fbff;
+        ">
+            <div style="min-width:0;">
+                <div style="
+                    font-size:13px;
+                    font-weight:700;
+                    color:#1e293b;
+                    overflow-wrap:anywhere;
+                ">${unlockProjectName}</div>
+
+                <div style="
+                    display:inline-block;
+                    margin-top:3px;
+                    padding:2px 7px;
+                    border-radius:10px;
+                    background:#e5efff;
+                    color:#1d4ed8;
+                    font-size:10px;
+                    font-weight:600;
+                ">Project ID: #${unlockProjectId}</div>
+            </div>
+
+            <span style="
+                flex-shrink:0;
+                padding:5px 8px;
+                border-radius:20px;
+                background:#eaf2ff;
+                color:#315b9b;
+                font-size:10px;
+                font-weight:600;
+            ">⌖ Home Project</span>
+        </div>
+
+        <!-- PRICE -->
+        <div style="
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding:10px 12px;
+            margin-bottom:12px;
+            border-radius:10px;
+            background:#eaf2ff;
+        ">
+            <div>
+                <strong id="homeGuidedMeasurementPrice"
+                    style="
+                        font-size:27px;
+                        font-weight:800;
+                        color:#172554;
+                    ">Loading price...</strong>
+
+                <span style="font-size:11px;color:#334155;">
+                    / month
+                </span>
+            </div>
+
+            <span style="
+                padding:5px 9px;
+                border-radius:20px;
+                background:#d5e6ff;
+                color:#1d4ed8;
+                font-size:10px;
+                font-weight:700;
+            ">SUBSCRIPTION</span>
+        </div>
+
+        <!-- BENEFITS -->
+        <div style="
+            position:relative;
+            display:grid;
+            gap:9px;
+            padding:2px 3px 13px;
+        ">
+            <div style="font-size:12px;color:#27364b;">
+                <span style="color:#16a34a;font-weight:800;">✓</span>
+                Automatic measurement points
+            </div>
+
+            <div style="font-size:12px;color:#27364b;">
+                <span style="color:#16a34a;font-weight:800;">✓</span>
+                Step-by-step guided measurements
+            </div>
+
+            <div style="font-size:12px;color:#27364b;">
+                <span style="color:#16a34a;font-weight:800;">✓</span>
+                Measurement progress and coverage
+            </div>
+
+            <div style="font-size:12px;color:#27364b;">
+                <span style="color:#16a34a;font-weight:800;">✓</span>
+                Property measurement history
+            </div>
+
+            <div style="font-size:12px;color:#27364b;">
+                <span style="color:#16a34a;font-weight:800;">✓</span>
+                Access to Deeper Understanding analyses
+            </div>
+        </div>
+
+        <!-- UNLOCK BUTTON -->
+        <button
+    type="button"
+    id="homeGuidedMeasurementUnlock"
+    class="home-measurement-continue"
+    style="
+        width:100%;
+        padding:12px 8px;
+        border:0;
+        border-radius:9px;
+        font-size:12px;
+        font-weight:700;
+        background:#0752bd;
+        color:#ffffff;
+    "
+>
+    Unlock Guided Measurements
+    <span id="homeGuidedMeasurementUnlockPrice"></span>
+</button>
+
+        <!-- LEARN MORE -->
+        <details style="
+            margin-top:11px;
+            border:1px solid #cfe0fb;
+            border-radius:9px;
+            overflow:hidden;
+        ">
+            <summary style="
+                padding:10px;
+                cursor:pointer;
+                background:#edf4ff;
+                color:#174ea6;
+                font-size:11px;
+                font-weight:700;
+            ">
+                ⓘ Learn more about Guided Measurement
+            </summary>
+
+            <div style="
+                padding:11px;
+                background:#ffffff;
+                font-size:11px;
+                line-height:1.6;
+                color:#475569;
+            ">
+                Guided Measurement helps you systematically assess
+                electromagnetic conditions throughout your property.
+                You will measure key Lifestyle Areas (Sleep, Rest,
+                Work and Child) using automatic measurement points,
+                with clear step-by-step guidance.
+
+                <p style="margin-bottom:0;">
+                    Your results are saved in your Property Health Record,
+                    so you can track progress over time and access
+                    Deeper Understanding analyses.
+                </p>
+            </div>
+        </details>
+
+    </div>
+` : `
+
+
     <div class="home-measurements-placeholder home-setup-compact">
 
         <div class="home-setup-header">
@@ -1820,9 +2090,7 @@ aria-pressed="${currentMethod === "buy_meter"}"
         </button>
 
     </div>
-
 </section>
-
             <!-- 4. MEASUREMENT PROFILE -->
 
             <section class="home-setup-section">
@@ -1879,9 +2147,27 @@ aria-pressed="${currentMethod === "buy_meter"}"
                     : "Continue to Guided Measurement →"}
 </button>
 
-    </div>
-`;
+        </div>
+`}
+        `;
+            window.loadHomeWorkflowSelectionPricing?.();
 
+            const unlockButton = content.querySelector("#homeGuidedMeasurementUnlock");
+
+            unlockButton?.addEventListener("click", async () => {
+                if (typeof window.buyPlan !== "function") {
+                    alert("Payment service is not available. Please try again.");
+                    return;
+                }
+
+                unlockButton.disabled = true;
+
+                try {
+                    await window.buyPlan("home_measure_monthly");
+                } finally {
+                    unlockButton.disabled = false;
+                }
+            });
 
             content.querySelectorAll("[data-measurement-method]")
                 .forEach(button => {
@@ -2033,7 +2319,7 @@ aria-pressed="${currentMethod === "buy_meter"}"
                 project?.homeMeasurementProfile?.measurementTypes || ["rf"];
 
             content.innerHTML = `
-                <div class="home-measurements-placeholder">
+            <div class="home-measurements-placeholder" >
                     <h2>Measurement Profile</h2>
 
                     <p>
@@ -2110,7 +2396,7 @@ aria-pressed="${currentMethod === "buy_meter"}"
                     >
                         Save Profile & Continue
                     </button>
-                </div>
+                </div >
             `;
 
             // REQUIRE AT LEAST ONE MEASUREMENT TYPE
@@ -2173,18 +2459,23 @@ aria-pressed="${currentMethod === "buy_meter"}"
         // ==================================================
 
         if (activePage === "guided") {
+
+            if (window.homeMeasureMonthlyActive !== true) {
+                showPage("method");
+                return;
+            }
             const method = window.HomeMeasurements?.selectedMethod;
 
             if (!method) {
                 content.innerHTML = `
-                    <div class="home-measurements-placeholder">
+            <div class="home-measurements-placeholder" >
                         <h2>Choose Measurement Method First</h2>
                         <p>Select your measurement method before starting.</p>
                         <button type="button" id="homeMeasurementChooseMethod">
                             Choose Measurement Method
                         </button>
-                    </div>
-                `;
+                    </div >
+            `;
 
                 content.querySelector("#homeMeasurementChooseMethod")
                     ?.addEventListener("click", () => showPage("method"));
@@ -2204,15 +2495,15 @@ aria-pressed="${currentMethod === "buy_meter"}"
             const cycleNumber = Number(activeCycle?.cycle_number || 1);
 
             const cycleTitle = cycleNumber === 1
-                ? `Initial Measurement · Cycle ${cycleNumber}`
-                : `Follow-up Measurement · Cycle ${cycleNumber}`;
+                ? `Initial Measurement · Cycle ${cycleNumber} `
+                : `Follow - up Measurement · Cycle ${cycleNumber} `;
 
             const cycleDescription = cycleNumber === 1
                 ? "Your initial property measurement."
                 : "A new measurement cycle. Your previous Deeper Understanding analysis is preserved.";
 
             content.innerHTML = `
-                <div class="home-measurements-placeholder">
+            <div class="home-measurements-placeholder" >
                     <h2>Guided Measurement</h2>
 
                     <div style="
@@ -2445,7 +2736,8 @@ aria-pressed="${currentMethod === "buy_meter"}"
                         : 'Continue measuring to unlock Deeper Understanding'}
         </div>
     </div>
-` : ''}
+` : ''
+                }
 
 ${completion?.eligible ? `
     <button
@@ -2466,7 +2758,8 @@ ${completion?.eligible ? `
     >
         View Measurement Results →
     </button>
-` : ''}
+` : ''
+                }
 
 <h3>Select a Lifestyle Area</h3>
 
@@ -2615,10 +2908,11 @@ ${window.AppState?.project?.homeMeasurementState
     >
         Complete & Continue →
     </button>
-` : ""}
+` : ""
+                }
 
-<p id="homeGuidedLifestyleStatus" role="status"></p>
-                </div>
+        <p id="homeGuidedLifestyleStatus" role="status"></p>
+                </div >
             `;
 
             content.querySelector("#homeGuidedEditSettings")
@@ -2683,8 +2977,8 @@ ${window.AppState?.project?.homeMeasurementState
                     ?.measurementTypes || [];
 
             content.innerHTML = `
-        <div class="home-measurements-placeholder"
-             style="text-align:center;padding:30px 20px;">
+            < div class="home-measurements-placeholder"
+        style = "text-align:center;padding:30px 20px;" >
 
             <div style="
                 width:76px;
@@ -2781,8 +3075,8 @@ ${window.AppState?.project?.homeMeasurementState
             >
                 Back to Lifestyle Areas
             </button>
-        </div>
-    `;
+        </div >
+            `;
 
             content.querySelector("#homeCompletedViewResults")
                 ?.addEventListener("click", () => showPage("results"));
@@ -2866,7 +3160,7 @@ ${window.AppState?.project?.homeMeasurementState
 
         const pageContent = {
             overview: `
-            <h2>Measure Your Home</h2>
+            < h2 > Measure Your Home</h2 >
             <p>Your guided path from setup to real EMF readings.</p>
             <p>Choose Measurement Method to begin.</p>
             <button type="button" id="homeOverviewChooseMethod">
@@ -2874,7 +3168,7 @@ ${window.AppState?.project?.homeMeasurementState
             </button>
         `,
             results: `
-    <div style="padding:6px 0;">
+            <div style = "padding:6px 0;" >
 
     <h2 style="margin:0 0 4px;">
         Measurement Results
@@ -2889,7 +3183,7 @@ ${window.AppState?.project?.homeMeasurementState
         Overview of EMF measurements in your Lifestyle Areas.
     </p>
 
-        <!-- CURRENT MEASUREMENT CYCLE -->
+        <!--CURRENT MEASUREMENT CYCLE-- >
     <div style="
         margin-bottom:12px;
         padding:11px 12px;
@@ -2947,7 +3241,7 @@ ${window.AppState?.project?.homeMeasurementState
 </button>
     </div>
 
-    <!-- MEASUREMENT SUMMARY -->
+    <!--MEASUREMENT SUMMARY-- >
     <div style="
         display:grid;
         grid-template-columns:repeat(2,minmax(0,1fr));
@@ -3002,7 +3296,7 @@ ${window.AppState?.project?.homeMeasurementState
         </div>
     </div>
 
-        <!-- LIFESTYLE AREA RESULTS -->
+        <!--LIFESTYLE AREA RESULTS-- >
         <h3 style="margin:0 0 12px;">
             Lifestyle Area Results
         </h3>
@@ -3067,13 +3361,13 @@ ${window.AppState?.project?.homeMeasurementState
             `).join("")}
         </div>
 
-               <!-- ACTIONS -->
-        <div style="margin-top:22px;">
+               <!--ACTIONS -->
+            <div style="margin-top:22px;">
 
-            <button
-                type="button"
-                id="homeResultsBack"
-                style="
+                <button
+                    type="button"
+                    id="homeResultsBack"
+                    style="
                     width:100%;
                     padding:12px;
                     border:1px solid #cbd5e1;
@@ -3083,11 +3377,11 @@ ${window.AppState?.project?.homeMeasurementState
                     cursor:pointer;
                     margin-bottom:16px;
                 "
-            >
-                ← Back to Guided Measurement
-            </button>
+                >
+                    ← Back to Guided Measurement
+                </button>
 
-            ${!resultsCompletion?.eligible && window.homeDeeperAnalysisPurchased !== true ? `
+                ${!resultsCompletion?.eligible && window.homeDeeperAnalysisPurchased !== true ? `
                 <div style="
                     padding:18px;
                     border:1px solid #dbe3ef;
@@ -3403,12 +3697,12 @@ ${window.AppState?.project?.homeMeasurementState
 
             `}
 
-        </div>
+            </div>
 
-    </div>
-`,
+    </div >
+            `,
             report: `
-                <h2>Simple Property EMF Report</h2>
+            < h2 > Simple Property EMF Report</h2 >
 
                 <p>
                     Get a clear overview of your property's EMF environment.
@@ -3450,23 +3744,23 @@ ${window.AppState?.project?.homeMeasurementState
                     </button>
 
                 </div>
-            `,
+        `,
 
 
             deeperUnderstanding: `
-    <div style="
-        max-width:1000px;
-        margin:0 auto;
-    ">
-
-        <div style="
-            padding:18px;
-            border:1px solid #cbdfe8;
-            border-radius:12px;
-            background:#ffffff;
+            < div style = "
+        max - width: 1000px;
+        margin: 0 auto;
         ">
 
-            <!-- HEADER -->
+            < div style = "
+        padding: 18px;
+        border: 1px solid #cbdfe8;
+        border - radius: 12px;
+        background: #ffffff;
+        ">
+
+            < !--HEADER -->
             <div style="
                 padding-bottom:16px;
                 border-bottom:1px solid #e2e8f0;
@@ -3493,7 +3787,7 @@ ${window.AppState?.project?.homeMeasurementState
                 </div>
             </div>
 
-            <!-- ANALYSIS HISTORY -->
+            <!--ANALYSIS HISTORY-- >
             <div style="
                 padding:18px 0;
                 border-bottom:1px solid #e2e8f0;
@@ -3511,7 +3805,7 @@ ${window.AppState?.project?.homeMeasurementState
                 </div>
             </div>
 
-            <!-- FOLLOW-UP MEASUREMENT -->
+            <!--FOLLOW - UP MEASUREMENT-- >
             <div
                 id="homeDeeperRepeatAnalysisSection"
                 style="padding-top:18px;"
@@ -3519,12 +3813,12 @@ ${window.AppState?.project?.homeMeasurementState
                 Loading Follow-up Measurement status...
             </div>
 
-        </div>
+        </div >
 
-        <button
-            type="button"
-            id="homeDeeperModuleBack"
-            style="
+            <button
+                type="button"
+                id="homeDeeperModuleBack"
+                style="
                 margin-top:16px;
                 padding:10px 16px;
                 border:1px solid #cbd5e1;
@@ -3532,16 +3826,16 @@ ${window.AppState?.project?.homeMeasurementState
                 background:#ffffff;
                 cursor:pointer;
             "
-        >
-            ← Back to Measurements
-        </button>
+            >
+                ← Back to Measurements
+            </button>
 
-    </div>
-`,
+    </div >
+            `,
 
 
             deeperReport: `
-                <div style="max-width:1000px;margin:0 auto;">
+            < div style = "max-width:1000px;margin:0 auto;" >
 
                     <button
                         type="button"
@@ -3563,15 +3857,409 @@ ${window.AppState?.project?.homeMeasurementState
                     </div>
 
 
-                </div>
-            `
+                </div >
+            `,
+            historicalCycle: `
+            <div class="home-measurements-placeholder" >
+
+        <div style="
+            padding:12px;
+            margin-bottom:14px;
+            border:1px solid #fecaca;
+            border-radius:10px;
+            background:#fef2f2;
+            color:#991b1b;
+            font-size:14px;
+            font-weight:800;
+            text-align:center;
+        ">
+            🔒 READ ONLY — HISTORICAL DATA
+        </div>
+
+        <div id="homeHistoricalCycleNavigation"
+             style="margin-bottom:16px;">
+            Loading cycle navigation...
+        </div>
+
+        <div id="homeHistoricalCycleContent">
+            Loading historical Measurement Cycle...
+        </div>
+
+    </div >
+            `,
         };
 
         content.innerHTML = `
-            <div class="home-measurements-placeholder">
+            <div class="home-measurements-placeholder" >
                 ${pageContent[activePage] || pageContent.overview}
+            </div >
+            `;
+
+        // ==================================================
+        // HISTORICAL MEASUREMENT CYCLE — READ ONLY
+        // ==================================================
+
+        if (activePage === "historicalCycle") {
+
+            const historicalContainer = content.querySelector(
+                "#homeHistoricalCycleContent"
+            );
+
+            const historical =
+                window.HomeMeasurements?.selectedHistoricalCycle || null;
+
+            if (!historicalContainer || !historical) {
+
+                if (historicalContainer) {
+                    historicalContainer.textContent =
+                        "No historical Measurement Cycle selected.";
+                }
+
+            } else {
+
+                const cycle = historical.cycle;
+
+
+                const navigationContainer = content.querySelector(
+                    "#homeHistoricalCycleNavigation"
+                );
+
+                if (navigationContainer) {
+                    (async () => {
+                        try {
+                            const project = window.AppState?.project;
+                            const projectId = project?.project_id || project?.id;
+                            const token = localStorage.getItem("token");
+
+                            if (!projectId || !token) {
+                                throw new Error("Project ID or token missing.");
+                            }
+
+                            const apiBase =
+                                window.location.hostname === "localhost" ||
+                                    window.location.hostname === "127.0.0.1"
+                                    ? "http://127.0.0.1:8000"
+                                    : "https://emf-insight.onrender.com";
+
+                            const response = await fetch(
+                                `${apiBase} /project/${projectId}/measurement-cycles`,
+                                {
+                                    method: "GET",
+                                    headers: {
+                                        "Authorization": `Bearer ${token}`
+                                    },
+                                    cache: "no-store"
+                                }
+                            );
+
+                            if (!response.ok) {
+                                throw new Error(`Cycles API returned ${response.status}`);
+                            }
+
+                            const data = await response.json();
+
+                            const cycles = (data.cycles || [])
+                                .filter(item =>
+                                    item.cycle_status === "completed" &&
+                                    item.cycle_id
+                                )
+                                .sort((a, b) =>
+                                    Number(b.cycle_number) - Number(a.cycle_number)
+                                );
+
+                            navigationContainer.innerHTML = `
+    <label for="homeHistoricalCycleSelect"
+        style="
+            display:block;
+            margin-bottom:5px;
+            font-size:11px;
+            font-weight:700;
+            color:#334155;
+        ">
+        SELECT HISTORICAL CYCLE
+    </label>
+
+    <select id="homeHistoricalCycleSelect"
+        style="
+            width:100%;
+            padding:8px 10px;
+            margin-bottom:9px;
+            border:1px solid #cbd5e1;
+            border-radius:8px;
+            background:#fff;
+            font-size:12px;
+        ">
+        ${cycles.map(item => `
+            <option value="${Number(item.cycle_id)}"
+                ${Number(item.cycle_id) === Number(cycle.cycle_id) ? "selected" : ""}>
+                Cycle #${Number(item.cycle_number)}
+            </option>
+        `).join("")}
+    </select>
+
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:5px;
+        padding:9px 7px;
+        margin-bottom:9px;
+        border:1px solid #dbeafe;
+        border-radius:10px;
+        background:#eff6ff;
+        text-align:center;
+    ">
+        <div style="min-width:0;">
+            <div style="font-size:12px;font-weight:700;color:#1e293b;">
+                ↻ Cycle #${cycle.cycle_number}
             </div>
+            <div style="font-size:9px;color:#64748b;margin-top:3px;">
+                Measurement Cycle
+            </div>
+        </div>
+
+        <div style="
+            min-width:0;
+            border-left:1px solid #dbeafe;
+            border-right:1px solid #dbeafe;
+        ">
+            <div style="font-size:12px;font-weight:700;color:#15803d;">
+                ✓ ${escapeHtml(cycle.cycle_status)}
+            </div>
+            <div style="font-size:9px;color:#64748b;margin-top:3px;">
+                Status
+            </div>
+        </div>
+
+        <div style="min-width:0;">
+            <div style="font-size:12px;font-weight:700;color:#1e293b;">
+                📅 ${formatHistoricalDate(cycle.completed_at)}
+            </div>
+            <div style="font-size:9px;color:#64748b;margin-top:3px;">
+                Completed on
+            </div>
+        </div>
+    </div>
+
+    <button type="button" id="homeHistoricalBackToPHR"
+        style="
+            display:block;
+            width:100%;
+            padding:9px 7px;
+            margin-bottom:7px;
+            border:1px solid #93c5fd;
+            border-radius:8px;
+            background:#eff6ff;
+            color:#1d4ed8;
+            font-size:12px;
+            font-weight:700;
+            cursor:pointer;
+        ">
+        ← Back to Property Health Record
+    </button>
+
+    <button type="button" id="homeHistoricalOpenActive"
+        style="
+            display:block;
+            width:100%;
+            padding:9px 7px;
+            border:0;
+            border-radius:8px;
+            background:#059669;
+            color:#fff;
+            font-size:12px;
+            font-weight:700;
+            cursor:pointer;
+        ">
+        ◉ Open Active Measurement Cycle →
+    </button>
+`;
+
+                            navigationContainer
+                                .querySelector("#homeHistoricalCycleSelect")
+                                ?.addEventListener("change", async event => {
+                                    await openHistoricalMeasurementCycle(
+                                        projectId,
+                                        Number(event.target.value)
+                                    );
+                                });
+
+                            // ČIA ĮTERPK DU NAUJUS MYGTUKŲ ĮVYKIUS
+
+                            navigationContainer
+                                .querySelector("#homeHistoricalBackToPHR")
+                                ?.addEventListener("click", () => {
+                                    window.HomeMeasurements.selectedHistoricalCycle = null;
+
+                                    document.querySelector(".canvas-area")
+                                        ?.classList.remove("historical-read-only");
+
+                                    window.openPropertyHealthDashboard?.();
+                                });
+
+                            navigationContainer
+                                .querySelector("#homeHistoricalOpenActive")
+                                ?.addEventListener("click", () => {
+                                    window.HomeMeasurements.selectedHistoricalCycle = null;
+
+                                    window.HomeMeasurements.openWorkspace();
+                                });
+
+                        } catch (error) {
+                            console.error("[HISTORICAL CYCLES]", error);
+                            navigationContainer.textContent =
+                                "Unable to load historical cycles.";
+                        }
+
+                    })();
+                }
+
+                const floors =
+                    historical.cycle_data?.data?.floors || {};
+
+                const formatHistoricalDate = value =>
+                    value
+                        ? new Date(value).toLocaleDateString("en-GB", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric"
+                        })
+                        : "—";
+
+
+                const floorHtml = Object.values(floors).map(floor => {
+
+                    const zones = Array.isArray(floor.zones)
+                        ? floor.zones
+                        : [];
+
+                    const zoneHtml = zones.map(zone => {
+
+                        const points = Array.isArray(zone.measurementPoints)
+                            ? zone.measurementPoints
+                            : [];
+
+                        const measuredPoints = points.filter(
+                            point => point.status === "measured"
+                        );
+
+                        const readingsHtml = points.map((point, index) => {
+
+                            const readings = point.readings || {};
+
+                            const readingsText = Object.entries(readings)
+                                .map(([type, value]) =>
+                                    `${type.toUpperCase()}: ${escapeHtml(String(value))}`
+                                )
+                                .join(" · ");
+
+                            const isMeasured = point.status === "measured";
+
+                            return `
+                <div style="
+                    display:grid;
+                    grid-template-columns:16px 58px 72px minmax(0,1fr);
+                    align-items:center;
+                    gap:5px;
+                    padding:4px 7px;
+                    border-top:1px solid #e2e8f0;
+                    font-size:11px;
+                    line-height:1.3;
+                ">
+                    <span style="
+                        color:${isMeasured ? "#16a34a" : "#94a3b8"};
+                        font-weight:700;
+                    ">
+                        ${isMeasured ? "✓" : "○"}
+                    </span>
+
+                    <strong style="white-space:nowrap;">
+                        Point ${index + 1}
+                    </strong>
+
+                    <span style="
+                        color:${isMeasured ? "#15803d" : "#64748b"};
+                        font-size:10px;
+                        font-weight:600;
+                    ">
+                        ${isMeasured ? "Measured" : "Pending"}
+                    </span>
+
+                    <span style="
+                        color:#475569;
+                        min-width:0;
+                        overflow-wrap:anywhere;
+                    ">
+                        ${readingsText || "No readings"}
+                    </span>
+                </div>
+            `;
+                        }).join("");
+
+                        return `
+            <section style="
+                margin-top:7px;
+                border:1px solid #e2e8f0;
+                border-radius:9px;
+                overflow:hidden;
+                background:#fff;
+            ">
+                <div style="
+                    display:flex;
+                    align-items:center;
+                    justify-content:space-between;
+                    gap:6px;
+                    padding:8px 9px;
+                    background:#f8fafc;
+                ">
+                    <strong style="font-size:12px;">
+                        ${escapeHtml(
+                            zone.lifestylePresetLabel ||
+                            zone.zoneType ||
+                            "Lifestyle Area"
+                        )}
+                    </strong>
+
+                    <span style="
+                        flex-shrink:0;
+                        padding:2px 7px;
+                        border-radius:12px;
+                        background:#dcfce7;
+                        color:#166534;
+                        font-size:10px;
+                        font-weight:700;
+                    ">
+                        ${measuredPoints.length}/${points.length}
+                    </span>
+                </div>
+
+                ${readingsHtml}
+            </section>
         `;
+
+                    }).join("");
+
+                    return `
+        <section style="margin-bottom:12px;">
+            <h2 style="
+                margin:10px 0 5px;
+                font-size:14px;
+                font-weight:700;
+            ">
+                ${escapeHtml(floor.name || "Floor")}
+            </h2>
+
+            ${zoneHtml}
+        </section>
+    `;
+
+                }).join("");
+
+
+                historicalContainer.innerHTML = `
+            ${floorHtml || "No historical floor data available."}
+        `;
+            }
+        }
 
         // DEEPER UNDERSTANDING — ORIGINAL PURCHASE STATUS
         if (activePage === "deeperUnderstanding") {
@@ -5033,10 +5721,16 @@ ${window.AppState?.project?.homeMeasurementState
 
         // Keep the legacy workspace as a hidden controller.
         workspace.style.display = "none";
-
         // Activate the main Canvas layout with the right panel.
-        document.querySelector(".canvas-area")
-            ?.classList.add("home-guided-layout");
+        const canvasArea = document.querySelector(".canvas-area");
+
+        canvasArea?.classList.add("home-guided-layout");
+
+        if (initialPage === "historicalCycle") {
+            canvasArea?.classList.add("historical-read-only");
+        } else {
+            canvasArea?.classList.remove("historical-read-only");
+        }
 
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
@@ -5050,8 +5744,12 @@ ${window.AppState?.project?.homeMeasurementState
         const measurementState =
             window.AppState?.project?.homeMeasurementState?.status;
 
-        if (initialPage && initialPage === "report") {
+        if (initialPage === "historicalCycle") {
+            showPage("historicalCycle");
+        } else if (initialPage === "report") {
             showPage("report");
+        } else if (initialPage === "method") {
+            showPage("method");
         } else if (measurementState === "completed") {
             showPage("completed");
         } else if (
@@ -5066,6 +5764,81 @@ ${window.AppState?.project?.homeMeasurementState
         console.log("[HOME MEASUREMENTS] Setup opened in right panel");
     }
 
+    // ==================================================
+    // OPEN HISTORICAL MEASUREMENT CYCLE — READ ONLY
+    // ==================================================
+
+    async function openHistoricalMeasurementCycle(projectId, cycleId) {
+
+        if (!projectId || !cycleId) {
+            throw new Error(
+                "Project ID and Measurement Cycle ID are required."
+            );
+        }
+
+        // SWITCH TO HOME WELLNESS
+        if (window.AppMode?.current !== HOME_MODE) {
+            await window.setAppMode("home");
+        }
+
+        // LOAD PROJECT ONLY IF IT IS NOT ALREADY ACTIVE
+        const currentProjectId =
+            window.AppState?.project?.project_id ||
+            window.AppState?.project?.id ||
+            null;
+
+        if (String(currentProjectId) !== String(projectId)) {
+
+            const loaded = await window.loadProject(projectId);
+
+            if (!loaded) {
+                throw new Error("Home Wellness project could not be loaded.");
+            }
+        }
+
+        // LOAD SELECTED HISTORICAL CYCLE SNAPSHOT
+        const historicalData =
+            await window.loadMeasurementCycleData(projectId, cycleId);
+
+        if (
+            historicalData?.read_only !== true ||
+            Number(historicalData?.cycle?.cycle_id) !== Number(cycleId)
+        ) {
+            throw new Error("Invalid historical Measurement Cycle data.");
+        }
+
+        // KEEP HISTORICAL DATA SEPARATE FROM ACTIVE CYCLE
+        window.HomeMeasurements.selectedHistoricalCycle =
+            historicalData;
+
+        // CLOSE HOME DASHBOARD
+        window.myWellnessDashboardOpen = false;
+
+        const dashboard = document.getElementById("myWellnessDashboard");
+
+        if (dashboard) {
+            dashboard.hidden = true;
+            dashboard.style.display = "none";
+        }
+
+        window.updateWorkspaceUI?.();
+        window.requestRender?.();
+        // OPEN WORKSPACE DIRECTLY IN READ-ONLY HISTORICAL MODE
+        openWorkspace("historicalCycle");
+
+        const canvasArea = document.querySelector(".canvas-area");
+
+        if (canvasArea) {
+            canvasArea.classList.add("historical-read-only");
+        }
+
+        console.log(
+            "[HISTORICAL MEASUREMENT CYCLE OPENED]",
+            historicalData.cycle
+        );
+
+        return true;
+    }
 
     async function saveHomeProject() {
         if (window.AppMode?.current !== HOME_MODE) {
@@ -5299,13 +6072,64 @@ ${window.AppState?.project?.homeMeasurementState
             // 3. UPDATE FRONTEND STATE
             project.activeMeasurementCycle = activeCycle;
 
-            // 4. INITIALIZE ONLY A NEW CYCLE
-            if (isNewCycle) {
-                const initialized = await initializeActiveMeasurementCycleData();
+            // 4. INITIALIZE FIRST CYCLE OR RESTORE EXISTING SNAPSHOT
+
+            if (isNewCycle && Number(activeCycle.cycle_number) === 1) {
+
+                // FIRST CYCLE — INITIALIZE FROM HOME PROJECT
+
+                const initialized =
+                    await initializeActiveMeasurementCycleData();
 
                 if (!initialized) {
-                    throw new Error("Initial Measurement Cycle data could not be initialized");
+                    throw new Error(
+                        "Initial Measurement Cycle data could not be initialized"
+                    );
                 }
+
+            } else {
+
+                // FOLLOW-UP OR EXISTING CYCLE — RESTORE BACKEND SNAPSHOT
+
+                const cycleDataResponse = await fetch(
+                    `${apiBase}/project/${projectId}/measurement-cycles/active/data`,
+                    {
+                        method: "GET",
+                        headers,
+                        cache: "no-store"
+                    }
+                );
+
+                if (!cycleDataResponse.ok) {
+                    throw new Error(
+                        `Measurement Cycle Data restoration failed: ${cycleDataResponse.status}`
+                    );
+                }
+
+                const cycleDataResult =
+                    await cycleDataResponse.json();
+
+                const cycleSnapshot =
+                    cycleDataResult?.cycle_data?.data;
+
+                if (
+                    !cycleSnapshot ||
+                    typeof cycleSnapshot !== "object" ||
+                    !cycleSnapshot.floors ||
+                    typeof cycleSnapshot.floors !== "object"
+                ) {
+                    throw new Error(
+                        "Measurement Cycle snapshot is missing or invalid"
+                    );
+                }
+
+                project.activeMeasurementCycleData = cycleSnapshot;
+
+                console.log("[HOME CYCLE SNAPSHOT RESTORED]", {
+                    cycleId: activeCycle.cycle_id,
+                    cycleNumber: activeCycle.cycle_number,
+                    floors: Object.keys(cycleSnapshot.floors).length
+                });
             }
 
             return true;
@@ -5841,6 +6665,11 @@ ${window.AppState?.project?.homeMeasurementState
     function openCanvasPoint(zoneId, pointId) {
         if (window.AppMode?.current !== HOME_MODE) return;
 
+        if (window.homeMeasureMonthlyActive !== true) {
+            console.log("[GUIDED] Measurement locked — subscription required.");
+            return;
+        }
+
         const floor = getHomeFloor();
 
         const zone = floor?.zones?.find(
@@ -6179,7 +7008,6 @@ ${window.AppState?.project?.homeMeasurementState
 
     window.HomeMeasurements = window.HomeMeasurements || {};
     window.HomeMeasurements.pointOpeners = new Map();
-
     function restoreWorkspace() {
 
         console.log("[RESTORE CHECK]", {
@@ -6187,18 +7015,50 @@ ${window.AppState?.project?.homeMeasurementState
             status: window.AppState?.project?.homeMeasurementState?.status,
             project: !!window.AppState?.project
         });
+
         if (window.AppMode?.current !== HOME_MODE) return;
 
         const status =
             window.AppState?.project?.homeMeasurementState?.status;
 
-
+        // NEW / NOT YET MEASURED HOME PROJECT
+        // Show the Guided Measurement panel without
+        // creating or modifying measurement state.
 
         if (!["setup", "guided", "review", "completed"].includes(status)) {
+
+            const canvasArea =
+                document.querySelector(".canvas-area");
+
+            canvasArea?.classList.add("home-guided-layout");
+            canvasArea?.classList.remove("historical-read-only");
+
+            console.log(
+                "[HOME MEASUREMENTS] Initial Guided panel activated."
+            );
+
             return;
         }
 
+        // RESTORE EXISTING MEASUREMENT WORKSPACE
+
         loadHomeDeeperAnalyses().then(() => {
+
+            if (window.HomeMeasurements?.selectedHistoricalCycle) {
+
+                console.log(
+                    "[HOME MEASUREMENTS] Historical cycle view preserved."
+                );
+
+                const canvasArea =
+                    document.querySelector(".canvas-area");
+
+                canvasArea?.classList.add("home-guided-layout");
+                canvasArea?.classList.add("historical-read-only");
+
+                return;
+            }
+
             openWorkspace();
 
             console.log("[HOME MEASUREMENTS] Workspace restored", {
@@ -6345,6 +7205,113 @@ ${window.AppState?.project?.homeMeasurementState
             });
     }
 
+    function renderHomeMeasureSubscriptionAccess() {
+
+        const container = document.getElementById(
+            "homeMeasureSubscriptionAccess"
+        );
+
+        if (!container) return;
+
+        if (
+            window.AppMode?.current !== HOME_MODE ||
+            window.homeMeasureMonthlyActive !== true
+        ) {
+            container.innerHTML = "";
+            return;
+        }
+
+        const formatDate = value => {
+            if (!value) return "Not available";
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) return "Not available";
+
+            return date.toLocaleDateString(undefined, {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            });
+        };
+
+        const nextPayment = window.homeMeasureMonthlyNextPaymentAt;
+        const cancelAtPeriodEnd =
+            window.homeMeasureMonthlyCancelAtPeriodEnd === true;
+
+        container.innerHTML = `
+        <div style="
+            padding:10px 12px;
+            margin:0 0 12px;
+            border:1px solid #bfdbfe;
+            border-radius:10px;
+            background:#eff6ff;
+        ">
+            <div style="
+                display:flex;
+                align-items:center;
+                gap:8px;
+            ">
+                <span style="
+                    font-size:14px;
+                    font-weight:800;
+                    color:#1e40af;
+                    flex:1;
+                ">
+                    ◈ Measure My Property
+                </span>
+
+                <span style="
+                    padding:3px 8px;
+                    border-radius:20px;
+                    background:#dcfce7;
+                    color:#15803d;
+                    font-size:10px;
+                    font-weight:800;
+                ">
+                    Active
+                </span>
+
+                <button
+                    type="button"
+                    id="homeMeasureSubscriptionSettings"
+                    title="Subscription Management"
+                    aria-label="Manage subscription"
+                    style="
+                        display:flex;
+                        align-items:center;
+                        justify-content:center;
+                        width:28px;
+                        height:28px;
+                        border:1px solid #bfdbfe;
+                        border-radius:7px;
+                        background:#ffffff;
+                        color:#475569;
+                        cursor:pointer;
+                        font-size:16px;
+                    "
+                >
+                    ⚙
+                </button>
+            </div>
+
+            <div style="
+                margin-top:5px;
+                font-size:11px;
+                color:#475569;
+            ">
+                ${cancelAtPeriodEnd ? "Access until: " : "Next payment: "}
+                ${formatDate(nextPayment)}
+            </div>
+        </div>
+    `;
+
+        container.querySelector("#homeMeasureSubscriptionSettings")
+            ?.addEventListener("click", () => {
+                window.location.href = "dashboard.html#billing";
+            });
+    }
+
     window.HomeMeasurements = {
         ...window.HomeMeasurements,
         start,
@@ -6352,6 +7319,7 @@ ${window.AppState?.project?.homeMeasurementState
         restoreWorkspace,
         showPage,
         renderHomeDeeperUnderstandingAccess,
+        renderHomeMeasureSubscriptionAccess,
         saveHomeMeasurementProfile,
         closeWorkspace,
         openRoom,
@@ -6364,7 +7332,8 @@ ${window.AppState?.project?.homeMeasurementState
         getHomeFloor,
         getHomeRooms,
         getRoomGridStats,
-        saveHomeProject
+        saveHomeProject,
+        openHistoricalMeasurementCycle
     };
 
     console.log("[HOME MEASUREMENTS] Export result:", typeof window.HomeMeasurements);

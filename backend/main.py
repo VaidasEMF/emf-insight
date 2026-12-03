@@ -994,6 +994,13 @@ def create_checkout(
                 },
             ).first()
 
+            if not latest_analysis:
+                raise HTTPException(
+                    403,
+                    "Complete your first Deeper Understanding analysis "
+                    "before purchasing a Repeat Analysis",
+                )
+
             latest_analysis_created_at = (
                 latest_analysis.created_at
                 if latest_analysis

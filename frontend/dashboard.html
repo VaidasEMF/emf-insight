@@ -26195,6 +26195,8 @@ ${request.contact_expires_at
                         window.AppState?.user?.user_id;
 
                     const homeProjectId =
+                        window.AppState?.project?.project_id ||
+                        window.AppState?.project?.id ||
                         window.AppState?.homeProject?.project_id ||
                         window.AppState?.homeProject?.id ||
                         (userId
@@ -26211,6 +26213,12 @@ ${request.contact_expires_at
 
                     body.project_id = homeProjectId;
                 }
+
+                console.log("[STRIPE CHECKOUT REQUEST]", {
+                    plan,
+                    project_id: body.project_id,
+                    body
+                });
 
                 const res = await fetch(`${API}/create-checkout-session`, {
                     method: "POST",
@@ -26239,6 +26247,8 @@ ${request.contact_expires_at
                 );
             }
         }
+
+        window.buyPlan = buyPlan;
 
         async function generatePdf(projectId) {
             try {

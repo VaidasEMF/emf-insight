@@ -3566,6 +3566,38 @@
       flex-direction: row !important;
     }
 
+
+    /* HOME WELLNESS HEADER FINAL LAYOUT */
+
+    #workspaceAccessSummary .account-type-dropdown-wrap,
+    #workspaceAccessSummary>.workspace-access-divider:nth-child(2) {
+      display: none !important;
+    }
+
+    #workspaceAccessSummary {
+      flex: 0 0 auto;
+      gap: 8px;
+    }
+
+    #homeWorkflowCurrentModeCard {
+      width: 360px;
+      min-width: 360px;
+      flex: 0 0 360px;
+    }
+
+    #homeWorkflowModeLabel {
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    #homeWorkflowChangeModeButton {
+      flex: 0 0 auto;
+    }
+
+    #workspaceAccessInfoButton {
+      flex: 0 0 34px;
+    }
+
     /* ===================== */
     /* 🔥 WORKFLOW ITEM */
     /* ===================== */
@@ -6031,7 +6063,8 @@
     #projectHeader .project-header-top .workspace-selector {
       margin-left: 0 !important;
       margin-right: 0;
-      flex-shrink: 0;
+      flex: 0 1 auto;
+      min-width: 0;
       position: relative;
       display: flex;
       flex-direction: row;
@@ -6040,6 +6073,39 @@
       gap: 5px;
       width: auto;
       min-width: 0;
+    }
+
+
+    /* HOME WELLNESS HEADER — FINAL WIDTH BALANCE */
+
+    #workspaceAccessSummary {
+      flex: 0 1 auto;
+      min-width: 0;
+      gap: 7px;
+    }
+
+    #homeWorkflowCurrentModeCard {
+      width: 300px;
+      min-width: 300px;
+      flex: 0 0 300px;
+    }
+
+    #homeWorkflowModeLabel {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    #homeWorkflowChangeModeButton {
+      flex-shrink: 0;
+    }
+
+    #workspaceAccessInfoButton {
+      display: inline-flex;
+      flex: 0 0 34px;
+    }
+
+    #projectHeader .project-header-top>.user-selector {
+      flex: 0 0 auto;
     }
 
 
@@ -6052,6 +6118,16 @@
     #projectHeader .user-selector {
       margin-left: 0;
       flex-shrink: 0;
+    }
+
+    #workspaceAccessInfoButton {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      min-width: 34px;
+      flex: 0 0 34px;
+      visibility: visible;
     }
 
     /* =========================================================
@@ -15940,6 +16016,225 @@
         0.94;
     }
 
+    /* HOME WELLNESS EMPTY CANVAS – ACTION CARDS */
+
+    .project-start-card {
+      width: min(860px, 94%);
+    }
+
+    .home-start-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 720px;
+      margin: 32px auto 0;
+    }
+
+    .home-start-action-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px;
+      background: #ffffff;
+      border: 1px solid #dbe3ef;
+      border-radius: 14px;
+      text-align: left;
+    }
+
+    .home-start-action-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .home-start-action-heading>span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      background: #eff6ff;
+      border-radius: 10px;
+      font-size: 21px;
+    }
+
+    .home-start-action-heading div {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .home-start-action-heading strong {
+      color: #172033;
+      font-size: 16px;
+    }
+
+    .home-start-action-heading small {
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .home-start-action-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #172033;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .home-start-action-btn span {
+      font-size: 17px;
+    }
+
+    .home-start-action-btn.primary {
+      background: #edf4ff;
+      border-color: #dce9fb;
+      color: #2563a8;
+    }
+
+    .home-start-action-btn.primary:hover {
+      background: #e5efff;
+      border-color: #d3e3fa;
+      color: #2563a8;
+      opacity: 1;
+    }
+
+
+    @media (max-width: 700px) {
+      .home-start-actions-grid {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+        gap: 14px;
+        margin-top: 24px;
+      }
+
+      .home-start-action-card {
+        padding: 18px;
+      }
+    }
+
+    /* HOME WELLNESS EMPTY CANVAS – COMPACT LAYOUT */
+
+    .project-start-screen {
+      min-height: 0;
+      padding: 18px 20px;
+    }
+
+    .project-start-card {
+      width: min(680px, 94%);
+      padding: 22px 28px;
+      border-radius: 16px;
+    }
+
+    .project-start-icon img {
+      width: 220px;
+      max-height: 105px;
+      object-fit: contain;
+    }
+
+    .project-start-title {
+      font-size: 26px;
+      margin-top: 4px;
+    }
+
+    .project-start-subtitle {
+      max-width: 470px;
+      margin: 8px auto 0;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .home-start-actions-grid {
+      max-width: 550px;
+      gap: 14px;
+      margin: 16px auto 0;
+    }
+
+    .home-start-action-card {
+      gap: 8px;
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    .home-start-action-heading {
+      gap: 9px;
+      margin-bottom: 4px;
+    }
+
+    .home-start-action-heading>span {
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+    }
+
+    .home-start-action-heading strong {
+      font-size: 13px;
+    }
+
+    .home-start-action-heading small {
+      font-size: 10px;
+    }
+
+    .home-start-action-btn {
+      min-height: 36px;
+      padding: 8px 11px;
+      font-size: 11px;
+    }
+
+    .home-start-action-btn span {
+      font-size: 14px;
+    }
+
+    .home-start-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 16px auto 0;
+      color: #64748b;
+      font-size: 10px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .home-start-footer span {
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 700px) {
+      .project-start-screen {
+        padding: 14px;
+      }
+
+      .project-start-card {
+        width: 100%;
+        padding: 20px 16px;
+      }
+
+      .home-start-actions-grid {
+        max-width: 380px;
+        margin-top: 16px;
+      }
+
+      .home-start-footer {
+        align-items: flex-start;
+      }
+    }
 
     /* ================================================== */
     /* MOBILE */
@@ -17633,8 +17928,7 @@
     body.project-popup-open #businessWorkflowBar,
     body.project-popup-open #homeWorkflowBar,
     body.delete-project-modal-open #businessWorkflowBar,
-    body.delete-project-modal-open #homeWorkflowBar,
-    body.delete-project-modal-open .workspace-switcher {
+    body.delete-project-modal-open #homeWorkflowBar {
       display: none !important;
     }
 
@@ -20262,6 +20556,185 @@
     }
 
 
+
+    /* =========================================================
+   PHR — PROPERTY IDENTITY CARD
+   ========================================================= */
+
+    .phr-property-identity-card {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr) 180px;
+      align-items: center;
+      gap: 16px;
+
+      width: 100%;
+      min-height: 88px;
+      box-sizing: border-box;
+
+      margin: 14px 0 5px;
+      padding: 9px 14px;
+
+      background: #ffffff;
+      border: 1px solid #e1eaf5;
+      border-radius: 12px;
+
+      box-shadow: 0 3px 12px rgba(25, 55, 90, 0.04);
+    }
+
+    /* =========================================================
+   PHR — CURRENT PROJECT CONTEXT
+   ========================================================= */
+
+    .phr-context-selector {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .phr-current-project-card {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+
+      width: 100%;
+      min-height: 30px;
+      box-sizing: border-box;
+
+      margin: 0 0 8px;
+      padding: 2px 4px;
+
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .phr-current-project-heading {
+      white-space: nowrap;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    #phrCurrentProjectName {
+      color: #1e293b;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    #phrCurrentProjectMeta {
+      color: #94a3b8;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .phr-change-project-btn {
+      margin-left: auto;
+      padding: 6px 12px;
+
+      background: #ffffff;
+      color: #2563eb;
+
+      border: 1px solid #d7e5f7;
+      border-radius: 7px;
+
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .phr-change-project-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    /* PROPERTY IMAGE */
+
+    .phr-property-identity-image {
+      width: 76px;
+      height: 58px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #eaf2fc;
+    }
+
+    #phrPropertyImagePlaceholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+    }
+
+    /* PROPERTY DETAILS */
+
+    .phr-property-identity-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      color: #475569;
+    }
+
+    .phr-property-identity-main>div:first-child {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #1e293b;
+    }
+
+
+    .phr-property-identity-main>div:nth-child(2) {
+      color: #64748b;
+    }
+
+    .phr-property-identity-main>div:nth-child(3),
+    .phr-property-identity-main>div:nth-child(4) {
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    /* STATUS AND DATES */
+
+    .phr-property-identity-status {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      padding-left: 16px;
+      border-left: 1px solid #e8eef6;
+    }
+
+    .phr-property-identity-status>div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+    }
+
+    .phr-property-identity-status span {
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .phr-property-identity-status strong {
+      color: #334155;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    #phrIdentityStatus {
+      color: #15803d;
+      background: #dcfce7;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+
+
     /* ------------------------------------------
    PROPERTY + LOCATION
    ------------------------------------------ */
@@ -21046,6 +21519,141 @@
       background: #f7faff;
     }
 
+    /* ==========================================================
+   PHR CONTENT LAYOUT — MAIN + CONTEXT SIDEBAR
+   ========================================================== */
+
+    .phr-content-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .phr-full-insights {
+      display: none !important;
+    }
+
+    .phr-main-content {
+      min-width: 0;
+    }
+
+    .phr-context-sidebar {
+      min-width: 0;
+    }
+
+    .phr-sidebar-section {
+      margin-bottom: 18px;
+      padding: 18px;
+      background: #ffffff;
+      border: 1px solid #e1eaf5;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px rgba(25, 55, 90, .04);
+    }
+
+    .phr-sidebar-section .property-health-dashboard-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+
+    /* ACCESS & ENTITLEMENTS CARD */
+
+    .phr-access-card {
+      padding: 14px;
+      background: #ffffff;
+      border: 1px solid #e1eaf5;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px rgba(25, 55, 90, .04);
+    }
+
+    .phr-access-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #26364d;
+    }
+
+    .phr-access-info {
+      color: #718096;
+      font-size: 14px;
+    }
+
+    .phr-access-details {
+      padding: 8px 10px;
+      background: #f8fbff;
+      border: 1px solid #e4edf7;
+      border-radius: 10px;
+    }
+
+    .phr-access-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 12px;
+    }
+
+    .phr-access-row+.phr-access-row {
+      border-top: 1px solid #e4edf7;
+    }
+
+
+    /* SEPARATE ACCESS ENTITLEMENT BLOCKS */
+
+    .phr-entitlement-item {
+      padding: 9px 10px;
+      background: #ffffff;
+      border: 1px solid #e4edf7;
+      border-radius: 9px;
+    }
+
+    .phr-access-details>.phr-entitlement-item+.phr-entitlement-item {
+      margin-top: 9px;
+    }
+
+    .phr-entitlement-item .phr-access-row {
+      padding: 6px 0;
+    }
+
+
+    .phr-access-label {
+      color: #64748b;
+    }
+
+    .phr-access-value {
+      color: #26364d;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .phr-access-badge {
+      padding: 4px 9px;
+      border-radius: 20px;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .phr-access-button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border: 1px solid #3b82f6;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #2563eb;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .property-health-dashboard-header {
       display: flex;
       align-items: flex-start;
@@ -21053,6 +21661,184 @@
       gap: 24px;
       margin-bottom: 24px;
     }
+
+
+
+    /* ==========================================================
+   PHR MAIN NAVIGATION — FIVE TABS
+   ========================================================== */
+
+
+    .phr-main-navigation {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 7px;
+
+      position: static;
+      z-index: 100;
+
+      margin-bottom: 0;
+      padding: 7px;
+
+      background: #f8faff;
+      border: 1px solid #e1eaf5;
+      border-radius: 12px;
+
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .phr-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+
+      min-width: 0;
+      min-height: 42px;
+      padding: 8px 10px;
+
+      border: 1px solid transparent;
+      border-radius: 8px;
+
+      background: #ffffff;
+      color: #64748b;
+
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: normal;
+      text-align: center;
+
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+
+    .phr-tab:hover {
+      background: #f0f6ff;
+      border-color: #d7e6fa;
+      color: #2563a9;
+    }
+
+    .phr-tab.active {
+      background: #eaf3ff;
+      border-color: #8dbaff;
+      color: #2474d9;
+      box-shadow: 0 1px 3px rgba(36, 116, 217, .08);
+    }
+
+
+    .phr-tab-icon-svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .phr-tab-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      border-radius: 50%;
+      background: #e8eef7;
+      color: #475569;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .phr-tab.active .phr-tab-number {
+      background: #2474d9;
+      color: #ffffff;
+    }
+
+
+    .phr-tab-icon {
+      font-size: 15px;
+      line-height: 1;
+      color: #64748b;
+    }
+
+    .phr-tab-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      border-radius: 50%;
+      background: #e8eef7;
+      color: #475569;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .phr-tab.active .phr-tab-icon {
+      color: #2474d9;
+    }
+
+    .phr-tab.active .phr-tab-number {
+      background: #2474d9;
+      color: #ffffff;
+    }
+
+
+    .phr-tab-panel[hidden] {
+      display: none !important;
+    }
+
+    .phr-tab-panel.active {
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .phr-main-navigation {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        overflow: visible;
+      }
+
+      .phr-tab {
+        flex: initial;
+        min-width: 0;
+        width: 100%;
+        min-height: 46px;
+        padding: 8px 5px;
+        gap: 5px;
+        white-space: normal;
+        flex-wrap: wrap;
+        font-size: 10px;
+        line-height: 1.2;
+      }
+
+      .phr-tab:last-child {
+        grid-column: 1 / -1;
+        width: calc(50% - 3px);
+        justify-self: center;
+      }
+
+      .phr-content-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .phr-main-navigation {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+      }
+    }
+
 
     .property-health-dashboard-eyebrow {
       margin-bottom: 6px;
@@ -21450,24 +22236,35 @@
    ========================================================== */
 
     .property-health-dashboard-view {
-      max-height: calc(100vh - 130px);
-      overflow-y: auto;
-      overflow-x: hidden;
+      width: 100%;
+      min-height: 100%;
+      max-height: none;
+      overflow: visible;
       box-sizing: border-box;
-      scrollbar-width: thin;
     }
 
-    .property-health-dashboard-view::-webkit-scrollbar {
-      width: 8px;
+    /* ==========================================================
+   PHR STICKY HEADER — HEADER + FIVE TABS
+   ========================================================== */
+
+    .phr-sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+
+      margin: -24px -28px 24px;
+      padding: 24px 28px 0;
+
+      background: #f7faff;
+      border-bottom: 1px solid #e1eaf5;
     }
 
-    .property-health-dashboard-view::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .property-health-dashboard-view::-webkit-scrollbar-thumb {
-      background: #cbd8e8;
-      border-radius: 8px;
+    /* Navigation stays inside the sticky header */
+    .phr-main-navigation {
+      position: static;
+      margin-bottom: 0;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 3px 12px rgba(25, 55, 90, .04);
     }
 
     #propertyHealthDashboardModal .property-health-dashboard-lifestyle-metric {
@@ -26921,9 +27718,10 @@
       position: relative;
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex: 0 1 auto;
-      min-width: 0;
+      gap: 7px;
+      flex: 0 0 auto;
+      width: max-content;
+      min-width: max-content;
       padding: 6px 10px;
       border: 1px solid #e2e8f0;
       border-radius: 11px;
@@ -27205,6 +28003,14 @@
         width: 100%;
         height: 1px;
       }
+    }
+
+
+    #workspaceAccessInfoButton {
+      display: inline-flex;
+      width: 34px;
+      min-width: 34px;
+      flex: 0 0 34px;
     }
 
 
@@ -28077,6 +28883,7 @@
 
     /* PROJECT ACTIONS */
 
+
     #projectHeader .project-management-dropdown button {
       display: flex;
       align-items: center;
@@ -28093,6 +28900,31 @@
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
+    }
+
+
+    /* PROJECT MENU HEADING */
+
+    #projectHeader .project-menu-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 8px 10px 10px;
+      margin-bottom: 5px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    #projectHeader .project-menu-heading-label {
+      color: #0d9488;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    #projectHeader .project-menu-heading-context {
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 500;
     }
 
     /* PROJECT ACTION ICONS */
@@ -28882,6 +29714,21 @@
     }
 
 
+    /* HOME WELLNESS HEADER LAYOUT FIX */
+
+    #workspaceAccessSummary .account-type-dropdown-wrap {
+      display: none !important;
+    }
+
+    #workspaceAccessSummary .workspace-access-divider {
+      flex-shrink: 0;
+    }
+
+    #workspaceAccessSummary #homeWorkflowCurrentModeCard {
+      flex: 0 0 330px;
+      min-width: 330px;
+    }
+
 
     /* HOME MEASUREMENTS — ISOLATED WORKSPACE */
 
@@ -29161,6 +30008,21 @@
 
       overflow: hidden;
       box-sizing: border-box;
+    }
+
+    .canvas-area.historical-read-only #canvasNavigation,
+    .canvas-area.historical-read-only #canvasWrap,
+    body:has(.canvas-area.historical-read-only) #panel {
+      filter: blur(0.5px);
+      opacity: 0.85;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .canvas-area.historical-read-only #homeGuidedRightPanel {
+      filter: none;
+      opacity: 1;
+      pointer-events: auto;
     }
 
     /* DEEPER UNDERSTANDING — FULL REPORT VIEW */
@@ -30533,6 +31395,822 @@
     #projects::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
+
+
+    /* PHR – Measurement History filters */
+    .phr-measurement-history-filters {
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1.4fr) auto repeat(3, minmax(0, 1fr)) auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 20px;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .phr-measurement-history-filters input,
+    .phr-measurement-history-filters select {
+      width: 100%;
+      min-width: 0;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid #dbe4ef;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12px;
+      box-sizing: border-box;
+    }
+
+    /* Subtle PHR filter buttons */
+    #phrMeasurementHistoryFilters button {
+      height: 38px;
+      min-width: 0;
+      padding: 0 14px;
+      border: 1px solid #dbe4ef;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    /* Search – subtle blue emphasis */
+    #phrMeasurementSearchButton {
+      background: #eff6ff !important;
+      border-color: #dbeafe !important;
+      color: #2563eb !important;
+    }
+
+    /* Reset – neutral appearance */
+    #phrMeasurementResetFilters {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #64748b !important;
+    }
+
+    /* Hover */
+    #phrMeasurementHistoryFilters button:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    /* Mobile layout */
+    @media (max-width: 760px) {
+      .phr-measurement-history-filters {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+      }
+
+      .phr-measurement-history-filters select,
+      #phrMeasurementResetFilters {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+
+      .phr-measurement-history-filters input {
+        min-width: 0;
+      }
+
+      .phr-measurement-history-filters button {
+        width: auto;
+      }
+    }
+
+
+    /* PROPERTY PROFILE SECTION HEADER */
+
+    .phr-profile-section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .phr-profile-section-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .phr-profile-section-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #26364d;
+    }
+
+    .phr-profile-section-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      border-radius: 50%;
+      background: #eaf3ff;
+      color: #2474d9;
+      font-size: 13px;
+    }
+
+    .phr-profile-section-subtitle {
+      margin-left: 35px;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .phr-edit-profile-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 1px solid #d6e4f5;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #2474d9;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .phr-edit-profile-btn:hover {
+      background: #f0f6ff;
+      border-color: #9dc3f8;
+    }
+
+    @media (max-width: 600px) {
+      .phr-profile-section-title {
+        font-size: 16px;
+      }
+
+      .phr-profile-section-header {
+        gap: 8px;
+      }
+    }
+
+
+    /* =====================================================
+   HOME WELLNESS — PROPERTIES & PROJECTS POPUP
+   ===================================================== */
+
+    #openProjectPopup:has(#homePropertiesView[style*="block"]) .project-popup-card {
+      width: min(900px, calc(100vw - 40px)) !important;
+    }
+
+    #openProjectPopup #homePropertiesView {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    #openProjectPopup .home-properties-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+      padding: 22px;
+      box-sizing: border-box;
+    }
+
+    #openProjectPopup .home-properties-panel,
+    #openProjectPopup .home-projects-panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 300px;
+      padding: 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    #openProjectPopup .home-properties-panel-header {
+      margin-bottom: 14px;
+    }
+
+    #openProjectPopup .home-properties-panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #172033;
+    }
+
+    #openProjectPopup .home-properties-panel-subtitle {
+      margin-top: 5px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #64748b;
+    }
+
+    #openProjectPopup .home-properties-list,
+    #openProjectPopup .home-projects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1 1 auto;
+      min-height: 160px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    #openProjectPopup .home-properties-create-btn {
+      width: 100%;
+      min-height: 42px;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border: 1px dashed #93b4f5;
+      border-radius: 9px;
+      background: #f8faff;
+      color: #2563eb;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #openProjectPopup .home-properties-create-btn:hover:not(:disabled) {
+      background: #eaf1ff;
+      border-color: #2563eb;
+    }
+
+    #openProjectPopup .home-properties-create-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* =====================================================
+   HOME WELLNESS — ACTIVE SELECTION + SCROLL
+   ===================================================== */
+
+    /* FIXED HEIGHT FOR BOTH PANELS */
+
+    #openProjectPopup .home-properties-layout {
+      height: 430px;
+      max-height: calc(100vh - 180px);
+      min-height: 0;
+      box-sizing: border-box;
+    }
+
+    #openProjectPopup .home-properties-panel,
+    #openProjectPopup .home-projects-panel {
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    /* INDEPENDENT SCROLLING */
+
+    #openProjectPopup .home-properties-list,
+    #openProjectPopup .home-projects-list {
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: none;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+
+    /* PROPERTY SELECTION */
+
+    #openProjectPopup .home-property-item.active {
+      background: #eaf2ff !important;
+      border: 1px solid #3b82f6 !important;
+      color: #1d4ed8 !important;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.12);
+    }
+
+    /* HOME PROPERTY CARDS */
+
+    #openProjectPopup .home-property-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+
+      width: 100%;
+      min-height: 58px;
+      padding: 10px 12px;
+
+      box-sizing: border-box;
+
+      appearance: none;
+      -webkit-appearance: none;
+
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+
+      background: #ffffff;
+      color: #172033;
+
+      text-align: left;
+      cursor: pointer;
+
+      transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+    }
+
+    /* Property name */
+
+    #openProjectPopup .home-property-item-title {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.35;
+      color: #172033;
+      text-align: left;
+    }
+
+    /* Property address */
+
+    #openProjectPopup .home-property-item-details {
+      width: 100%;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #64748b;
+      text-align: left;
+    }
+
+    /* Hover */
+
+    #openProjectPopup .home-property-item:hover {
+      background: #f8fafc;
+      border-color: #bfdbfe;
+    }
+
+    /* Selected Property */
+
+    #openProjectPopup .home-property-item.active {
+      background: #eaf2ff !important;
+      border: 1px solid #3b82f6 !important;
+      color: #1d4ed8 !important;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.12);
+    }
+
+    #openProjectPopup .home-property-item.active .home-property-item-title {
+      color: #1d4ed8;
+    }
+
+    #openProjectPopup .home-property-item.active .home-property-item-details {
+      color: #475569;
+    }
+
+    #openProjectPopup .home-property-item-reference {
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #64748b;
+      letter-spacing: 0.2px;
+    }
+
+    /* =====================================================
+   HOME PROPERTIES & PROJECTS — FINAL SPACING
+   ===================================================== */
+
+    /* PROPERTY LIST — prevent cards touching scrollbar */
+    #openProjectPopup .home-properties-list {
+      padding: 2px 8px 4px 2px;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+
+    #openProjectPopup .home-property-item {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: 8px;
+      row-gap: 3px;
+
+      width: 100%;
+      flex: 0 0 auto;
+      box-sizing: border-box;
+    }
+
+    /* Property title occupies its own row */
+    #openProjectPopup .home-property-item-title {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+
+    /* PROP reference and address share one row */
+    #openProjectPopup .home-property-item-reference {
+      grid-column: 1;
+      width: auto;
+      white-space: nowrap;
+      align-self: center;
+    }
+
+    #openProjectPopup .home-property-item-details {
+      grid-column: 2;
+      width: auto;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      align-self: center;
+    }
+
+    /* HOME PROJECTS — extra breathing room on the right */
+    #openProjectPopup .home-projects-list {
+      padding-right: 8px;
+      padding-left: 2px;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================
+   HOME PROJECT ROWS
+   ===================================================== */
+
+    #openProjectPopup .home-project-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: #ffffff;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    #openProjectPopup .home-project-item.selected {
+      background: #eaf2ff;
+      border-color: #3b82f6;
+    }
+
+    #openProjectPopup .home-project-select {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex: 1;
+      min-width: 0;
+      padding: 3px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    #openProjectPopup .home-project-radio {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 17px;
+      border: 2px solid #94a3b8;
+      border-radius: 50%;
+      box-sizing: border-box;
+    }
+
+    #openProjectPopup .home-project-item.selected .home-project-radio {
+      border: 5px solid #2563eb;
+      background: #ffffff;
+    }
+
+    #openProjectPopup .home-project-content {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    #openProjectPopup .home-project-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #172033;
+      overflow-wrap: anywhere;
+    }
+
+    #openProjectPopup .home-project-item-details {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    #openProjectPopup .home-project-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 3px;
+    }
+
+    #openProjectPopup .home-project-working-badge,
+    #openProjectPopup .home-project-new-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    #openProjectPopup .home-project-working-badge {
+      background: #e0e7ff;
+      color: #4338ca;
+    }
+
+    #openProjectPopup .home-project-new-badge {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    #openProjectPopup .home-project-menu-wrapper {
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    #openProjectPopup .home-project-menu-button {
+      width: 30px;
+      height: 34px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #64748b;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    #openProjectPopup .home-project-menu-button:hover {
+      background: #f1f5f9;
+    }
+
+    #openProjectPopup .home-project-menu {
+      position: absolute;
+      z-index: 20;
+      top: 100%;
+      right: 0;
+      min-width: 165px;
+      padding: 5px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    }
+
+    #openProjectPopup .home-project-menu[hidden] {
+      display: none;
+    }
+
+    #openProjectPopup .home-project-menu button {
+      display: block;
+      width: 100%;
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #334155;
+      text-align: left;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #openProjectPopup .home-project-menu button:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
+    #openProjectPopup .home-project-menu button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    #openProjectPopup .home-projects-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      flex: 0 0 auto;
+      margin-top: 14px;
+    }
+
+    #openProjectPopup .home-project-open-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* =====================================================
+   COMPACT HOME PROJECT ROW
+   ===================================================== */
+
+    #openProjectPopup .home-project-item {
+      min-height: 58px;
+      padding: 6px 8px;
+    }
+
+    #openProjectPopup .home-project-content {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    #openProjectPopup .home-project-item-title {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      line-height: 17px;
+    }
+
+    #openProjectPopup .home-project-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    #openProjectPopup .home-project-item-details {
+      white-space: nowrap;
+      line-height: 14px;
+    }
+
+    #openProjectPopup .home-project-badges {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 0;
+    }
+
+    .home-project-menu {
+      min-width: 175px;
+    }
+
+    /* =====================================================
+   HOME PROJECT MENU — POPUP LAYER
+   ===================================================== */
+
+    #openProjectPopup .home-project-menu {
+      position: fixed !important;
+      z-index: 1000000 !important;
+      min-width: 175px;
+      padding: 5px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+    }
+
+    #openProjectPopup .home-project-menu[hidden] {
+      display: none !important;
+    }
+
+    #openProjectPopup .home-project-menu button {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #334155;
+      text-align: left;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #openProjectPopup .home-project-menu button:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
+
+    /* =====================================================
+   HOME PROJECT ROW — WIDTH FIX
+   ===================================================== */
+
+    #openProjectPopup .home-project-item {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    #openProjectPopup .home-project-select {
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    #openProjectPopup .home-project-menu-wrapper {
+      flex-shrink: 0;
+      min-width: 30px;
+    }
+
+    /* KEEP CREATE BUTTONS VISIBLE */
+
+    #openProjectPopup .home-properties-create-btn {
+      flex: 0 0 auto;
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 700px) {
+
+      #openProjectPopup .home-properties-layout {
+        height: auto;
+        max-height: none;
+      }
+
+      #openProjectPopup .home-properties-panel,
+      #openProjectPopup .home-projects-panel {
+        height: 260px;
+        min-height: 260px;
+      }
+
+      #openProjectPopup .home-properties-list,
+      #openProjectPopup .home-projects-list {
+        min-height: 0;
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 700px) {
+      #openProjectPopup:has(#homePropertiesView[style*="block"]) .project-popup-card {
+        width: min(520px, calc(100vw - 24px)) !important;
+        max-height: calc(100vh - 24px) !important;
+        overflow-y: auto !important;
+      }
+
+      #openProjectPopup .home-properties-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 14px;
+      }
+
+      #openProjectPopup .home-properties-panel,
+      #openProjectPopup .home-projects-panel {
+        min-height: 220px;
+      }
+    }
+
+    /* Selected Property name in Home Projects panel */
+    #openProjectPopup #homeProjectsPropertyName {
+      color: #2563EB;
+      font-weight: 700;
+      font-size: 12px;
+      margin-left: 3px;
+    }
+
+
+    /* =====================================================
+   HOME PROJECT SELECTION — FOOTER BUTTONS
+   ===================================================== */
+
+    #openProjectPopup .home-projects-footer button {
+      min-height: 36px;
+      padding: 8px 17px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+    }
+
+    /* CANCEL — neutral */
+    #openProjectPopup .home-project-cancel-btn {
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    #openProjectPopup .home-project-cancel-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    /* OPEN PROJECT — primary blue */
+    #openProjectPopup .home-project-open-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: 1px solid #2563eb;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.15);
+    }
+
+    #openProjectPopup .home-project-open-btn:hover:not(:disabled) {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      box-shadow: 0 2px 5px rgba(37, 99, 235, 0.2);
+    }
+
+    /* DISABLED STATE */
+    #openProjectPopup .home-project-open-btn:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      border-color: #e2e8f0;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 1;
+    }
   </style>
 
 </head>
@@ -30658,6 +32336,690 @@
       border-radius: 6px;
       background: #fee2e2;
       color: #991b1b;
+    }
+
+
+    /* =====================================================
+   MOBILE — WORKSPACE SWITCHER LAYOUT
+   ===================================================== */
+
+    @media (max-width: 700px) {
+
+      #projectHeader .project-header-top {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+      }
+
+      /* Workspace selector gets its own full-width row */
+      #projectHeader .project-header-top>.workspace-selector-direct {
+        order: 1;
+        flex: 1 0 100% !important;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        gap: 8px;
+      }
+
+      /* Hide the redundant workspace title on mobile */
+      #projectHeader #projectWorkspaceTitle {
+        display: none !important;
+      }
+
+      /* Two equal-width workspace buttons */
+      #projectHeader .workspace-selector-direct .workspace-mode-btn {
+        flex: 1 1 0 !important;
+        min-width: 0;
+        justify-content: center;
+        padding: 7px 5px;
+        gap: 5px;
+        white-space: nowrap;
+        font-size: 11px;
+      }
+
+      #projectHeader .workspace-selector-direct .workspace-mode-btn span {
+        max-width: none;
+        white-space: nowrap;
+        overflow: visible;
+        font-size: 11px;
+      }
+
+      #projectHeader .workspace-selector-direct .workspace-mode-icon {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 20px;
+      }
+    }
+
+
+    /* =====================================================
+   HOME WELLNESS — BLUR HEADER WHILE MODAL IS OPEN
+   ===================================================== */
+
+    body.home-modal-open #projectHeader {
+      filter: blur(3px);
+      pointer-events: none;
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+
+
+    /* Hide personal profile section in Property creation popup */
+    #createProjectNamePopup #homePersonalProfileSection {
+      display: none !important;
+    }
+
+    /* HOME PROJECTS — subtle blue panel */
+    #openProjectPopup .home-projects-panel {
+      background: #f5f9ff;
+      border-color: #d7e6fb;
+    }
+
+
+    /* CHANGE PROJECT — FULL WIDTH LAYOUT */
+
+    #openProjectPopup #homePropertiesView.projects-only-view .home-properties-layout {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    #openProjectPopup #homePropertiesView.projects-only-view .home-projects-panel {
+      grid-column: 1 / -1;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+
+    /* CHANGE PROJECT — COMPACT POPUP */
+
+    #openProjectPopup:has(#homePropertiesView.projects-only-view) .project-popup-card {
+      width: min(680px, calc(100vw - 40px)) !important;
+      max-width: 680px !important;
+    }
+
+    #openProjectPopup #homePropertiesView.projects-only-view .home-properties-layout {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 0;
+      padding: 18px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    #openProjectPopup #homePropertiesView.projects-only-view .home-projects-panel {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 700px) {
+      #openProjectPopup:has(#homePropertiesView.projects-only-view) .project-popup-card {
+        width: calc(100vw - 24px) !important;
+        max-width: none !important;
+      }
+    }
+
+
+    /* ==================================================
+   HOME WELLNESS — CURRENT PROPERTY
+   ================================================== */
+
+    #homeProjectActions .home-current-property-card {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      padding: 9px;
+      margin: 8px 0 12px;
+      background: #f0faf8;
+      border: 1px solid #cce9df;
+      border-radius: 12px;
+      box-sizing: border-box;
+    }
+
+    #homeProjectActions .home-current-property-card::before {
+      content: none;
+      display: none;
+    }
+
+    #homeProjectActions .home-current-property-plan {
+      grid-column: 1;
+      grid-row: 1;
+      width: 76px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #e2eee9;
+      border-radius: 8px;
+      color: #64748b;
+      font-size: 9px;
+      box-sizing: border-box;
+    }
+
+    #homeProjectActions .home-current-property-plan img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #homeProjectActions .home-current-property-info {
+      grid-column: 2;
+      min-width: 0;
+    }
+
+    #homeProjectActions .home-current-property-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #64748b;
+    }
+
+    #homeProjectActions .home-current-property-status {
+      flex-shrink: 0;
+      padding: 3px 7px;
+      border-radius: 20px;
+      background: #d7f4e8;
+      color: #16845b;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    #homeProjectActions .home-current-property-name {
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.25;
+      font-weight: 750;
+      color: #172033;
+      overflow-wrap: anywhere;
+    }
+
+    #homeProjectActions .home-current-property-reference,
+    #homeProjectActions .home-current-property-address {
+      font-size: 10px;
+      line-height: 1.3;
+      color: #64748b;
+      overflow-wrap: anywhere;
+    }
+
+
+    /* ==================================================
+   HOME WELLNESS — CURRENT PROPERTY PROJECTS
+   ================================================== */
+
+    #homeProjectActions .home-current-property-projects {
+      position: relative;
+      margin: 0 0 12px 14px;
+      padding-left: 16px;
+    }
+
+    #homeProjectActions .home-property-projects-connector {
+      position: absolute;
+      left: 0;
+      top: -8px;
+      bottom: 65%;
+      width: 8px;
+      border-left: 1px solid #cbd8e8;
+      border-bottom: 1px solid #cbd8e8;
+      border-bottom-left-radius: 6px;
+    }
+
+    #homeProjectActions .home-property-projects-connector::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      bottom: -2px;
+      width: 5px;
+      height: 5px;
+      border-top: 1px solid #aebfd5;
+      border-right: 1px solid #aebfd5;
+      transform: rotate(45deg);
+    }
+
+    #homeProjectActions .home-property-projects-content {
+      padding: 9px;
+      background: #eaf2ff;
+      border: 1px solid #d5e4fa;
+      border-radius: 11px;
+      box-sizing: border-box;
+    }
+
+    #homeProjectActions .home-property-projects-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    #homeProjectActions .home-property-projects-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #3266a5;
+      font-size: 21px;
+    }
+
+    #homeProjectActions .home-property-projects-title {
+      font-size: 10px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      color: #263b59;
+    }
+
+    #homeProjectActions .home-property-projects-subtitle {
+      margin-top: 2px;
+      font-size: 9px;
+      line-height: 1.3;
+      color: #64748b;
+    }
+
+
+    /* PROJECT ACTION BUTTONS */
+
+    #homeProjectActions .home-current-property-projects .workflow-action-btn {
+      width: 100%;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      margin: 0 0 6px;
+      background: #ffffff;
+      border: 1px solid #d8e3f1;
+      border-radius: 9px;
+      box-sizing: border-box;
+      text-align: left;
+    }
+
+    #homeProjectActions .home-current-property-projects .workflow-action-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    #homeProjectActions .home-current-property-projects .workflow-action-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+
+    #homeProjectActions .home-current-property-projects .workflow-action-title {
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    #homeProjectActions .home-current-property-projects .workflow-action-subtitle {
+      font-size: 9px;
+      line-height: 1.25;
+    }
+
+    #homeProjectActions .home-action-arrow {
+      margin-left: auto;
+      flex-shrink: 0;
+      color: #526b8b;
+      font-size: 19px;
+      font-weight: 600;
+    }
+
+
+
+
+    /* ==================================================
+   HOME WELLNESS — COMPACT CURRENT PROPERTY
+   ================================================== */
+
+    #homeProjectActions .home-current-property-card {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      gap: 2px 8px;
+      align-items: center;
+      padding: 7px;
+      margin: 6px 0 9px;
+      background: #f0faf8;
+      border: 1px solid #cce9df;
+      border-radius: 10px;
+      box-sizing: border-box;
+    }
+
+    #homeProjectActions .home-current-property-card::before {
+      content: none;
+      display: none;
+    }
+
+    /* FLOOR PLAN */
+
+    #homeProjectActions .home-current-property-plan {
+      grid-column: 1;
+      grid-row: 1;
+      width: 76px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #e2eee9;
+      border-radius: 7px;
+      color: #64748b;
+      font-size: 9px;
+    }
+
+    #homeProjectActions .home-current-property-plan img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* PROPERTY INFORMATION */
+
+    #homeProjectActions .home-current-property-info {
+      grid-column: 2;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    #homeProjectActions .home-current-property-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 8px;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #64748b;
+    }
+
+    #homeProjectActions .home-current-property-status {
+      flex-shrink: 0;
+      padding: 2px 6px;
+      border-radius: 20px;
+      background: #d7f4e8;
+      color: #16845b;
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    #homeProjectActions .home-current-property-name {
+      font-size: 11px;
+      line-height: 1.2;
+      font-weight: 750;
+      color: #172033;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    /* FULL-WIDTH PROPERTY REFERENCE */
+
+    #homeProjectActions .home-current-property-reference {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      min-width: 0;
+      margin: 2px 0 0;
+      font-size: 9px;
+      line-height: 1.2;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* FULL-WIDTH PROPERTY ADDRESS */
+
+    #homeProjectActions .home-current-property-address {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      min-width: 0;
+      font-size: 9px;
+      line-height: 1.2;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+
+    /* HOME WORKFLOW HEADER — FINAL CONTAINER FIX */
+
+    #projectHeader #workspaceAccessSummary {
+      display: flex !important;
+      flex: 0 0 auto !important;
+      width: max-content !important;
+      min-width: max-content !important;
+      max-width: none !important;
+      flex-shrink: 0 !important;
+    }
+
+    #projectHeader #workspaceAccessInfoButton {
+      display: inline-flex !important;
+      width: 34px !important;
+      min-width: 34px !important;
+      flex: 0 0 34px !important;
+    }
+
+
+    /* HOME WELLNESS EMPTY CANVAS – FINAL VISUAL ADJUSTMENTS */
+
+    /* Soft blue background */
+    .project-start-screen {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .project-start-screen::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 95px;
+      background: linear-gradient(180deg,
+          #f0f7ff 0%,
+          #e5f0ff 100%);
+      clip-path: polygon(0 25%,
+          15% 55%,
+          35% 80%,
+          55% 90%,
+          75% 75%,
+          100% 25%,
+          100% 100%,
+          0 100%);
+    }
+
+    .project-start-card {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Compact action cards with buttons in one row */
+    .home-start-action-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .home-start-action-heading {
+      grid-column: 1 / -1;
+      margin-bottom: 2px;
+    }
+
+    .home-start-action-btn {
+      width: 100%;
+      min-width: 0;
+      min-height: 34px;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 8px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .home-start-action-btn span {
+      font-size: 13px;
+    }
+
+    /* Keep the two buttons side by side on mobile too */
+    @media (max-width: 700px) {
+      .home-start-action-card {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        padding: 10px;
+        gap: 7px;
+      }
+
+      .home-start-action-btn {
+        font-size: 10px;
+        padding: 6px 4px;
+      }
+    }
+
+
+    #homeProjectsSubtitleText.is-instruction {
+      display: block;
+      margin-top: 8px;
+      padding: 9px 12px;
+      background: #eaf2ff;
+      border-left: 3px solid #3b82f6;
+      border-radius: 6px;
+      color: #2457a7;
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.5;
+    }
+
+    .home-start-btn-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    /* HOME WELLNESS — COMPACT OPEN / CHANGE BUTTONS */
+
+    /* Canvas buttons */
+    #homeStartChangeProperty,
+    #homeStartChangeProject {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      padding: 6px 7px;
+      font-size: 10.5px;
+      line-height: 1.15;
+      white-space: normal;
+      text-align: center;
+    }
+
+    #homeStartChangeProperty span,
+    #homeStartChangeProject span {
+      flex-shrink: 0;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    /* Left navigation — Open / Change Project */
+    #homeChangeProjectBtn {
+      gap: 7px;
+      padding: 6px 8px;
+    }
+
+    #homeChangeProjectBtn .workflow-action-title {
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    #homeChangeProjectBtn .workflow-action-subtitle {
+      font-size: 10px;
+      line-height: 1.25;
+    }
+
+    #homeChangeProjectBtn .workflow-action-icon {
+      width: 28px;
+      min-width: 28px;
+      height: 28px;
+      font-size: 15px;
+    }
+
+    /* HOME WELLNESS — SECONDARY ACTION BUTTON ACCENT */
+
+    #homeStartChangeProperty,
+    #homeStartChangeProject {
+      background: #f3f7ff;
+      border: 1px solid #c9daf3;
+      color: #285b96;
+      font-weight: 600;
+    }
+
+    #homeStartChangeProperty span,
+    #homeStartChangeProject span {
+      color: #3478c5;
+    }
+
+    #homeStartChangeProperty:hover,
+    #homeStartChangeProject:hover {
+      background: #eaf2ff;
+      border-color: #a9c5eb;
+      color: #1d4f87;
+    }
+
+    /* HOME PROJECT CARD — SOFT BLUE BACKGROUND */
+
+    .home-start-action-card:has(#homeStartNewProject) {
+      background: #f3f7ff;
+      border-color: #dce8f8;
+    }
+
+    /* White action buttons inside Home Project card */
+
+    #homeStartNewProject,
+    #homeStartChangeProject {
+      background: #ffffff;
+      border: 1px solid #d5e2f2;
+      color: #285b96;
+    }
+
+    /* Blue icons */
+
+    #homeStartNewProject span,
+    #homeStartChangeProject .home-start-btn-icon {
+      color: #3478c5;
+    }
+
+    /* Hover */
+
+    #homeStartNewProject:hover,
+    #homeStartChangeProject:hover {
+      background: #f8faff;
+      border-color: #abc5e8;
+    }
+
+    /* Keep Open / Change Project title on one line */
+    #homeChangeProjectBtn .workflow-action-title {
+      white-space: nowrap;
+      font-size: 10px;
+      line-height: 1.2;
     }
   </style>
 
@@ -31291,6 +33653,123 @@
         </nav>
         <!-- END PROFESSIONAL ASSESSMENT PROJECT MENU -->
 
+
+        <!-- ================================================== -->
+        <!-- HOME WELLNESS — PROPERTY & PROJECT ACTIONS -->
+        <!-- ================================================== -->
+
+        <div id="homeProjectActions" class="home-only sidebar-section">
+
+          <div class="sidebar-section-header business-only">
+            Project
+          </div>
+          <button id="homeNewPropertyBtn" class="workflow-action-btn" onclick="createProject({ type: 'home' })">
+
+            <div class="workflow-action-icon">➕</div>
+
+            <div>
+              <div class="workflow-action-title">New Property</div>
+              <div class="workflow-action-subtitle">
+                Create a new property and its health record
+              </div>
+            </div>
+
+            <div class="home-action-arrow">›</div>
+
+          </button>
+
+
+          <button id="homeChangePropertyBtn" class="workflow-action-btn" onclick="openProjectMenu()">
+
+            <div class="workflow-action-icon">🏠</div>
+
+            <div>
+              <div class="workflow-action-title">Change Property</div>
+              <div class="workflow-action-subtitle">
+                Select another property
+              </div>
+            </div>
+
+            <div class="home-action-arrow">›</div>
+
+          </button>
+          </button>
+
+          <!-- CURRENT PROPERTY -->
+          <div id="homeCurrentPropertyCard" class="home-current-property-card">
+
+            <!-- FLOOR PLAN PREVIEW -->
+            <div id="homeCurrentPropertyPlanPreview" class="home-current-property-plan">
+              <span>Floor plan</span>
+            </div>
+
+            <!-- PROPERTY INFORMATION -->
+            <div class="home-current-property-info">
+
+              <div class="home-current-property-label">
+                CURRENT PROPERTY
+                <span class="home-current-property-status">Active</span>
+              </div>
+
+              <div id="homeCurrentPropertyName" class="home-current-property-name">
+                No Property selected
+              </div>
+
+              <div id="homeCurrentPropertyReference" class="home-current-property-reference"></div>
+
+              <div id="homeCurrentPropertyAddress" class="home-current-property-address"></div>
+
+            </div>
+
+          </div>
+
+          <!-- CURRENT PROPERTY PROJECTS -->
+          <div id="homeCurrentPropertyProjects" class="home-current-property-projects">
+
+            <div class="home-property-projects-connector"></div>
+
+            <div class="home-property-projects-content">
+
+              <div class="home-property-projects-header">
+                <div class="home-property-projects-icon">📂</div>
+
+                <div>
+                  <div class="home-property-projects-title">
+                    CURRENT PROPERTY PROJECTS
+                  </div>
+                  <div id="homePropertyProjectsSubtitle" class="home-property-projects-subtitle">
+                    Projects for this property
+                  </div>
+                </div>
+              </div>
+
+              <button id="homeNewProjectBtn" class="workflow-action-btn" onclick="openProjectMenu()">
+                <div class="workflow-action-icon">📄</div>
+                <div>
+                  <div class="workflow-action-title">New Project</div>
+                  <div class="workflow-action-subtitle">
+                    Start a new project for this property
+                  </div>
+                </div>
+                <div class="home-action-arrow">›</div>
+              </button>
+
+              <button id="homeChangeProjectBtn" class="workflow-action-btn" onclick="openProjectMenu(null, 'projects')">
+                <div class="workflow-action-icon">📂</div>
+                <div>
+                  <div class="workflow-action-title">Open / Change Project</div>
+                  <div class="workflow-action-subtitle">
+                    Open or change the current project for this property
+                  </div>
+                </div>
+                <div class="home-action-arrow">›</div>
+              </button>
+
+            </div>
+          </div>
+
+        </div><!-- END homeProjectActions -->
+
         <!-- ================================================== -->
         <!-- PROJECT -->
         <!-- ================================================== -->
@@ -31304,7 +33783,7 @@
 
           <!-- NEW PROPERTY -->
 
-          <button class="workflow-action-btn" onclick="createProject()">
+          <button class="workflow-action-btn business-only" onclick="createProject()">
             <div class="workflow-action-icon">
               ➕
             </div>
@@ -31323,14 +33802,12 @@
 
           <!-- OPEN PROJECT -->
 
-          <button class="workflow-action-btn" onclick="openProjectMenu?.()">
-
+          <button class="workflow-action-btn business-only" onclick="openProjectMenu?.()">
             <div class="workflow-action-icon">
               📂
             </div>
 
             <div>
-
               <div class="workflow-action-title">
                 Open Project
               </div>
@@ -31338,21 +33815,18 @@
               <div class="workflow-action-subtitle">
                 Continue an existing assessment
               </div>
-
             </div>
-
           </button>
 
 
           <!-- SAVE PROJECT -->
-          <button id="businessSaveProjectButton" class="workflow-action-btn" onclick="saveProject()">
 
+          <button id="businessSaveProjectButton" class="workflow-action-btn business-only" onclick="saveProject()">
             <div class="workflow-action-icon">
               💾
             </div>
 
             <div>
-
               <div class="workflow-action-title">
                 Save Project
               </div>
@@ -31360,9 +33834,7 @@
               <div class="workflow-action-subtitle">
                 Save current assessment
               </div>
-
             </div>
-
           </button>
 
 
@@ -32859,39 +35331,7 @@ return false;
 
 
 
-              <div class="workspace-explore">
-                <button id="workspaceExploreButton" type="button" aria-expanded="false"
-                  aria-controls="workspaceExploreMenu" onclick="toggleWorkspaceExploreMenu()" class="active">
-                  <span class="explore-eye" aria-hidden="true">◉</span>
 
-                  <span class="explore-button-content">
-                    <span id="workspaceExploreLabel">
-                      <span>Explore Home</span>
-                      <span>Wellness</span>
-                    </span>
-                    <span class="explore-demo-row">
-                      <span class="explore-demo-badge">DEMO</span>
-                      <span class="explore-chevron" aria-hidden="true">⌄</span>
-                    </span>
-                  </span>
-                </button>
-
-                <div id="workspaceExploreMenu" class="workspace-explore-menu" hidden>
-                  <button id="exploreHomeDemoButton" type="button" onclick="selectExploreDemo('home')">
-                    <span class="explore-option-icon" aria-hidden="true">🏠</span>
-                    <span class="explore-option-label">Explore Home Wellness</span>
-                    <span class="explore-demo-badge">DEMO</span>
-                    <span class="explore-active-check" hidden>✓</span>
-                  </button>
-
-                  <button id="exploreBusinessDemoButton" type="button" onclick="selectExploreDemo('business')">
-                    <span class="explore-option-icon" aria-hidden="true">🏢</span>
-                    <span class="explore-option-label">Explore Business Survey</span>
-                    <span class="explore-demo-badge">DEMO</span>
-                    <span class="explore-active-check" hidden>✓</span>
-                  </button>
-                </div>
-              </div>
 
 
 
@@ -32942,7 +35382,89 @@ return false;
 
               <div class="workspace-access-divider"></div>
 
-              <div class="workspace-access-item">
+              <!-- HOME WELLNESS CURRENT WORKFLOW -->
+              <div id="homeWorkflowCurrentModeCard" class="home-only" style="
+    display:none;
+    flex-direction:column;
+    gap:6px;
+    padding:8px 12px;
+    border:1px solid #bfdbfe;
+    border-radius:12px;
+    background:#f8fbff;
+  width:350px;
+min-width:350px;
+flex:0 0 350px;
+    box-sizing:border-box;
+">
+
+                <div style="
+      font-size:10px;
+      font-weight:600;
+      color:#64748b;
+  ">
+                  Home Wellness · Current Mode
+                </div>
+
+                <div style="
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+">
+
+                  <div style="
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    gap:6px;
+    flex:0 0 auto;
+    min-width:0;
+">
+
+                    <strong id="homeWorkflowModeLabel" style="
+      font-size:12px;
+      line-height:1.2;
+      color:#1e293b;
+      white-space:nowrap;
+flex:0 0 auto;
+min-width:max-content;
+    "></strong>
+
+                    <span id="workspaceAccessBadge" class="workspace-access-badge" style="
+    min-width:48px;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    align-self:center;
+    box-sizing:border-box;
+">
+                      Checking…
+                    </span>
+
+                  </div>
+
+                  <button id="homeWorkflowChangeModeButton" type="button" onclick="openHomeWorkflowModeChange()" style="
+        display:none;
+        align-items:center;
+        justify-content:center;
+        padding:7px 10px;
+        border:1px solid #bfdbfe;
+        border-radius:8px;
+        background:#eff6ff;
+        color:#2563eb;
+        font-size:11px;
+        font-weight:700;
+        cursor:pointer;
+        white-space:nowrap;
+      ">
+                    Change Mode
+                  </button>
+
+                </div>
+              </div>
+
+              <!-- EXISTING BUSINESS MODE -->
+              <div id="workspaceBusinessCurrentModeItem" class="workspace-access-item">
                 <span id="workspaceCurrentModeIcon" class="workspace-access-icon">🏢</span>
                 <div class="workspace-access-text">
                   <strong id="workspaceCurrentMode">Business Survey</strong>
@@ -32950,21 +35472,15 @@ return false;
                 </div>
               </div>
 
-              <div class="workspace-access-divider"></div>
+              <div id="workspaceBusinessCurrentModeDivider" class="workspace-access-divider"></div>
 
-              <div class="workspace-access-item workspace-access-status">
-                <span id="workspaceAccessBadge" class="workspace-access-badge">
-                  Checking…
-                </span>
-              </div>
-
+              <!-- ACCESS INFORMATION -->
               <button id="workspaceAccessInfoButton" class="workspace-access-info-button" type="button"
                 aria-label="View access and plans" aria-expanded="false" aria-controls="workspaceAccessPanel"
                 onclick="toggleWorkspaceAccessPanel()">
                 <span aria-hidden="true">ⓘ</span>
                 <span id="workspaceAccessChevron" aria-hidden="true">⌃</span>
               </button>
-
             </div>
 
 
@@ -32972,7 +35488,7 @@ return false;
             <div class="emf-topbar-actions">
 
               <button id="headerHelpButton" class="emf-topbar-icon-btn" type="button" onclick="openDashboardHelp()"
-                title="Help & Support" aria-label="Help & Support">
+                title="Help &amp; Support" aria-label="Help &amp; Support" style="display:none;">
                 ?
               </button>
 
@@ -33512,6 +36028,15 @@ return false;
 
                   <div id="projectManagementDropdown" class="project-management-dropdown" style="display:none;">
 
+                    <div class="project-menu-heading">
+                      <span class="project-menu-heading-label">
+                        PROJECT ACTIONS
+                      </span>
+                      <span class="project-menu-heading-context">
+                        Active Home Project
+                      </span>
+                    </div>
+
                     <button type="button" onclick="openProjectMenu?.()">
                       <span class="project-menu-icon">▱</span>
                       <span>Open Project</span>
@@ -33596,7 +36121,39 @@ return false;
               </div>
             </div>
 
+            <div class="workspace-explore">
+              <button id="workspaceExploreButton" type="button" aria-expanded="false"
+                aria-controls="workspaceExploreMenu" onclick="toggleWorkspaceExploreMenu()" class="active">
+                <span class="explore-eye" aria-hidden="true">◉</span>
 
+                <span class="explore-button-content">
+                  <span id="workspaceExploreLabel">
+                    <span>Explore Home</span>
+                    <span>Wellness</span>
+                  </span>
+                  <span class="explore-demo-row">
+                    <span class="explore-demo-badge">DEMO</span>
+                    <span class="explore-chevron" aria-hidden="true">⌄</span>
+                  </span>
+                </span>
+              </button>
+
+              <div id="workspaceExploreMenu" class="workspace-explore-menu" hidden>
+                <button id="exploreHomeDemoButton" type="button" onclick="selectExploreDemo('home')">
+                  <span class="explore-option-icon" aria-hidden="true">🏠</span>
+                  <span class="explore-option-label">Explore Home Wellness</span>
+                  <span class="explore-demo-badge">DEMO</span>
+                  <span class="explore-active-check" hidden>✓</span>
+                </button>
+
+                <button id="exploreBusinessDemoButton" type="button" onclick="selectExploreDemo('business')">
+                  <span class="explore-option-icon" aria-hidden="true">🏢</span>
+                  <span class="explore-option-label">Explore Business Survey</span>
+                  <span class="explore-demo-badge">DEMO</span>
+                  <span class="explore-active-check" hidden>✓</span>
+                </button>
+              </div>
+            </div>
 
 
             <!-- ACCESS AND PLANS PANEL -->
@@ -35520,251 +38077,626 @@ return false;
         <!-- ================================================== -->
 
         <div id="propertyHealthDashboardView" class="home-only property-health-dashboard-view" style="display:none;">
+          <div class="phr-sticky-header">
+            <div class="property-health-dashboard-header">
 
-          <div class="property-health-dashboard-header">
+              <div>
+                <div class="property-health-dashboard-eyebrow">
+                  PROPERTY HEALTH RECORD
+                </div>
 
-            <div>
-              <div class="property-health-dashboard-eyebrow">
-                PROPERTY HEALTH RECORD
+                <h2 id="propertyHealthDashboardViewTitle">
+                  My Property
+                </h2>
+
+                <div id="propertyHealthDashboardViewSubtitle" class="property-health-dashboard-subtitle">
+                  Your property's personal health record
+                </div>
               </div>
 
-              <h2 id="propertyHealthDashboardViewTitle">
-                My Property
-              </h2>
+              <button type="button" class="property-health-dashboard-back-btn" onclick="returnToHomeWorkspace()">
+                ← Back to Property
+              </button>
 
-              <div id="propertyHealthDashboardViewSubtitle" class="property-health-dashboard-subtitle">
-                Your property's personal health record
+            </div>
+
+            <div class="phr-context-selector">
+
+              <div id="phrPropertyIdentityCard" class="phr-property-identity-card">
+
+                <div class="phr-property-identity-image">
+                  <div id="phrPropertyImagePlaceholder">🏠</div>
+                </div>
+
+                <div class="phr-property-identity-main">
+
+                  <div id="phrIdentityPropertyName" class="phr-property-identity-name">
+                    My Property
+                  </div>
+
+                  <div class="phr-property-identity-meta">
+                    <span id="phrIdentityPropertyType">Property</span>
+                    <span class="phr-property-identity-separator">·</span>
+                    <span id="phrIdentityLocation">—</span>
+                  </div>
+
+                  <div id="phrIdentityPropertyId">—</div>
+                  <div id="phrIdentityPhrId">—</div>
+
+                </div>
+
+                <div class="phr-property-identity-status">
+                  <div>
+                    <span>Record Status</span>
+                    <strong id="phrIdentityStatus">—</strong>
+                  </div>
+                  <div>
+                    <span>Created</span>
+                    <strong id="phrIdentityCreated">—</strong>
+                  </div>
+                  <div>
+                    <span>Last Updated</span>
+                    <strong id="phrIdentityUpdated">—</strong>
+                  </div>
+                </div>
+
+              </div>
+
+
+              <div id="phrCurrentProjectCard" class="phr-current-project-card">
+
+                <span class="phr-current-project-heading">
+                  Currently Viewing Project:
+                </span>
+
+                <strong id="phrCurrentProjectName">Loading project...</strong>
+
+                <span id="phrCurrentProjectMeta">—</span>
+
+                <button type="button" id="phrChangeProjectBtn" class="phr-change-project-btn">
+                  Open / Change Project
+                </button>
+
               </div>
             </div>
 
-            <button type="button" class="property-health-dashboard-back-btn" onclick="returnToHomeWorkspace()">
-              ← Back to Property
-            </button>
+            <!-- PHR MAIN NAVIGATION -->
+            <nav class="phr-main-navigation">
+
+
+
+              <button type="button" class="phr-tab active" data-phr-tab="property-profile">
+                <svg class="phr-tab-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9 21v-7h6v7" />
+                </svg>
+                <span class="phr-tab-number">1</span>
+                <span>Property Profile</span>
+              </button>
+
+              <button type="button" class="phr-tab" data-phr-tab="measurement-history">
+                <svg class="phr-tab-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12h4l3-8 5 16 3-8h5" />
+                </svg>
+                <span class="phr-tab-number">2</span>
+                <span>Measurement History</span>
+              </button>
+
+              <button type="button" class="phr-tab" data-phr-tab="assessments-reports">
+                <svg class="phr-tab-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6M8 13h8M8 17h4" />
+                </svg>
+                <span class="phr-tab-number">3</span>
+                <span>Assessments & Reports</span>
+              </button>
+
+              <button type="button" class="phr-tab" data-phr-tab="recommendations">
+                <svg class="phr-tab-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 18h6M10 22h4M8.2 14.5a7 7 0 1 1 7.6 0c-.9.6-1.3 1.5-1.3 2.5H9.5c0-1-.4-1.9-1.3-2.5z" />
+                </svg>
+                <span class="phr-tab-number">4</span>
+                <span>Recommendations</span>
+              </button>
+
+              <button type="button" class="phr-tab" data-phr-tab="before-after">
+                <svg class="phr-tab-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v18M5 6h14M7 6l-4 8h8L7 6zM17 6l-4 8h8l-4-8zM8 21h8" />
+                </svg>
+                <span class="phr-tab-number">5</span>
+                <span>Before / After</span>
+              </button>
+
+
+
+            </nav>
 
           </div>
 
+          <div class="phr-content-layout">
 
-          <!-- PROPERTY OVERVIEW -->
+            <main class="phr-main-content">
 
-          <section class="property-health-dashboard-section">
-
-            <div class="property-health-dashboard-section-title">
-              PROPERTY OVERVIEW
-            </div>
-
-            <div class="property-health-dashboard-grid">
-
-              <div class="property-health-dashboard-card">
-                <span>Property Type</span>
-                <strong id="dashboardPropertyType">—</strong>
-              </div>
-
-              <div class="property-health-dashboard-card">
-                <span>Location</span>
-                <strong id="dashboardPropertyLocation">—</strong>
-              </div>
-
-              <div class="property-health-dashboard-card">
-                <span>Floors</span>
-                <strong id="dashboardPropertyFloors">—</strong>
-              </div>
-
-              <div class="property-health-dashboard-card">
-                <span>Property ID</span>
-                <strong id="dashboardPropertyId">—</strong>
-              </div>
+              <div id="phrTabPropertyProfile" class="phr-tab-panel active" data-phr-panel="property-profile">
 
 
-            </div>
+                <!-- PROPERTY INFORMATION -->
 
+                <section class="property-health-dashboard-section">
 
-          </section>
+                  <div class="phr-profile-section-header">
 
+                    <div class="phr-profile-section-heading">
+                      <div class="phr-profile-section-title">
+                        <span class="phr-profile-section-number">1</span>
+                        <span>Property Profile</span>
+                      </div>
 
-          <!-- PROPERTY HEALTH RECORD -->
+                      <div class="phr-profile-section-subtitle">
+                        The property's key information, structure and floor plan history.
+                      </div>
+                    </div>
 
-          <section class="property-health-dashboard-section">
+                    <button type="button" class="phr-edit-profile-btn" id="phrEditProfileButton">
+                      <span>✎</span> Edit Profile
+                    </button>
 
-            <div class="property-health-dashboard-section-title">
-              PROPERTY HEALTH RECORD
-            </div>
-
-            <div class="property-health-dashboard-grid">
-
-              <div class="property-health-dashboard-card">
-                <span>Record Status</span>
-                <strong id="phrRecordStatus">—</strong>
-              </div>
-
-              <div class="property-health-dashboard-card">
-                <span>Record ID</span>
-                <strong id="phrRecordId">—</strong>
-              </div>
-
-              <div class="property-health-dashboard-card">
-                <span>Created</span>
-                <strong id="phrRecordCreated">—</strong>
-              </div>
-
-              <div class="property-health-dashboard-card">
-                <span>Last Updated</span>
-                <strong id="phrRecordUpdated">—</strong>
-              </div>
-
-            </div>
-
-          </section>
-
-
-
-          <!-- FLOOR PLANS & HISTORY -->
-          <section id="phrFloorPlansHistorySection" class="property-health-dashboard-section">
-
-            <div class="property-health-dashboard-section-title">
-              FLOOR PLANS & HISTORY
-            </div>
-
-            <div id="phrFloorPlansContainer">
-
-              <!-- Floor plans will be rendered here -->
-
-            </div>
-
-          </section>
-
-
-          <!-- ENVIRONMENT + LIFESTYLE -->
-
-          <section class="property-health-dashboard-section property-health-dashboard-lifestyle">
-
-            <div class="property-health-dashboard-section-title">
-              LIFESTYLE
-            </div>
-
-            <div class="phr-lifestyle-subtitle">
-              Areas where your daily activities take place
-            </div>
-
-            <div class="phr-lifestyle-grid">
-
-              <div class="phr-lifestyle-card">
-                <div class="phr-simple-icon phr-icon-sleep">🛏</div>
-                <span>Sleep</span>
-              </div>
-
-              <div class="phr-lifestyle-card">
-                <div class="phr-simple-icon phr-icon-work">💻</div>
-                <span>Work</span>
-              </div>
-
-              <div class="phr-lifestyle-card">
-                <div class="phr-simple-icon phr-icon-rest">🛋</div>
-                <span>Rest</span>
-              </div>
-
-              <div class="phr-lifestyle-card">
-                <div class="phr-simple-icon phr-icon-child">👶</div>
-                <span>Child</span>
-              </div>
-
-            </div>
-
-
-          </section>
-
-
-          <!-- CURRENT ASSESSMENT -->
-
-          <section class="property-health-dashboard-section">
-
-            <div class="property-health-dashboard-section-title">
-              CURRENT ASSESSMENT
-            </div>
-
-            <div class="property-health-dashboard-assessment">
-
-              <div class="phr-assessment-content">
-
-                <div class="phr-simple-icon phr-icon-assessment">
-                  📄
-                </div>
-
-                <div class="phr-assessment-main">
-
-                  <div class="phr-assessment-title">
-                    Initial Home Assessment
                   </div>
 
-                  <div class="phr-assessment-subtitle">
-                    Your initial assessment of the environmental
-                    conditions associated with your property.
+                  <div class="property-health-dashboard-section-title">
+                    PROPERTY INFORMATION
                   </div>
 
+                  <div class="property-health-dashboard-grid phr-property-information-grid">
+
+                    <div class="property-health-dashboard-card">
+                      <span>Property Type</span>
+                      <strong id="dashboardPropertyType">—</strong>
+                    </div>
+
+                    <div class="property-health-dashboard-card">
+                      <span>Location</span>
+                      <strong id="dashboardPropertyLocation">—</strong>
+                    </div>
+
+                    <div class="property-health-dashboard-card">
+                      <span>Floors</span>
+                      <strong id="dashboardPropertyFloors">—</strong>
+                    </div>
+
+                    <div class="property-health-dashboard-card">
+                      <span>Property ID</span>
+                      <strong id="dashboardPropertyId">—</strong>
+                    </div>
+
+                    <div class="property-health-dashboard-card">
+                      <span>PHR ID</span>
+                      <strong id="dashboardPropertyPhrId">—</strong>
+                    </div>
+
+                    <div class="property-health-dashboard-card">
+                      <span>Ownership</span>
+                      <strong id="dashboardPropertyOwnership">—</strong>
+                    </div>
+
+                  </div>
+
+                </section>
+
+                <!-- FLOOR PLANS & HISTORY -->
+                <section id="phrFloorPlansHistorySection" class="property-health-dashboard-section">
+
+                  <div class="property-health-dashboard-section-title">
+                    FLOOR PLANS & HISTORY
+                  </div>
+
+                  <div id="phrFloorPlansContainer">
+
+                    <!-- Floor plans will be rendered here -->
+
+                  </div>
+
+                </section>
+
+
+                <!-- ENVIRONMENT + LIFESTYLE -->
+
+                <section class="property-health-dashboard-section property-health-dashboard-lifestyle">
+
+                  <div class="property-health-dashboard-section-title">
+                    LIFESTYLE
+                  </div>
+
+                  <div class="phr-lifestyle-subtitle">
+                    Areas where your daily activities take place
+                  </div>
+                  <div id="phrLifestyleAreasContainer" class="phr-lifestyle-grid">
+
+                    <div class="phr-lifestyle-card">
+                      Loading Lifestyle Areas...
+                    </div>
+
+                  </div>
+
+
+                </section>
+              </div>
+
+              <!-- PHR TAB: MEASUREMENT HISTORY -->
+              <div id="phrTabMeasurementHistory" class="phr-tab-panel" data-phr-panel="measurement-history" hidden>
+
+                <div class="property-health-dashboard-section">
+                  <div class="property-health-dashboard-section-title">
+                    MEASUREMENT HISTORY
+                  </div>
+
+                  <div class="phr-lifestyle-subtitle" style="margin-bottom:14px;">
+                    All EMF measurements for this property, including Home and Professional measurements.
+                  </div>
+
+                  <div id="phrMeasurementHistoryContainer">
+                    <div class="property-health-dashboard-card">
+                      Measurement history will appear here.
+                    </div>
+                  </div>
                 </div>
 
+              </div>
+
+              <!-- CURRENT ASSESSMENT -->
+
+              <!-- PHR TAB: ASSESSMENTS & REPORTS -->
+              <div id="phrTabAssessmentsReports" class="phr-tab-panel" data-phr-panel="assessments-reports" hidden>
+
+                <section class="property-health-dashboard-section">
+
+                  <div class="property-health-dashboard-section-title">
+                    CURRENT ASSESSMENT
+                  </div>
+
+                  <div class="property-health-dashboard-assessment">
+
+                    <div class="phr-assessment-content">
+
+                      <div class="phr-simple-icon phr-icon-assessment">
+                        📄
+                      </div>
+
+                      <div class="phr-assessment-main">
+
+                        <div class="phr-assessment-title">
+                          Initial Home Assessment
+                        </div>
+
+                        <div class="phr-assessment-subtitle">
+                          Your initial assessment of the environmental
+                          conditions associated with your property.
+                        </div>
+
+                      </div>
+
+
+                    </div>
+
+                    <div id="dashboardAssessmentStatus" class="property-health-dashboard-status">
+                      In progress
+                    </div>
+
+                  </div>
+
+                </section>
+
+
+                <!-- REPORTS -->
+                <section class="property-health-dashboard-section">
+
+                  <div class="property-health-dashboard-section-title">
+                    REPORTS
+                  </div>
+
+                  <div id="phrReportsContainer">
+                    <div class="property-health-dashboard-card">
+                      <strong>No reports generated yet</strong>
+                      <p>
+                        Your generated property reports will be stored here.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div id="phrDeeperAnalysesContainer">
+                    <div class="property-health-dashboard-card">
+                      Loading Deeper Understanding history...
+                    </div>
+                  </div>
+
+                </section>
 
               </div>
 
-              <div id="dashboardAssessmentStatus" class="property-health-dashboard-status">
-                In progress
+              <!-- PHR TAB: RECOMMENDATIONS -->
+              <div id="phrTabRecommendations" class="phr-tab-panel" data-phr-panel="recommendations" hidden>
+
+                <div class="property-health-dashboard-section">
+                  <div class="property-health-dashboard-section-title">
+                    RECOMMENDATIONS
+                  </div>
+
+                  <div id="phrRecommendationsContainer">
+                    <div class="property-health-dashboard-card">
+                      Recommendations will appear here.
+                    </div>
+                  </div>
+                </div>
+
               </div>
 
-            </div>
+              <!-- PHR TAB: BEFORE / AFTER -->
+              <div id="phrTabBeforeAfter" class="phr-tab-panel" data-phr-panel="before-after" hidden>
 
-          </section>
+                <div class="property-health-dashboard-section">
+                  <div class="property-health-dashboard-section-title">
+                    BEFORE / AFTER
+                  </div>
 
+                  <div id="phrBeforeAfterContainer">
+                    <div class="property-health-dashboard-card">
+                      Before / After comparisons will appear here.
+                    </div>
+                  </div>
+                </div>
 
-          <!-- REPORTS -->
-          <section class="property-health-dashboard-section">
-
-            <div class="property-health-dashboard-section-title">
-              REPORTS
-            </div>
-
-            <div id="phrReportsContainer">
-              <div class="property-health-dashboard-card">
-                <strong>No reports generated yet</strong>
-                <p>
-                  Your generated property reports will be stored here.
-                </p>
-              </div>
-            </div>
-
-          </section>
-
-
-          <!-- ACCESS & SUBSCRIPTION -->
-          <section class="property-health-dashboard-section">
-
-            <div class="property-health-dashboard-section-title">
-              ACCESS & SUBSCRIPTION
-            </div>
-
-            <div class="property-health-dashboard-grid">
-
-              <div class="property-health-dashboard-card">
-                <span>Access Status</span>
-                <strong id="phrAccessStatus">—</strong>
               </div>
 
-              <div class="property-health-dashboard-card">
-                <span>Access Type</span>
-                <strong id="phrAccessType">—</strong>
+            </main>
+            <aside class="phr-context-sidebar">
+
+              <!-- PROPERTY PROFILE SIDEBAR -->
+              <div class="phr-sidebar-panel active" data-phr-sidebar="property-profile">
+
+                <section class="phr-sidebar-section">
+
+                  <div class="property-health-dashboard-section-title">
+                    ACCESS & ENTITLEMENTS
+                  </div>
+
+
+                  <div class="phr-access-card">
+
+                    <!-- CURRENT ACCESS -->
+                    <div class="phr-access-header">
+                      <span>Current Access</span>
+                      <span class="phr-access-info" title="Property access and entitlements">ⓘ</span>
+                      <strong id="phrAccessOverallBadge" class="phr-access-badge">
+                        —
+                      </strong>
+                    </div>
+
+                    <div class="phr-access-details">
+
+                      <!-- SIMPLE PROPERTY EMF REPORT -->
+                      <div id="phrSimpleReportAccess" class="phr-entitlement-item">
+                        <div class="phr-access-row">
+                          <span class="phr-access-label">Simple Property EMF Report</span>
+                          <strong id="phrSimpleReportStatus" class="phr-access-value">—</strong>
+                        </div>
+                        <div class="phr-access-row">
+                          <span class="phr-access-label">Price</span>
+                          <strong id="phrSimpleReportPrice" class="phr-access-value">—</strong>
+                        </div>
+                        <div class="phr-access-row">
+                          <span class="phr-access-label">Valid Until</span>
+                          <strong id="phrSimpleReportValidUntil" class="phr-access-value">—</strong>
+                        </div>
+                      </div>
+
+                      <!-- MEASURE MY PROPERTY -->
+                      <div id="phrMeasureMonthlyAccess" class="phr-entitlement-item">
+                        <div class="phr-access-row">
+                          <span class="phr-access-label">Measure My Property</span>
+                          <strong id="phrMeasureMonthlyStatus" class="phr-access-value">—</strong>
+                        </div>
+                        <div class="phr-access-row">
+                          <span class="phr-access-label">Price</span>
+                          <strong id="phrMeasureMonthlyPrice" class="phr-access-value">—</strong>
+                        </div>
+                        <div class="phr-access-row">
+                          <span class="phr-access-label">Next Payment</span>
+                          <strong id="phrMeasureMonthlyNextPayment" class="phr-access-value">—</strong>
+                        </div>
+                      </div>
+
+                      <div id="phrNoActiveAccess" class="phr-access-row">
+                        <span class="phr-access-label">Access</span>
+                        <strong class="phr-access-value">No active access</strong>
+                      </div>
+
+                    </div>
+
+                    <!-- DEEPER UNDERSTANDING -->
+                    <div class="phr-access-header phr-deeper-header">
+                      <span>Deeper Understanding</span>
+                    </div>
+
+                    <div id="phrDeeperUnderstandingEntitlements" class="phr-access-details">
+                      <span class="phr-access-label">
+                        Analysis purchases and credits
+                      </span>
+                      <div id="phrDeeperUnderstandingDetails"></div>
+                    </div>
+
+                    <button type="button" class="phr-access-button"
+                      onclick="window.location.href='dashboard.html#billing'">
+                      Manage Access & Billing
+                    </button>
+
+                  </div>
+
+                </section>
+
+
+
+                <!-- RELATED PROJECTS -->
+                <section class="phr-sidebar-section">
+
+                  <div class="property-health-dashboard-section-title">
+                    RELATED PROJECTS
+                  </div>
+
+                  <div id="phrRelatedProjectsContainer">
+                    Related projects will appear here.
+                  </div>
+
+                </section>
+
+                <!-- PROPERTY HISTORY -->
+                <section class="phr-sidebar-section">
+
+                  <div class="property-health-dashboard-section-title">
+                    PROPERTY HISTORY
+                  </div>
+
+                  <div id="phrPropertyHistoryContainer">
+                    Recent property events will appear here.
+                  </div>
+
+                </section>
+
               </div>
 
-              <div class="property-health-dashboard-card">
-                <span>Subscription Plan</span>
-                <strong id="phrSubscriptionPlan">—</strong>
+              <!-- MEASUREMENT HISTORY SIDEBAR -->
+              <div class="phr-sidebar-panel" data-phr-sidebar="measurement-history" hidden>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    MEASUREMENT INSIGHTS
+                  </div>
+                  <div id="phrMeasurementInsightsContainer">
+                    Measurement insights will appear here.
+                  </div>
+                </section>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    MEASUREMENT SOURCES
+                  </div>
+                  <div id="phrMeasurementSourcesContainer">
+                    Measurement source distribution will appear here.
+                  </div>
+                </section>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    MEASUREMENT HISTORY NOTES
+                  </div>
+                  <div id="phrMeasurementHistoryNotesContainer">
+                    Recent measurement events will appear here.
+                  </div>
+                </section>
+
               </div>
 
-              <div class="property-health-dashboard-card">
-                <span>Valid Until</span>
-                <strong id="phrAccessValidUntil">—</strong>
+
+              <!-- ASSESSMENTS & REPORTS SIDEBAR -->
+              <div class="phr-sidebar-panel" data-phr-sidebar="assessments-reports" hidden>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    REPORTS & DOCUMENTS
+                  </div>
+                  <div id="phrReportsDocumentsContainer">
+                    Reports and documents will appear here.
+                  </div>
+                </section>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    ASSESSMENTS SUMMARY
+                  </div>
+                  <div id="phrAssessmentsSummaryContainer">
+                    Assessments summary will appear here.
+                  </div>
+                </section>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    ABOUT ASSESSMENTS & REPORTS
+                  </div>
+                  <div id="phrAboutAssessmentsContainer">
+                    Assessment and report information will appear here.
+                  </div>
+                </section>
+
               </div>
 
-            </div>
 
-          </section>
+              <!-- RECOMMENDATIONS SIDEBAR -->
+              <div class="phr-sidebar-panel" data-phr-sidebar="recommendations" hidden>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    RECOMMENDATIONS BY PRIORITY
+                  </div>
+                  <div id="phrRecommendationsPriorityContainer">
+                    Priority distribution will appear here.
+                  </div>
+                </section>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    IMPLEMENTATION PROGRESS
+                  </div>
+                  <div id="phrImplementationProgressContainer">
+                    Implementation progress will appear here.
+                  </div>
+                </section>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    RECOMMENDATION ACTIVITY
+                  </div>
+                  <div id="phrRecommendationActivityContainer">
+                    Recent recommendation activity will appear here.
+                  </div>
+                </section>
+
+              </div>
+
+
+              <!-- BEFORE / AFTER SIDEBAR -->
+              <div class="phr-sidebar-panel" data-phr-sidebar="before-after" hidden>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    COMPARISON INSIGHTS
+                  </div>
+                  <div id="phrComparisonInsightsContainer">
+                    Comparison insights will appear here.
+                  </div>
+                </section>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    IMPROVEMENT SUMMARY
+                  </div>
+                  <div id="phrImprovementSummaryContainer">
+                    Improvement summary will appear here.
+                  </div>
+                </section>
+
+                <section class="phr-sidebar-section">
+                  <div class="property-health-dashboard-section-title">
+                    COMPARISON HISTORY
+                  </div>
+                  <div id="phrComparisonHistoryContainer">
+                    Comparison history will appear here.
+                  </div>
+                </section>
+
+              </div>
+
+            </aside>
+
+
+          </div>
 
 
           <!-- FULL PROPERTY INSIGHTS -->
@@ -35890,115 +38822,6 @@ return false;
           </section>
 
 
-          <!-- WHAT CAN YOU DO NEXT? -->
-
-          <section class="property-health-dashboard-section">
-
-            <div class="property-health-dashboard-section-title">
-              WHAT CAN YOU DO NEXT?
-            </div>
-
-            <div class="property-health-dashboard-next-grid">
-
-
-
-              <button type="button" id="phrProfessionalRequestCard" class="property-health-dashboard-next-card">
-                <div class="phr-next-icon phr-next-icon-professional">
-                  👥
-                </div>
-
-                <div class="phr-next-content">
-                  <strong id="phrProfessionalRequestTitle">
-                    Get Professional Assessment
-                  </strong>
-
-                  <span id="phrProfessionalRequestSubtitle">
-                    Connect with a qualified EMF professional
-                  </span>
-                </div>
-
-                <span class="phr-next-arrow">→</span>
-              </button>
-
-
-              <div class="property-health-dashboard-next-card is-locked">
-
-                <div class="phr-next-icon phr-next-icon-muted">
-                  🌿
-                </div>
-
-                <div class="phr-next-content">
-                  <strong>Improve Your Environment</strong>
-                  <span>Coming soon</span>
-                </div>
-
-              </div>
-
-
-              <div class="property-health-dashboard-next-card is-locked">
-
-                <div class="phr-next-icon phr-next-icon-muted">
-                  ◷
-                </div>
-
-                <div class="phr-next-content">
-                  <strong>Track Changes</strong>
-                  <span>Property Health History will grow over time</span>
-                </div>
-
-              </div>
-
-            </div>
-
-          </section>
-
-
-          <!-- PROPERTY HEALTH HISTORY -->
-
-          <section class="property-health-dashboard-section">
-
-            <div class="property-health-dashboard-section-title">
-              PROPERTY HEALTH HISTORY
-            </div>
-
-            <div class="phr-history">
-
-              <div class="phr-history-item">
-
-                <div class="phr-history-marker">
-                  <div class="phr-history-dot"></div>
-                </div>
-
-                <div class="phr-history-content">
-
-                  <div class="phr-history-top">
-
-                    <strong>
-                      Property Health Record created
-                    </strong>
-
-                    <span id="dashboardPropertyCreatedDate" class="phr-history-date">
-                      —
-                    </span>
-
-                  </div>
-
-                  <div class="phr-history-subtitle">
-                    Your property's health record has started.
-                  </div>
-
-                  <div class="phr-history-description">
-                    Property information, lifestyle areas and environmental
-                    context are now part of your property's record.
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </section>
 
         </div>
 
@@ -36131,34 +38954,115 @@ return false;
                   My Home Wellness
                 </div>
 
-                <div id="projectStartSubtitle" class="project-start-subtitle">
-                  Understand your home environment, explore potential EMF sources, and discover practical ways to
-                  create
-                  healthier spaces for living, sleeping and working.
+
+                <div class="project-start-subtitle" id="projectStartSubtitle">
+                  Manage your property and start or open a Home Wellness Project
+                  to assess your EMF environment.
                 </div>
 
-                <div class="project-start-actions">
+                <!-- HOME WELLNESS ACTIONS -->
+                <div class="home-only">
+                  <div class="home-start-actions-grid">
 
-                  <button id="projectStartNew" class="project-start-btn primary" type="button"
-                    onclick="createProject?.()">
-                    <span class="project-start-btn-icon">+</span>
+                    <section class="home-start-action-card">
 
-                    <span>
-                      <strong>Create Home Profile</strong>
-                      <small>Start exploring your home's environment.</small>
-                    </span>
-                  </button>
+                      <div class="home-start-action-heading">
+                        <span>🏠</span>
+                        <div>
+                          <strong>Property</strong>
+                          <small>Your home and its Property Health Record</small>
+                        </div>
+                      </div>
 
-                  <button id="projectStartOpen" class="project-start-btn secondary" type="button"
-                    onclick="openProjectMenu?.()">
-                    <span class="project-start-btn-icon">📁</span>
+                      <button id="homeStartNewProperty" type="button" class="home-start-action-btn primary"
+                        onclick="createProject({ type: 'home' })">
+                        <span>＋</span>
+                        New Property
+                      </button>
 
-                    <span>
-                      <strong>Open Property</strong>
-                      <small>Continue exploring your property</small>
-                    </span>
-                  </button>
+                      <button id="homeStartChangeProperty" type="button" class="home-start-action-btn"
+                        onclick="openProjectMenu()">
 
+                        <svg class="home-start-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="m3 10 9-7 9 7" />
+                          <path d="M5 9v12h14V9" />
+                          <path d="M9 21v-7h6v7" />
+                        </svg>
+
+                        Change Property
+                      </button>
+
+                    </section>
+
+                    <section class="home-start-action-card">
+
+                      <div class="home-start-action-heading">
+                        <span>📂</span>
+                        <div>
+                          <strong>Home Project</strong>
+                          <small>Manage projects within your property</small>
+                        </div>
+                      </div>
+
+                      <button id="homeStartNewProject" type="button" class="home-start-action-btn primary"
+                        onclick="createProject({ type: 'home', creationContext: 'phr_new_project' })">
+                        <span>＋</span>
+                        New Project
+                      </button>
+
+                      <button id="homeStartChangeProject" type="button" class="home-start-action-btn"
+                        onclick="openProjectMenu(null, 'projects')">
+
+                        <svg class="home-start-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z" />
+                          <path d="M8 13h8" />
+                          <path d="m13 10 3 3-3 3" />
+                        </svg>
+
+                        Open / Change Project
+                      </button>
+
+                    </section>
+
+                  </div>
+
+                  <div class="home-start-footer">
+                    <span>ⓘ</span>
+                    Start by creating a new Property or Home Project, or open an existing one from the left panel.
+                  </div>
+                </div>
+
+                <!-- PROFESSIONAL SURVEY ACTIONS -->
+                <div class="business-only">
+                  <div class="project-start-actions">
+
+                    <button id="projectStartNew" class="project-start-btn primary" type="button"
+                      onclick="createProject?.()">
+
+                      <span class="project-start-btn-icon">+</span>
+
+                      <span>
+                        <strong>Create Professional Survey</strong>
+                        <small>Start a new professional property assessment.</small>
+                      </span>
+
+                    </button>
+
+                    <button id="projectStartOpen" class="project-start-btn secondary" type="button"
+                      onclick="openProjectMenu?.()">
+
+                      <span class="project-start-btn-icon">📁</span>
+
+                      <span>
+                        <strong>Open Professional Project</strong>
+                        <small>Continue an existing professional assessment.</small>
+                      </span>
+
+                    </button>
+
+                  </div>
                 </div>
 
               </div>
@@ -37106,6 +40010,85 @@ return false;
                       </div>
 
 
+                      <!-- HOME WELLNESS — PROPERTIES & PROJECTS -->
+
+                      <div id="homePropertiesView" style="display:none;">
+
+                        <div class="home-properties-layout">
+
+                          <!-- LEFT: MY PROPERTIES -->
+
+                          <div class="home-properties-panel">
+
+                            <div class="home-properties-panel-header">
+                              <div>
+                                <div class="home-properties-panel-title">
+                                  My Properties
+                                </div>
+                                <div class="home-properties-panel-subtitle">
+                                  Select a property to view its projects.
+                                </div>
+                              </div>
+                            </div>
+
+                            <div id="homePropertiesList" class="home-properties-list">
+                            </div>
+
+                            <button type="button" id="createNewPropertyBtn" class="home-properties-create-btn">
+                              + Create New Property
+                            </button>
+
+                          </div>
+
+                          <!-- RIGHT: HOME PROJECTS -->
+
+                          <div class="home-projects-panel">
+
+                            <div class="home-properties-panel-header">
+                              <div>
+                                <div class="home-properties-panel-title">
+                                  Home Projects
+                                </div>
+                                <div id="homeProjectsPanelSubtitle" class="home-properties-panel-subtitle">
+                                  <span id="homeProjectsSubtitleText">
+                                    Select a Property first, then choose a Home Project to open.
+                                  </span>
+                                  <strong id="homeProjectsPropertyName"></strong>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div id="homeProjectsList" class="home-projects-list">
+                            </div>
+
+                            <button type="button" id="createNewHomeProjectBtn" class="home-properties-create-btn"
+                              disabled>
+                              + Create New Home Project
+                            </button>
+
+
+                            <!-- HOME PROJECT ACTIONS -->
+
+                            <div class="home-projects-footer">
+
+                              <button type="button" id="homeCancelProjectSelectionBtn" class="home-project-cancel-btn">
+                                Cancel
+                              </button>
+
+                              <button type="button" id="homeOpenSelectedProjectBtn" class="home-project-open-btn"
+                                disabled>
+                                Open Project
+                              </button>
+
+                            </div>
+
+
+                          </div>
+
+                        </div>
+
+                      </div>
+
                     </div>
 
                   </div>
@@ -37145,7 +40128,7 @@ return false;
 
                         <!-- HOME PROFILE -->
 
-                        <div class="home-profile-popup-section">
+                        <div id="homePersonalProfileSection" class="home-profile-popup-section">
 
                           <div class="home-profile-popup-section-title">
                             YOU
@@ -37227,116 +40210,120 @@ return false;
 
                         <!-- PROPERTY -->
 
-                        <div class="home-profile-popup-section">
+                        <div id="homePropertyProfileSection" class="home-profile-popup-section">
 
-                          <div class="home-profile-popup-section-title">
+                          <div id="homePropertySectionTitle" class="home-profile-popup-section-title">
                             YOUR PROPERTY
                           </div>
 
-                          <div class="home-profile-popup-section-subtitle">
+                          <div id="homePropertySectionSubtitle" class="home-profile-popup-section-subtitle">
                             Tell us about the property you want to assess.
                           </div>
 
 
                           <div class="home-profile-popup-field">
 
-                            <label for="newProjectNameInput">
+                            <label id="newProjectNameLabel" for="newProjectNameInput">
                               Property name
                             </label>
 
                             <input id="newProjectNameInput" class="project-name-input" type="text" maxlength="120"
                               autocomplete="off" placeholder="e.g. Family Home">
-
-                            <div class="project-name-hint">
+                            <div id="newProjectNameHint" class="project-name-hint">
                               Choose a name you will recognize later.
                             </div>
 
                           </div>
 
 
-                          <div class="home-profile-popup-grid">
+                          <div id="homePropertyDetailsFields">
 
-                            <div class="home-profile-popup-field">
-                              <label for="homePropertyTypeInput">
-                                Property type
-                              </label>
 
-                              <select id="homePropertyTypeInput">
-                                <option value="">
-                                  Select property type
-                                </option>
-                                <option value="apartment">
-                                  Apartment
-                                </option>
-                                <option value="house">
-                                  House
-                                </option>
-                                <option value="office">
-                                  Office
-                                </option>
-                                <option value="other">
-                                  Other
-                                </option>
-                              </select>
+                            <div class="home-profile-popup-grid">
+
+                              <div class="home-profile-popup-field">
+                                <label for="homePropertyTypeInput">
+                                  Property type
+                                </label>
+
+                                <select id="homePropertyTypeInput">
+                                  <option value="">
+                                    Select property type
+                                  </option>
+                                  <option value="apartment">
+                                    Apartment
+                                  </option>
+                                  <option value="house">
+                                    House
+                                  </option>
+                                  <option value="office">
+                                    Office
+                                  </option>
+                                  <option value="other">
+                                    Other
+                                  </option>
+                                </select>
+                              </div>
+
+
+                              <div class="home-profile-popup-field">
+                                <label for="homePropertyCountryInput">
+                                  Country
+                                </label>
+
+                                <select id="homePropertyCountryInput" autocomplete="country">
+                                  <option value="">Select country</option>
+                                </select>
+                              </div>
+
+
+                              <div class="home-profile-popup-field">
+                                <label for="homePropertyCityInput">
+                                  City / Town
+                                </label>
+
+                                <input id="homePropertyCityInput" type="text" maxlength="100"
+                                  autocomplete="address-level2" placeholder="City / Town">
+                              </div>
+
+
+                              <div class="home-profile-popup-field">
+                                <label for="homePropertyPostalInput">
+                                  Postal / Postcode
+                                </label>
+
+                                <input id="homePropertyPostalInput" type="text" maxlength="30"
+                                  autocomplete="postal-code" placeholder="Postal code">
+                              </div>
+
                             </div>
 
 
                             <div class="home-profile-popup-field">
-                              <label for="homePropertyCountryInput">
-                                Country
+
+                              <label for="homePropertyAddressInput">
+                                Street address
                               </label>
 
-                              <select id="homePropertyCountryInput" autocomplete="country">
-                                <option value="">Select country</option>
-                              </select>
+                              <input id="homePropertyAddressInput" type="text" maxlength="200"
+                                autocomplete="street-address" placeholder="Street address">
+
                             </div>
 
 
                             <div class="home-profile-popup-field">
-                              <label for="homePropertyCityInput">
-                                City / Town
+
+                              <label for="homePropertyUnitInput">
+                                Apartment / Unit
+                                <span class="home-profile-optional">
+                                  Optional
+                                </span>
                               </label>
 
-                              <input id="homePropertyCityInput" type="text" maxlength="100"
-                                autocomplete="address-level2" placeholder="City / Town">
+                              <input id="homePropertyUnitInput" type="text" maxlength="50" autocomplete="address-line2"
+                                placeholder="Apartment, unit, suite...">
+
                             </div>
-
-
-                            <div class="home-profile-popup-field">
-                              <label for="homePropertyPostalInput">
-                                Postal / Postcode
-                              </label>
-
-                              <input id="homePropertyPostalInput" type="text" maxlength="30" autocomplete="postal-code"
-                                placeholder="Postal code">
-                            </div>
-
-                          </div>
-
-
-                          <div class="home-profile-popup-field">
-
-                            <label for="homePropertyAddressInput">
-                              Street address
-                            </label>
-
-                            <input id="homePropertyAddressInput" type="text" maxlength="200"
-                              autocomplete="street-address" placeholder="Street address">
-
-                          </div>
-
-
-                          <div class="home-profile-popup-field">
-
-                            <label for="homePropertyUnitInput">
-                              Apartment / Unit
-                              <span class="home-profile-optional">
-                                Optional
-                              </span>
-                            </label>
-
-                            <input id="homePropertyUnitInput" type="text" maxlength="50" autocomplete="address-line2"
-                              placeholder="Apartment, unit, suite...">
 
                           </div>
 
@@ -39610,6 +42597,8 @@ return false;
               <!-- HOME GUIDED MEASUREMENT — RIGHT PANEL -->
               <aside id="homeGuidedRightPanel" class="home-guided-panel">
 
+                <div id="homeMeasureSubscriptionAccess"></div>
+
                 <div id="homeDeeperUnderstandingAccess"></div>
 
                 <div id="homeGuidedRightPanelContent"></div>
@@ -40703,6 +43692,229 @@ return false;
     </div>
 
   </div>
+
+
+  <!-- ==================================================
+       HOME PROJECT WORKFLOW SELECTION MODAL
+  ================================================== -->
+
+  <div id="homeWorkflowSelectionModal" class="modal-overlay"
+    style="display:none; position:fixed; inset:0; z-index:10050; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; background:rgba(15,23,42,0.45); overflow-y:auto;"
+    aria-hidden="true">
+
+    <div style="
+        width:min(760px, calc(100vw - 32px));
+        background:#ffffff;
+        border-radius:20px;
+        padding:32px;
+        box-sizing:border-box;
+        box-shadow:0 24px 70px rgba(15,23,42,0.22);
+        position:relative;
+      ">
+
+      <!-- HEADER -->
+
+      <div style="text-align:center; margin-bottom:28px;">
+
+        <div style="
+          width:48px;
+          height:48px;
+          margin:0 auto 16px;
+          border-radius:14px;
+          background:#eaf3ff;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          font-size:24px;
+        ">
+          🏡
+        </div>
+
+        <h2 style="
+          margin:0 0 10px;
+          color:#172033;
+          font-size:25px;
+          font-weight:700;
+        ">
+          How would you like to assess your property?
+        </h2>
+
+        <p style="
+          margin:0;
+          color:#64748b;
+          font-size:14px;
+          line-height:1.6;
+        ">
+          Choose how you want to explore your property's
+          electromagnetic environment. You can change this
+          mode later.
+        </p>
+
+      </div>
+
+
+      <!-- WORKFLOW OPTIONS -->
+
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:16px;
+      ">
+
+        <!-- SIMPLE REPORT -->
+
+        <button type="button" onclick="selectHomeWorkflowMode('simple_report')" style="
+            text-align:left;
+            padding:22px;
+            border:1px solid #dbe3ee;
+            border-radius:16px;
+            background:#ffffff;
+            cursor:pointer;
+            color:#172033;
+          ">
+
+          <div style="font-size:26px; margin-bottom:16px;">
+            📋
+          </div>
+
+          <h3 style="
+            margin:0 0 10px;
+            font-size:18px;
+          ">
+            Simple Property Report
+          </h3>
+
+          <p style="
+            margin:0 0 18px;
+            color:#64748b;
+            font-size:13px;
+            line-height:1.6;
+            font-weight:400;
+          ">
+            Describe your property, identify lifestyle areas
+            and EMF sources, and prepare a simple property report.
+          </p>
+
+          <div style="
+  color:#16845b;
+  font-size:13px;
+  font-weight:700;
+">
+            Available to purchase later ·
+            <span id="homeWorkflowSimpleReportPrice">Loading price…</span>
+          </div>
+
+        </button>
+
+
+        <!-- GUIDED MEASUREMENT -->
+
+        <button type="button" onclick="selectHomeWorkflowMode('guided_measurement')" style="
+            text-align:left;
+            padding:22px;
+            border:2px solid #bfdbfe;
+            border-radius:16px;
+            background:#f5f9ff;
+            cursor:pointer;
+            color:#172033;
+          ">
+
+          <div style="font-size:26px; margin-bottom:16px;">
+            📡
+          </div>
+
+          <h3 style="
+            margin:0 0 10px;
+            font-size:18px;
+          ">
+            Guided Measurement
+          </h3>
+
+          <p style="
+            margin:0 0 18px;
+            color:#64748b;
+            font-size:13px;
+            line-height:1.6;
+            font-weight:400;
+          ">
+            Measure your property's electromagnetic environment
+            step by step, with guided measurement points and
+            ongoing property insights.
+          </p>
+
+          <div style="
+  color:#2563eb;
+  font-size:13px;
+  font-weight:700;
+">
+            Monthly subscription ·
+            <span id="homeWorkflowGuidedMeasurementPrice">Loading price…</span>
+          </div>
+
+
+
+        </button>
+
+      </div>
+
+
+      <!-- WORKFLOW PAYMENT NOTE -->
+
+      <p style="
+  margin:22px 0 0;
+  color:#64748b;
+  font-size:12px;
+  line-height:1.6;
+  text-align:center;
+">
+        Choosing a workflow does not trigger a payment.
+        You can purchase the report or subscription later.
+      </p>
+
+
+      <!-- FOOTER -->
+
+      <div style="
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  margin-top:20px;
+">
+
+        <button id="homeWorkflowOpenButton" type="button" onclick="confirmHomeWorkflowMode()" disabled style="
+      min-width:120px;
+      border:0;
+      border-radius:9px;
+      background:#2563eb;
+      color:#ffffff;
+      font-size:14px;
+      font-weight:600;
+      cursor:not-allowed;
+      opacity:0.45;
+      padding:11px 24px;
+    ">
+          Open
+        </button>
+
+        <button type="button" onclick="closeHomeWorkflowSelection()" style="
+      border:1px solid #dbe3ee;
+      border-radius:9px;
+      background:#ffffff;
+      color:#64748b;
+      font-size:13px;
+      cursor:pointer;
+      padding:11px 18px;
+    ">
+          Decide later
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
 
 </body>
 
@@ -44934,7 +48146,8 @@ cursor: ${canOpenAssessment ? "pointer" : "not-allowed"};
       plan === "home_full_report" ||
       plan === "home_simple_report" ||
       plan === "home_deeper_first" ||
-      plan === "home_deeper_repeat"
+      plan === "home_deeper_repeat" ||
+      plan === "home_measure_monthly"
     ) {
 
       const workspaceMode = localStorage.getItem("workspaceMode");
@@ -44951,6 +48164,8 @@ cursor: ${canOpenAssessment ? "pointer" : "not-allowed"};
         null;
 
       const projectId =
+        window.AppState?.project?.project_id ??
+        window.AppState?.project?.id ??
         homeProject?.project_id ??
         homeProject?.id ??
         (
@@ -52391,7 +55606,7 @@ cursor: ${canOpenAssessment ? "pointer" : "not-allowed"};
     // 🔥 APP INIT
     // =====================
 
-    updateProgressUI?.();
+    window.updateProgressUI?.();
 
 
 
@@ -53327,14 +56542,7 @@ cursor: ${canOpenAssessment ? "pointer" : "not-allowed"};
             ? floors
             : professionalCanvasProject.floors;
 
-      console.log("PROFESSIONAL CANVAS PROJECT CREATED", {
-        mode: assessmentMode,
-        floorsCount: professionalCanvasProject.floors.length,
-        assessmentId: professionalCanvasProject.assessmentId,
-        homeProjectUsed: assessmentMode === "existing_home",
-        roomsCount: professionalCanvasProject.floors[0]?.rooms?.length,
-        zonesCount: professionalCanvasProject.floors[0]?.zones?.length
-      });
+
 
       const escapeHTML = (value) =>
         String(value ?? "").replace(/[&<>"']/g, char => ({

@@ -1508,7 +1508,12 @@ function openRoomZonesPopup(
                     window.pendingDeleteZoneId =
                         null;
 
-                    await deleteSelectedZone();
+                    const deleted =
+                        await deleteSelectedZone();
+
+                    if (!deleted) {
+                        return;
+                    }
 
                     openRoomZonesPopup(
                         roomId
@@ -3075,7 +3080,12 @@ function openZoneRoomSelector(
                         window.pendingDeleteZoneId =
                             null;
 
-                        await deleteSelectedZone();
+                        const deleted =
+                            await deleteSelectedZone();
+
+                        if (!deleted) {
+                            return;
+                        }
 
                         openRoomZonesPopup(
                             roomId
@@ -4552,7 +4562,10 @@ function finishZone() {
     }
 
     // HOME MODE — generate Lifestyle measurement points
-    if (window.AppMode?.current === "home") {
+    if (
+        window.AppMode?.current === "home" &&
+        window.AppState?.project?.homeWorkflow?.type === "guided_measurement"
+    ) {
 
         const measurementPoints =
             window.HomeMeasurements
@@ -4751,6 +4764,31 @@ function editSelectedZone() {
 }
 
 async function deleteSelectedZone() {
+
+    console.log(
+        "[HISTORICAL DELETE CHECK]",
+        {
+            selectedHistoricalCycle:
+                window.HomeMeasurements?.selectedHistoricalCycle,
+
+            isHistorical:
+                !!window.HomeMeasurements?.selectedHistoricalCycle
+        }
+    );
+
+    // ==================================================
+    // HISTORICAL CYCLE — READ ONLY
+    // ==================================================
+
+    if (
+        window.HomeMeasurements?.selectedHistoricalCycle
+    ) {
+        console.warn(
+            "[READ ONLY] Zone deletion blocked in historical Measurement Cycle."
+        );
+
+        return false;
+    }
 
     console.error(
         "🔥 DELETE ZONE FUNCTION ENTERED"

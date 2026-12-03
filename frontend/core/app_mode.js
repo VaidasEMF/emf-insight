@@ -1,4 +1,4 @@
-﻿// =====================
+// =====================
 // 🔥 APP MODE
 // =====================
 
@@ -4156,6 +4156,14 @@ function resolveWorkspaceExperience(mode, options = {}) {
 
 async function closeActiveProject() {
     const mode = window.AppMode?.current || "home";
+
+    // Close Project Actions dropdown when closing the active project.
+    const projectActionsDropdown =
+        document.getElementById("projectManagementDropdown");
+
+    if (projectActionsDropdown) {
+        projectActionsDropdown.style.display = "none";
+    }
     const project = mode === "home"
         ? (window.AppState?.homeProject || window.AppState?.project || null)
         : (window.AppState?.project || null);
@@ -4202,6 +4210,10 @@ async function closeActiveProject() {
     window.AppState.project = null;
     window.project = null;
     window.currentProjectId = null;
+
+    if (mode === "home") {
+        window.AppState.homeProject = null;
+    }
 
     if (mode === "business") {
         window.AppState.businessProject = null;
@@ -4256,8 +4268,13 @@ function updateWorkspaceUI(options = {}) {
 
     // Remove Home Guided layout when switching to Business mode.
     if (window.AppMode?.current === "business") {
-        document.querySelector(".canvas-area")
-            ?.classList.remove("home-guided-layout");
+        const canvasArea =
+            document.querySelector(".canvas-area");
+
+        canvasArea?.classList.remove(
+            "home-guided-layout",
+            "historical-read-only"
+        );
     }
 
     const mode =
@@ -4538,7 +4555,7 @@ function updateWorkspaceUI(options = {}) {
     if (projectStartSubtitle) {
         projectStartSubtitle.textContent =
             mode === "home"
-                ? "Create your home environment profile or open an existing property."
+                ? "Manage your property and start or open a Home Wellness Project to assess your EMF environment."
                 : "Assess property environments, document EMF measurements, identify exposure concerns, and deliver professional reports to your clients.";
     }
 
@@ -7330,6 +7347,16 @@ function populatePropertyHealthDashboard() {
         window.AppState?.property ||
         {};
 
+    const ownershipElement =
+        document.getElementById("dashboardPropertyOwnership");
+
+    if (ownershipElement) {
+        ownershipElement.textContent =
+            property.isOwner === true
+                ? "You (Property Owner)"
+                : "—";
+    }
+
     const propertyReference =
         document.getElementById("dashboardPropertyId");
 
@@ -7343,6 +7370,29 @@ function populatePropertyHealthDashboard() {
         window.AppState?.project ||
         {};
 
+    // ==================================================
+    // CURRENT PROJECT CONTEXT
+    // ==================================================
+
+    const currentProjectName =
+        document.getElementById("phrCurrentProjectName");
+
+    if (currentProjectName) {
+        currentProjectName.textContent =
+            homeProject.name || "Home Project";
+    }
+
+    const currentProjectMeta =
+        document.getElementById("phrCurrentProjectMeta");
+
+    if (currentProjectMeta) {
+        const projectId =
+            homeProject.project_id || homeProject.id;
+
+        currentProjectMeta.textContent =
+            projectId ? `Project ID: ${projectId}` : "";
+    }
+
     const assessment =
         window.AppState?.propertyAssessment ||
         {};
@@ -7354,6 +7404,8 @@ function populatePropertyHealthDashboard() {
 
     const phrRecord =
         window.AppState?.propertyHealthRecord || {};
+
+
 
     const phrRecordStatus =
         document.getElementById("phrRecordStatus");
@@ -7374,6 +7426,14 @@ function populatePropertyHealthDashboard() {
             phrRecord.phrReference || "—";
     }
 
+    const propertyPhrId =
+        document.getElementById("dashboardPropertyPhrId");
+
+    if (propertyPhrId) {
+        propertyPhrId.textContent =
+            phrRecord.phrReference || "—";
+    }
+
     const formatPHRDate = (value) => {
         if (!value) return "—";
 
@@ -7387,6 +7447,81 @@ function populatePropertyHealthDashboard() {
                 year: "numeric"
             });
     };
+
+
+    // ==================================================
+    // PROPERTY IDENTITY CARD
+    // ==================================================
+
+    const identityPropertyName =
+        document.getElementById("phrIdentityPropertyName");
+
+    if (identityPropertyName) {
+        identityPropertyName.textContent =
+            property.name || "My Property";
+    }
+
+    const identityPropertyType =
+        document.getElementById("phrIdentityPropertyType");
+
+    if (identityPropertyType) {
+        identityPropertyType.textContent =
+            property.propertyType || "Property";
+    }
+
+    const identityLocation =
+        document.getElementById("phrIdentityLocation");
+
+    if (identityLocation) {
+        identityLocation.textContent = [
+            property.city,
+            property.country
+        ].filter(Boolean).join(", ") || "—";
+    }
+
+    const identityPropertyId =
+        document.getElementById("phrIdentityPropertyId");
+
+    if (identityPropertyId) {
+        identityPropertyId.textContent =
+            property.propertyReference || "—";
+    }
+
+    const identityPhrId =
+        document.getElementById("phrIdentityPhrId");
+
+    if (identityPhrId) {
+        identityPhrId.textContent =
+            phrRecord.phrReference || "—";
+    }
+
+    const identityStatus =
+        document.getElementById("phrIdentityStatus");
+
+    if (identityStatus) {
+        identityStatus.textContent =
+            phrRecord.status
+                ? phrRecord.status.charAt(0).toUpperCase() +
+                phrRecord.status.slice(1)
+                : "—";
+    }
+
+    const identityCreated =
+        document.getElementById("phrIdentityCreated");
+
+    if (identityCreated) {
+        identityCreated.textContent =
+            formatPHRDate(phrRecord.createdAt);
+    }
+
+    const identityUpdated =
+        document.getElementById("phrIdentityUpdated");
+
+    if (identityUpdated) {
+        identityUpdated.textContent =
+            formatPHRDate(phrRecord.updatedAt);
+    }
+
 
     const phrRecordCreated =
         document.getElementById("phrRecordCreated");
@@ -7566,6 +7701,58 @@ function populatePropertyHealthDashboard() {
                         Reports could not be loaded.
                     </div>
                 `;
+            }
+        })();
+    }
+
+    // ================================
+    // PHR DEEPER UNDERSTANDING HISTORY
+    // ================================
+
+    const deeperAnalysesContainer =
+        document.getElementById("phrDeeperAnalysesContainer");
+
+    if (deeperAnalysesContainer) {
+        deeperAnalysesContainer.textContent =
+            "Loading Deeper Understanding history...";
+
+        (async () => {
+            try {
+                const propertyUid =
+                    window.AppState?.property?.id;
+
+                if (!propertyUid) {
+                    throw new Error("Property UID not found");
+                }
+
+                const data =
+                    await window.loadPropertyDeeperAnalyses(propertyUid);
+
+                console.log(
+                    "[PHR] Property Deeper Analyses:",
+                    data
+                );
+
+                if (!Array.isArray(data.analyses) ||
+                    data.analyses.length === 0) {
+
+                    deeperAnalysesContainer.textContent =
+                        "No Deeper Understanding analyses available yet.";
+
+                    return;
+                }
+
+                deeperAnalysesContainer.textContent =
+                    `${data.analyses.length} Deeper Understanding analysis(es) found.`;
+
+            } catch (error) {
+                console.error(
+                    "[PHR] Deeper Analyses loading error:",
+                    error
+                );
+
+                deeperAnalysesContainer.textContent =
+                    "Deeper Understanding history could not be loaded.";
             }
         })();
     }
@@ -7914,54 +8101,106 @@ function populatePropertyHealthDashboard() {
             `${totalSourceCount} identified`;
     }
 
-
     // --------------------------------------------------------
-    // LIFESTYLE
+    // LIFESTYLE — ACTIVE MEASUREMENT CYCLE
     // --------------------------------------------------------
 
-    const lifestyleAreas =
-        floors.flatMap(
-            floor =>
-                Array.isArray(floor?.zones)
-                    ? floor.zones
-                    : []
-        );
+    const activeCycle =
+        homeProject?.activeMeasurementCycle;
 
-    const lifestyleCount =
-        lifestyleAreas.length;
+    const activeCycleData =
+        homeProject?.activeMeasurementCycleData;
+
+    const activeCycleFloors =
+        activeCycle?.floors || [];
+
+    const lifestyleAreas = activeCycle
+        ? activeCycleFloors.flatMap(cycleFloor => {
+
+            const floorSnapshot =
+                activeCycleData?.floors?.[cycleFloor.floor_id];
+
+            return Array.isArray(floorSnapshot?.zones)
+                ? floorSnapshot.zones
+                : [];
+
+        })
+        : [];
 
     const lifestyleElements = [
-        document.getElementById(
-            "propertyHealthDashboardLifestyle"
-        ),
-        document.getElementById(
-            "dashboardLifestyle"
-        )
+        document.getElementById("phrLifestyleAreasContainer")
     ].filter(Boolean);
 
-    lifestyleElements.forEach(
-        lifestyleElement => {
+    lifestyleElements.forEach(lifestyleElement => {
 
-            if (lifestyleCount === 0) {
+        if (lifestyleAreas.length === 0) {
 
-                lifestyleElement.textContent =
-                    "Living areas not yet added";
+            lifestyleElement.textContent =
+                activeCycle
+                    ? "No Lifestyle Areas available in the active cycle."
+                    : "No active Measurement Cycle.";
 
-            } else {
-
-                const lifestyleNames =
-                    lifestyleAreas
-                        .map(area => area?.name)
-                        .filter(Boolean);
-
-                lifestyleElement.textContent =
-                    lifestyleNames.length
-                        ? lifestyleNames.join(" · ")
-                        : `${lifestyleCount} living area${lifestyleCount === 1 ? "" : "s"} added`;
-
-            }
+            return;
         }
-    );
+
+        lifestyleElement.innerHTML = lifestyleAreas.map(area => {
+
+            const points = Array.isArray(area.measurementPoints)
+                ? area.measurementPoints
+                : [];
+
+            const measuredPoints = points.filter(
+                point => point.measured === true
+            ).length;
+
+            const totalPoints = points.length;
+
+            const coverage = totalPoints
+                ? Math.round(measuredPoints / totalPoints * 100)
+                : 0;
+
+            const areaName =
+                area.zoneType === "sleep"
+                    ? "Sleep"
+                    : area.zoneType === "relax"
+                        ? "Rest / Relax"
+                        : area.zoneType === "work"
+                            ? "Work"
+                            : area.zoneType === "child"
+                                ? "Child"
+                                : area.zoneType || "Lifestyle Area";
+
+            const status =
+                measuredPoints === 0
+                    ? "Not Measured"
+                    : measuredPoints === totalPoints
+                        ? "Confirmed"
+                        : "In Progress";
+
+            return `
+                <div class="property-health-dashboard-card"
+                     style="margin-bottom:10px;">
+
+                    <strong>${areaName}</strong>
+
+                    <div style="font-size:13px; margin-top:4px;">
+                        ${area.lifestylePresetLabel || ""}
+                    </div>
+
+                    <div style="font-size:13px; margin-top:6px;">
+                        ${status} · ${measuredPoints}/${totalPoints} points
+                    </div>
+
+                    <div style="font-size:13px; margin-top:4px;">
+                        Coverage: ${coverage}%
+                    </div>
+
+                </div>
+            `;
+
+        }).join("");
+
+    });
 
 
     // --------------------------------------------------------
@@ -8084,182 +8323,1625 @@ function populatePropertyHealthDashboard() {
             property?.createdAt ||
             "";
     });
-}
 
-function openPropertyHealthDashboard() {
 
-    const view =
-        document.getElementById(
-            "propertyHealthDashboardView"
+    // ==================================================
+    // ACCESS & ENTITLEMENTS
+    // ==================================================
+
+    const simpleReportActive =
+        window.homeSimpleReportUnlocked === true;
+
+    const measureMonthlyActive =
+        window.homeMeasureMonthlyActive === true;
+
+    const phrAccessActive =
+        window.homePhrAccessActive === true;
+
+    const anyAccessActive =
+        phrAccessActive ||
+        simpleReportActive ||
+        measureMonthlyActive;
+
+    const accessBadge =
+        document.getElementById("phrAccessOverallBadge");
+
+    const noActiveAccessElement =
+        document.getElementById("phrNoActiveAccess");
+
+    const simpleReportStatus =
+        document.getElementById("phrSimpleReportStatus");
+
+    const simpleReportPrice =
+        document.getElementById("phrSimpleReportPrice");
+
+    const simpleReportValidUntil =
+        document.getElementById("phrSimpleReportValidUntil");
+
+    const measureMonthlyStatus =
+        document.getElementById("phrMeasureMonthlyStatus");
+
+    const measureMonthlyPrice =
+        document.getElementById("phrMeasureMonthlyPrice");
+
+    const measureMonthlyNextPayment =
+        document.getElementById("phrMeasureMonthlyNextPayment");
+
+    // OVERALL ACCESS STATUS
+
+    if (accessBadge) {
+        accessBadge.textContent =
+            anyAccessActive ? "Active" : "No active access";
+
+        accessBadge.classList.toggle(
+            "is-inactive",
+            !anyAccessActive
         );
-
-    if (!view) {
-        console.warn(
-            "Property Health Dashboard view not found."
-        );
-        return;
     }
 
-    /*
-     * ----------------------------------------------------
-     * CLOSE PROPERTY HEALTH RECORD POPUP
-     * ----------------------------------------------------
-     */
-
-    if (
-        typeof closePropertyHealthRecord ===
-        "function"
-    ) {
-        closePropertyHealthRecord();
+    if (noActiveAccessElement) {
+        noActiveAccessElement.style.display =
+            anyAccessActive ? "none" : "flex";
     }
 
+    // SIMPLE PROPERTY EMF REPORT
 
-    /*
-     * ----------------------------------------------------
-     * POPULATE DASHBOARD
-     * ----------------------------------------------------
-     */
-
-    if (
-        typeof populatePropertyHealthDashboard ===
-        "function"
-    ) {
-        populatePropertyHealthDashboard();
+    if (simpleReportStatus) {
+        simpleReportStatus.textContent =
+            simpleReportActive ? "Active" : "Inactive";
     }
 
+    if (simpleReportValidUntil) {
+        const expiryDate =
+            window.homeSimpleReportExpiresAt || null;
 
-    /*
-     * ----------------------------------------------------
-     * ELEMENTS WE TEMPORARILY HIDE
-     * ----------------------------------------------------
-     */
+        if (expiryDate) {
+            const date = new Date(expiryDate);
 
-    const elementsToHide = [
-        document.getElementById(
-            "homeWorkflowBar"
-        ),
+            simpleReportValidUntil.textContent =
+                Number.isNaN(date.getTime())
+                    ? "—"
+                    : date.toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric"
+                    });
+        } else {
+            simpleReportValidUntil.textContent = "—";
+        }
+    }
 
-        document.getElementById(
-            "homeCurrentFloorCard"
-        ),
+    // MEASURE MY PROPERTY
 
-        document.getElementById(
-            "homeEmptyPlanState"
-        ),
+    const monthlyStatus =
+        window.homeMeasureMonthlyStatus || "not_purchased";
 
-        document.querySelector(
-            ".canvas-area"
-        )
-    ];
+    const monthlyNextPayment =
+        window.homeMeasureMonthlyNextPaymentAt || null;
 
+    const monthlyEndedAt =
+        window.homeMeasureMonthlyEndedAt || null;
 
-    /*
-     * ----------------------------------------------------
-     * SAVE CURRENT DISPLAY STATE
-     * ----------------------------------------------------
-     */
+    const formatAccessDate = value => {
+        if (!value) return null;
 
-    elementsToHide.forEach(
-        element => {
+        const date = new Date(value);
 
-            if (!element) {
-                return;
+        return Number.isNaN(date.getTime())
+            ? null
+            : date.toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            });
+    };
+
+    if (measureMonthlyStatus) {
+        if (monthlyStatus === "active_until") {
+            const date = formatAccessDate(monthlyNextPayment);
+
+            measureMonthlyStatus.textContent =
+                date ? `Active until ${date}` : "Active";
+        } else if (monthlyStatus === "active") {
+            measureMonthlyStatus.textContent = "Active";
+        } else if (monthlyStatus === "expired") {
+            const date = formatAccessDate(monthlyEndedAt);
+
+            measureMonthlyStatus.textContent =
+                date ? `Expired on ${date}` : "Expired";
+        } else {
+            measureMonthlyStatus.textContent = "Not purchased";
+        }
+    }
+
+    if (measureMonthlyNextPayment) {
+        measureMonthlyNextPayment.textContent =
+            monthlyStatus === "active" && monthlyNextPayment
+                ? formatAccessDate(monthlyNextPayment)
+                : "—";
+    }
+
+    // DYNAMIC PRICING
+
+    (async () => {
+        try {
+            const currency = String(
+                window.EMF_SELECTED_CURRENCY ||
+                localStorage.getItem("emf_selected_currency") ||
+                "EUR"
+            ).toUpperCase();
+
+            const region =
+                currency === "USD" ? "US" : "EU";
+
+            const response = await fetch(
+                `${window.API || API}/pricing`
+            );
+
+            if (!response.ok) {
+                throw new Error("Pricing request failed.");
             }
 
-            element.dataset.dashboardPreviousDisplay =
-                element.style.display;
+            const pricing = await response.json();
 
-        }
-    );
+            const products =
+                pricing?.regions?.[region]?.products || {};
 
+            const formatPrice = product => {
+                if (
+                    !product ||
+                    !product.available ||
+                    !Number.isFinite(Number(product.price))
+                ) {
+                    return "Price unavailable";
+                }
 
-    /*
-     * ----------------------------------------------------
-     * HIDE NORMAL HOME CONTENT
-     * ----------------------------------------------------
-     */
+                const formatted = new Intl.NumberFormat(
+                    undefined,
+                    {
+                        style: "currency",
+                        currency,
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 2
+                    }
+                ).format(Number(product.price));
 
-    elementsToHide.forEach(
-        element => {
+                const billing =
+                    product.billing === "monthly"
+                        ? " / month"
+                        : product.billing === "one_time"
+                            ? " / one-time"
+                            : "";
 
-            if (!element) {
-                return;
+                return formatted + billing;
+            };
+
+            if (simpleReportPrice) {
+                simpleReportPrice.textContent =
+                    formatPrice(products.HOME_SIMPLE_REPORT);
             }
 
-            element.style.display =
-                "none";
+            if (measureMonthlyPrice) {
+                measureMonthlyPrice.textContent =
+                    formatPrice(products.HOME_MEASURE_MONTHLY);
+            }
+
+        } catch (error) {
+            console.error(
+                "[PHR] Pricing loading error:",
+                error
+            );
+
+            if (simpleReportPrice) {
+                simpleReportPrice.textContent =
+                    "Price unavailable";
+            }
+
+            if (measureMonthlyPrice) {
+                measureMonthlyPrice.textContent =
+                    "Price unavailable";
+            }
+        }
+    })();
+
+
+    // --------------------------------------------------------
+    // RELATED PROJECTS
+    // --------------------------------------------------------
+
+    const relatedProjectsContainer =
+        document.getElementById("phrRelatedProjectsContainer");
+
+    if (relatedProjectsContainer) {
+
+        const projectId =
+            homeProject?.project_id ||
+            homeProject?.id ||
+            null;
+
+        const projectName =
+            homeProject?.name ||
+            homeProject?.project_name ||
+            "Home Wellness Project";
+
+        if (projectId) {
+
+            relatedProjectsContainer.innerHTML = `
+                <div class="property-health-dashboard-card">
+                    <strong>${projectName}</strong>
+                    <p>Home Wellness Project</p>
+                    <p>Project ID: ${projectId}</p>
+                </div>
+            `;
+
+        } else {
+
+            relatedProjectsContainer.textContent =
+                "No related projects available yet.";
 
         }
+    }
+
+    // --------------------------------------------------------
+    // PROPERTY HISTORY
+    // --------------------------------------------------------
+
+    const propertyHistoryContainer =
+        document.getElementById("phrPropertyHistoryContainer");
+
+    if (propertyHistoryContainer) {
+
+        const historyEvents = [];
+
+        // PROPERTY & PHR CREATED
+        const propertyCreatedDate =
+            property?.createdAt ||
+            property?.created_at ||
+            phrRecord?.createdAt ||
+            null;
+
+        if (propertyCreatedDate) {
+            historyEvents.push({
+                title: "Property & PHR Created",
+                date: propertyCreatedDate,
+                description: "Property Health Record created."
+            });
+        }
+
+        // DEEPER UNDERSTANDING ANALYSES
+        (async () => {
+            try {
+                const propertyUid = property?.id;
+
+                if (propertyUid && typeof window.loadPropertyDeeperAnalyses === "function") {
+
+                    const data =
+                        await window.loadPropertyDeeperAnalyses(propertyUid);
+
+                    if (Array.isArray(data?.analyses)) {
+
+                        data.analyses.forEach(analysis => {
+
+                            if (analysis.created_at) {
+                                historyEvents.push({
+                                    title: "Deeper Understanding Completed",
+                                    date: analysis.created_at,
+                                    description:
+                                        `Analysis #${analysis.analysis_id} · ` +
+                                        `Cycle #${analysis.measurement_cycle_number} · ` +
+                                        `${analysis.coverage_percent}% coverage`
+                                });
+                            }
+
+                        });
+                    }
+                }
+
+                // MEASUREMENT CYCLE EVENTS
+                const projectId =
+                    homeProject?.project_id ||
+                    homeProject?.id ||
+                    null;
+
+                if (
+                    projectId &&
+                    typeof window.loadProjectMeasurementCycles === "function"
+                ) {
+                    const cyclesData =
+                        await window.loadProjectMeasurementCycles(projectId);
+
+                    const cycles = cyclesData.cycles || [];
+
+                    cycles.forEach(cycle => {
+
+                        // CYCLE STARTED
+                        if (cycle.started_at) {
+                            historyEvents.push({
+                                title: `Measurement Cycle #${cycle.cycle_number} Started`,
+                                date: cycle.started_at,
+                                description:
+                                    "Home Wellness measurement cycle started."
+                            });
+                        }
+
+                        // CYCLE COMPLETED
+                        if (
+                            cycle.cycle_status === "completed" &&
+                            cycle.completed_at
+                        ) {
+                            historyEvents.push({
+                                title: `Measurement Cycle #${cycle.cycle_number} Completed`,
+                                date: cycle.completed_at,
+                                description:
+                                    `${Number(cycle.completion?.overall_percent ?? 0).toFixed(0)}% measurement coverage completed.`
+                            });
+                        }
+
+                    });
+                }
+
+                historyEvents.sort(
+                    (a, b) => new Date(b.date) - new Date(a.date)
+                );
+
+                propertyHistoryContainer.innerHTML =
+                    historyEvents.length
+                        ? historyEvents.map(event => `
+                            <div class="property-health-dashboard-card"
+                                 style="margin-bottom:10px;">
+
+                                <strong>${event.title}</strong>
+
+                                <div style="font-size:12px; color:#64748b; margin-top:5px;">
+                                    ${new Date(event.date).toLocaleDateString("en-GB", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric"
+                        })}
+                                </div>
+
+                                <div style="font-size:13px; margin-top:5px;">
+                                    ${event.description}
+                                </div>
+
+                            </div>
+                        `).join("")
+                        : "No property history events available yet.";
+
+            } catch (error) {
+                console.error("[PHR] Property History loading error:", error);
+
+                propertyHistoryContainer.textContent =
+                    "Property history could not be loaded.";
+            }
+        })();
+
+        // --------------------------------------------------------
+        // MEASUREMENT HISTORY — LOAD PROJECT CYCLES
+        // --------------------------------------------------------
+
+        const measurementHistoryContainer =
+            document.getElementById("phrMeasurementHistoryContainer");
+
+        if (measurementHistoryContainer) {
+
+            (async () => {
+
+                try {
+
+                    const projectId =
+                        homeProject?.project_id ||
+                        homeProject?.id ||
+                        null;
+
+                    if (!projectId) {
+                        measurementHistoryContainer.textContent =
+                            "No Home Wellness project available.";
+                        return;
+                    }
+
+                    if (typeof window.loadProjectMeasurementCycles !== "function") {
+                        throw new Error("Measurement Cycles API is unavailable.");
+                    }
+
+                    measurementHistoryContainer.textContent =
+                        "Loading Measurement History...";
+
+                    const data =
+                        await window.loadProjectMeasurementCycles(projectId);
+
+                    console.log(
+                        "[PHR] Measurement History loaded:",
+                        data
+                    );
+
+                    // --------------------------------------------------------
+                    // RENDER MEASUREMENT CYCLE HISTORY
+                    // --------------------------------------------------------
+
+                    const cycles = data.cycles || [];
+
+                    // Prepare chronological data for Coverage Trend.
+                    const coverageTrendCycles = [...cycles]
+                        .filter(cycle =>
+                            cycle.completion &&
+                            cycle.completion.overall_percent !== null &&
+                            cycle.completion.overall_percent !== undefined
+                        )
+                        .sort((a, b) =>
+                            Number(a.cycle_number) - Number(b.cycle_number)
+                        );
+
+                    // --------------------------------------------------------
+                    // MEASUREMENT HISTORY SUMMARY METRICS
+                    // --------------------------------------------------------
+
+                    const totalCycles = cycles.length;
+
+                    const homeCycles = cycles.length;
+
+                    // Professional cycles are not yet included
+                    // in the current Home Project API response.
+                    const professionalCycles = "—";
+
+                    const totalMeasurements = cycles.reduce(
+                        (total, cycle) => {
+                            return total +
+                                Number(cycle.completion?.measured_points || 0);
+                        },
+                        0
+                    );
+
+                    const latestCoverage = cycles.length
+                        ? Number(cycles[0].completion?.overall_percent || 0)
+                        : 0;
+
+                    const formatDate = (value) => {
+
+                        if (!value) return "—";
+
+                        return new Date(value).toLocaleDateString("en-GB", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric"
+                        });
+                    };
+
+                    const getCycleStatusLabel = (status) => {
+
+                        const labels = {
+                            in_progress: "In Progress",
+                            completed: "Completed",
+                            cancelled: "Cancelled"
+                        };
+
+                        return labels[status] || status || "Unknown";
+                    };
+
+
+                    const renderMeasurementCycleCards = (items, emptyMessage) => {
+
+                        if (
+                            measurementHistoryContainer &&
+                            measurementHistoryContainer.dataset.projectNavigationInitialized !== "true"
+                        ) {
+                            measurementHistoryContainer.dataset.projectNavigationInitialized = "true";
+
+                            measurementHistoryContainer.addEventListener("click", function (event) {
+
+                                const button = event.target.closest("[data-phr-open-project]");
+
+                                if (!button) return;
+                                const projectId = button.dataset.phrOpenProject;
+                                const cycleId = button.dataset.phrCycleId;
+
+                                if (
+                                    typeof window.HomeMeasurements?.openHistoricalMeasurementCycle === "function"
+                                ) {
+                                    window.HomeMeasurements
+                                        .openHistoricalMeasurementCycle(projectId, cycleId)
+                                        .catch(error => {
+                                            console.error(
+                                                "[PHR] Historical cycle open failed:",
+                                                error
+                                            );
+                                        });
+                                } else {
+                                    console.error(
+                                        "[PHR] Historical Measurement Cycle function unavailable."
+                                    );
+                                }
+
+                            });
+                        }
+
+                        if (!items.length) {
+                            return emptyMessage ||
+                                "No Measurement Cycles available yet.";
+                        }
+
+                        // GROUP CYCLES BY PROJECT
+                        const projectGroups = new Map();
+
+                        items.forEach(cycle => {
+
+                            const projectId =
+                                cycle.project_id ||
+                                homeProject?.project_id ||
+                                homeProject?.id ||
+                                "unknown";
+
+                            if (!projectGroups.has(String(projectId))) {
+                                projectGroups.set(String(projectId), []);
+                            }
+
+                            projectGroups.get(String(projectId)).push(cycle);
+
+                        });
+
+                        // RENDER PROJECT GROUPS
+                        return Array.from(projectGroups.entries()).map(
+                            ([projectId, projectCycles]) => {
+
+                                const projectName =
+                                    homeProject?.name ||
+                                    homeProject?.project_name ||
+                                    "Home Wellness Project";
+
+                                const workspaceLabel = "Home Wellness";
+
+                                return `
+                <section style="
+                    margin-bottom:22px;
+                    padding:16px;
+                    background:#f8fafc;
+                    border:1px solid #e1eaf5;
+                    border-radius:13px;
+                ">
+
+                    <!-- PROJECT HEADER -->
+                    <div style="
+                        display:flex;
+                        align-items:center;
+                        flex-wrap:wrap;
+                        gap:12px;
+                        margin-bottom:13px;
+                    ">
+
+                        <div style="
+                            width:38px;
+                            height:38px;
+                            min-width:38px;
+                            display:flex;
+                            align-items:center;
+                            justify-content:center;
+                            background:#eaf3ff;
+                            border-radius:10px;
+                            font-size:19px;
+                        ">
+                            🏠
+                        </div>
+
+                        <div style="flex:1;min-width:150px;">
+
+                            <strong style="
+                                display:block;
+                                font-size:14px;
+                                color:#26364d;
+                            ">
+                                ${projectName}
+                            </strong>
+
+                            <div style="
+                                margin-top:4px;
+                                font-size:11px;
+                                color:#64748b;
+                            ">
+                                ${workspaceLabel}
+                                · Project ID: ${projectId}
+                                · ${projectCycles.length} Measurement
+                                ${projectCycles.length === 1 ? "Cycle" : "Cycles"}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PROJECT MEASUREMENT CYCLES -->
+                    <div style="
+                        display:flex;
+                        flex-direction:column;
+                        gap:8px;
+                    ">
+
+                        ${projectCycles.map(cycle => {
+
+                                    const completion = cycle.completion || {};
+
+                                    const coverage =
+                                        Number(completion.overall_percent || 0);
+
+                                    const measuredPoints =
+                                        Number(completion.measured_points || 0);
+
+                                    const totalPoints =
+                                        Number(completion.total_points || 0);
+
+                                    const statusLabel =
+                                        getCycleStatusLabel(cycle.cycle_status);
+
+                                    const isCompleted =
+                                        cycle.cycle_status === "completed";
+
+                                    return `
+                                <div class="property-health-dashboard-card"
+                                     style="
+                                        padding:11px 14px;
+                                        border-radius:10px;
+                                        margin:0;
+                                     ">
+
+                                    <div style="
+                                        display:flex;
+                                        align-items:center;
+                                        flex-wrap:wrap;
+                                        gap:9px 14px;
+                                    ">
+
+                                        <strong style="
+                                            flex:1;
+                                            min-width:130px;
+                                            font-size:12px;
+                                            color:#26364d;
+                                        ">
+                                            Measurement Cycle #${cycle.cycle_number}
+                                        </strong>
+
+                                        <span style="
+                                            white-space:nowrap;
+                                            font-size:10px;
+                                            font-weight:700;
+                                            padding:4px 9px;
+                                            border-radius:20px;
+                                            background:${isCompleted ? "#dcfce7" : "#dbeafe"};
+                                            color:${isCompleted ? "#15803d" : "#2563eb"};
+                                        ">
+                                            ${statusLabel}
+                                        </span>
+
+                                        <span style="
+                                            font-size:11px;
+                                            color:#64748b;
+                                        ">
+                                            Started: ${formatDate(cycle.started_at)}
+                                            ${isCompleted ? `
+    <span style="
+        font-size:11px;
+        color:#64748b;
+    ">
+        Completed: ${formatDate(cycle.completed_at)}
+    </span>
+` : ""}
+                                        </span>
+
+                                        <div style="
+    min-width:105px;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+">
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        font-size:11px;
+        color:#26364d;
+    ">
+        <strong>Coverage</strong>
+        <strong>${coverage}%</strong>
+    </div>
+
+    <div style="
+        height:7px;
+        width:100%;
+        background:#e2e8f0;
+        border-radius:10px;
+        overflow:hidden;
+    ">
+        <div style="
+            height:100%;
+            width:${Math.min(100, Math.max(0, coverage))}%;
+            background:${isCompleted ? "#16a34a" : "#3b82f6"};
+            border-radius:10px;
+        "></div>
+    </div>
+</div>
+
+                                        <span style="
+                                            font-size:11px;
+                                            color:#26364d;
+                                        ">
+                                            <strong>${measuredPoints}/${totalPoints}</strong>
+                                            measurements
+                                        </span>
+
+                                        <button
+    type="button"
+    data-phr-open-project="${cycle.project_id || projectId}"
+    data-phr-cycle-id="${cycle.cycle_id}"
+    style="
+    margin-left:auto;
+    padding:5px 9px;
+    border:1px solid #dbe5f1;
+    border-radius:6px;
+    background:#ffffff;
+    color:#475569;
+    font-size:10px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+"
+>
+    View Project →
+</button>
+
+                                    </div>
+
+                                </div>
+                            `;
+
+                                }).join("")}
+
+                    </div>
+
+                </section>
+            `;
+
+                            }
+                        ).join("");
+                    };
+
+
+
+
+                    measurementHistoryContainer.innerHTML = `
+
+    <!-- MEASUREMENT HISTORY SUMMARY -->
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(5,minmax(0,1fr));
+        gap:10px;
+        margin-bottom:18px;
+    ">
+
+        <div class="property-health-dashboard-card" style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding:12px;
+            min-width:0;
+        ">
+            <div style="width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#eff6ff;color:#3b82f6;display:flex;align-items:center;justify-content:center;font-size:19px;">
+                ◈
+            </div>
+            <div style="min-width:0;">
+                <strong style="display:block;font-size:19px;color:#172554;line-height:1.2;">${totalCycles}</strong>
+                <span style="font-size:11px;color:#64748b;">Measurement Cycles</span>
+            </div>
+        </div>
+
+        <div class="property-health-dashboard-card" style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding:12px;
+            min-width:0;
+        ">
+            <div style="width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#eff6ff;color:#3b82f6;display:flex;align-items:center;justify-content:center;font-size:18px;">
+                ▦
+            </div>
+            <div style="min-width:0;">
+                <strong style="display:block;font-size:19px;color:#172554;line-height:1.2;">${homeCycles}</strong>
+                <span style="font-size:11px;color:#64748b;">Home Cycles</span>
+            </div>
+        </div>
+
+        <div class="property-health-dashboard-card" style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding:12px;
+            min-width:0;
+        ">
+            <div style="width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#ecfdf5;color:#16a34a;display:flex;align-items:center;justify-content:center;font-size:18px;">
+                ♙
+            </div>
+            <div style="min-width:0;">
+                <strong style="display:block;font-size:19px;color:#172554;line-height:1.2;">${professionalCycles}</strong>
+                <span style="font-size:11px;color:#64748b;">Professional Cycle</span>
+            </div>
+        </div>
+
+        <div class="property-health-dashboard-card" style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding:12px;
+            min-width:0;
+        ">
+            <div style="width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#eff6ff;color:#3b82f6;display:flex;align-items:center;justify-content:center;font-size:18px;">
+                ▥
+            </div>
+            <div style="min-width:0;">
+                <strong style="display:block;font-size:19px;color:#172554;line-height:1.2;">${totalMeasurements}</strong>
+                <span style="font-size:11px;color:#64748b;">Total Measurements</span>
+            </div>
+        </div>
+
+        <div class="property-health-dashboard-card" style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding:12px;
+            min-width:0;
+        ">
+            <div style="width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#ecfdf5;color:#16a34a;display:flex;align-items:center;justify-content:center;font-size:18px;">
+                ✓
+            </div>
+            <div style="min-width:0;">
+                <strong style="display:block;font-size:19px;color:#172554;line-height:1.2;">${latestCoverage}%</strong>
+                <span style="font-size:11px;color:#64748b;">Latest Coverage</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MEASUREMENT HISTORY FILTERS -->
+    <div id="phrMeasurementHistoryFilters"
+         class="phr-measurement-history-filters"
+         style="
+            display:grid;
+            grid-template-columns:minmax(150px,1.5fr) auto repeat(3,minmax(110px,1fr)) auto;
+            gap:9px;
+            align-items:center;
+            margin-bottom:22px;
+         ">
+
+        <input
+            type="search"
+            id="phrMeasurementSearch"
+            placeholder="Search cycles..."
+            style="width:100%;min-width:0;"
+        >
+
+        <button
+            type="button"
+            id="phrMeasurementSearchButton"
+            class="btn btn-primary"
+        >
+            Search
+        </button>
+
+        <select id="phrMeasurementSource" style="width:100%;">
+            <option value="all">All Sources</option>
+            <option value="home">Home</option>
+            <option value="professional">Professional</option>
+        </select>
+
+        <select id="phrMeasurementStatus" style="width:100%;">
+            <option value="all">All Statuses</option>
+            <option value="in_progress">In Progress</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+        </select>
+
+        <select id="phrMeasurementDateRange" style="width:100%;">
+            <option value="all">All Time</option>
+            <option value="7">Last 7 Days</option>
+            <option value="30">Last 30 Days</option>
+            <option value="90">Last 90 Days</option>
+        </select>
+
+        <button
+            type="button"
+            id="phrMeasurementResetFilters"
+            class="btn btn-secondary"
+        >
+            Reset
+        </button>
+
+    </div>
+
+    <!-- HOME MEASUREMENT CYCLES -->
+    <div class="property-health-dashboard-section-title"
+         style="
+            margin-bottom:12px;
+            font-size:11px;
+            letter-spacing:1.2px;
+         ">
+        HOME MEASUREMENT CYCLES
+    </div>
+
+    <div id="phrMeasurementCyclesList">
+        ${renderMeasurementCycleCards(cycles)}
+    </div>
+
+`;
+
+
+                    // ---------------------------------
+                    // PHR SIDEBAR — COMPACT COVERAGE TREND
+                    // ---------------------------------
+
+                    const insightsContainer =
+                        document.getElementById("phrMeasurementInsightsContainer");
+
+                    if (insightsContainer) {
+
+                        const chartCycles = coverageTrendCycles;
+
+                        if (!chartCycles.length) {
+
+                            insightsContainer.innerHTML = `
+            <div style="
+                padding:8px;
+                color:#64748b;
+                font-size:11px;
+            ">
+                Coverage data will appear here.
+            </div>
+        `;
+
+                        } else {
+
+                            const visibleCycles = chartCycles;
+
+                            insightsContainer.innerHTML = `
+            <div style="
+                border:1px solid #dbe5f2;
+                border-radius:9px;
+                padding:8px 9px 6px;
+                background:#ffffff;
+            ">
+
+                <div style="
+                    font-size:11px;
+                    font-weight:700;
+                    color:#334155;
+                    margin-bottom:5px;
+                ">
+                    Coverage Trend
+                </div>
+
+                <div style="
+    overflow-x:auto;
+    overflow-y:hidden;
+    width:100%;
+    padding-bottom:5px;
+">
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(${visibleCycles.length}, 54px);
+        gap:8px;
+        min-width:max-content;
+        height:88px;
+        align-items:end;
+    ">
+
+                    ${visibleCycles.map(cycle => {
+
+                                const coverage = Math.max(
+                                    0,
+                                    Math.min(
+                                        100,
+                                        Number(cycle.completion.overall_percent)
+                                    )
+                                );
+
+                                const status = cycle.cycle_status || "";
+
+                                const barColor =
+                                    status === "completed"
+                                        ? "#55d879"
+                                        : status === "in_progress"
+                                            ? "#45a3f5"
+                                            : "#9edcf4";
+
+                                const dateValue =
+                                    cycle.completed_at || cycle.started_at;
+
+                                const dateLabel = dateValue
+                                    ? new Date(dateValue).toLocaleDateString("en-GB", {
+                                        day: "numeric",
+                                        month: "short",
+                                        year: "numeric"
+                                    })
+                                    : "—";
+
+                                const statusLabel =
+                                    status === "completed"
+                                        ? "Completed"
+                                        : status === "in_progress"
+                                            ? "In Progress"
+                                            : status === "cancelled"
+                                                ? "Cancelled"
+                                                : "—";
+
+                                return `
+                            <div style="
+                                min-width:0;
+                                height:100%;
+                                display:flex;
+                                flex-direction:column;
+                                align-items:center;
+                                justify-content:flex-end;
+                            ">
+
+                                <div style="
+                                    font-size:10px;
+                                    font-weight:700;
+                                    color:#1e293b;
+                                    margin-bottom:4px;
+                                ">
+                                    ${coverage.toFixed(0)}%
+                                </div>
+
+                                <div style="
+                                    width:100%;
+                                    max-width:46px;
+                                    height:44px;
+                                    display:flex;
+                                    align-items:flex-end;
+                                ">
+                                    <div style="
+                                        width:100%;
+                                        height:${Math.max(3, coverage * 0.44)}px;
+                                        background:${barColor};
+                                        border-radius:4px 4px 0 0;
+                                    "></div>
+                                </div>
+
+                                <div style="
+                                    margin-top:4px;
+                                    font-size:9px;
+                                    font-weight:700;
+                                    color:#334155;
+                                    white-space:nowrap;
+                                ">
+                                    Cycle #${Number(cycle.cycle_number)}
+                                </div>
+
+                                <div style="
+                                    font-size:8px;
+                                    color:#64748b;
+                                    white-space:nowrap;
+                                ">
+                                    ${dateLabel}
+                                </div>
+
+                                <div style="
+    font-size:8px;
+    font-weight:700;
+    color:${status === "completed"
+                                        ? "#16A34A"
+                                        : status === "in_progress"
+                                            ? "#2563EB"
+                                            : "#94A3B8"
+                                    };
+    white-space:nowrap;
+">
+    ${statusLabel}
+</div>
+
+                            </div>
+                        `;
+                            }).join("")}
+                </div>
+            </div>
+        </div>
+        `;
+                        }
+                    }
+
+                    // ---------------------------------
+                    // PHR SIDEBAR — MEASUREMENT SOURCES
+                    // ---------------------------------
+
+                    const sourcesContainer =
+                        document.getElementById("phrMeasurementSourcesContainer");
+
+                    if (sourcesContainer) {
+
+                        const homeMeasurementCount = totalMeasurements;
+
+                        sourcesContainer.innerHTML = `
+        <div style="
+            display:flex;
+            align-items:center;
+            gap:14px;
+            padding:8px 4px;
+        ">
+
+           <!-- DONUT CHART -->
+<div style="
+    width:68px;
+    height:68px;
+    flex:0 0 68px;
+    border-radius:50%;
+    background:conic-gradient(
+        #86dca0 0deg 360deg
     );
+    display:flex;
+    align-items:center;
+    justify-content:center;
+">
+    <div style="
+        width:56px;
+        height:56px;
+        border-radius:50%;
+        background:#ffffff;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+    ">
+        <div style="
+            font-size:17px;
+            font-weight:700;
+            color:#334155;
+        ">
+            ${homeMeasurementCount}
+        </div>
+
+        <div style="
+            font-size:6px;
+            color:#94a3b8;
+        ">
+            Measurements
+        </div>
+    </div>
+</div>
+
+            <!-- SOURCE LEGEND -->
+            <div style="
+                flex:1;
+                min-width:0;
+                display:flex;
+                flex-direction:column;
+                gap:12px;
+            ">
+
+                <div style="
+                    display:flex;
+                    align-items:center;
+                    gap:7px;
+                    font-size:11px;
+                ">
+                    <span style="
+                        width:9px;
+                        height:9px;
+                        border-radius:50%;
+                        background:#55d879;
+                        flex:0 0 9px;
+                    "></span>
+
+                    <strong style="flex:1;">
+                        Home Wellness
+                    </strong>
+
+                    <span style="
+                        color:#475569;
+                        font-weight:700;
+                        white-space:nowrap;
+                    ">
+                        ${homeMeasurementCount} (${homeMeasurementCount > 0 ? "100%" : "—"})
+                    </span>
+                </div>
+
+                <div style="
+                    display:flex;
+                    align-items:center;
+                    gap:7px;
+                    font-size:11px;
+                ">
+                    <span style="
+                        width:9px;
+                        height:9px;
+                        border-radius:50%;
+                        background:#a78bfa;
+                        flex:0 0 9px;
+                    "></span>
+
+                    <strong style="flex:1;">
+                        Professional
+                    </strong>
+
+                    <span style="
+                        color:#94a3b8;
+                        font-size:10px;
+                        white-space:nowrap;
+                    ">
+                        Not connected
+                    </span>
+                </div>
+
+            </div>
+        </div>
+    `;
+                    }
 
 
-    /*
- * SHOW PROPERTY HEALTH DASHBOARD
- */
+                    // ---------------------------------
+                    // PHR SIDEBAR — MEASUREMENT HISTORY NOTES
+                    // ---------------------------------
 
-    const wellnessDashboard =
-        document.getElementById("myWellnessDashboard");
+                    const notesContainer =
+                        document.getElementById("phrMeasurementHistoryNotesContainer");
 
-    if (wellnessDashboard) {
-        wellnessDashboard.style.display = "none";
-        wellnessDashboard.hidden = true;
+                    if (notesContainer) {
+
+                        const projectName =
+                            window.AppState?.project?.name ||
+                            window.AppState?.homeProject?.name ||
+                            window.homeProjectDisplayName ||
+                            "My Property";
+
+                        const allEvents = [...cycles]
+                            .map(cycle => {
+                                const status = cycle.cycle_status;
+
+                                const eventDate =
+                                    status === "completed"
+                                        ? cycle.completed_at || cycle.started_at
+                                        : cycle.started_at;
+
+                                return {
+                                    cycleNumber: cycle.cycle_number,
+                                    status,
+                                    eventDate,
+                                    projectName
+                                };
+                            })
+                            .filter(event => event.eventDate)
+                            .sort((a, b) =>
+                                new Date(b.eventDate) - new Date(a.eventDate)
+                            );
+
+                        const formatEventDate = value =>
+                            new Date(value).toLocaleDateString("en-GB", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric"
+                            });
+
+                        const renderHistoryEvents = (showAll = false) => {
+
+                            const visibleEvents = showAll
+                                ? allEvents
+                                : allEvents.slice(0, 3);
+
+                            notesContainer.innerHTML = allEvents.length
+                                ? `
+                <div style="
+                    display:flex;
+                    flex-direction:column;
+                    gap:12px;
+                    padding:8px 2px 4px;
+                ">
+
+                    ${visibleEvents.map((event, index) => {
+
+                                    const isCompleted =
+                                        event.status === "completed";
+
+                                    const isInProgress =
+                                        event.status === "in_progress";
+
+                                    const eventLabel =
+                                        isCompleted
+                                            ? "completed"
+                                            : isInProgress
+                                                ? "started"
+                                                : event.status === "cancelled"
+                                                    ? "cancelled"
+                                                    : event.status || "updated";
+
+                                    const markerColor =
+                                        isCompleted
+                                            ? "#16A34A"
+                                            : isInProgress
+                                                ? "#2563EB"
+                                                : "#94A3B8";
+
+                                    return `
+                            <div style="
+                                display:flex;
+                                gap:10px;
+                                align-items:stretch;
+                            ">
+
+                                <div style="
+                                    width:14px;
+                                    flex:0 0 14px;
+                                    display:flex;
+                                    flex-direction:column;
+                                    align-items:center;
+                                ">
+                                    <div style="
+                                        width:9px;
+                                        height:9px;
+                                        border-radius:50%;
+                                        background:${markerColor};
+                                        border:2px solid #ffffff;
+                                        box-shadow:0 0 0 1px ${markerColor};
+                                        margin-top:3px;
+                                    "></div>
+
+                                    ${index < visibleEvents.length - 1 ? `
+                                        <div style="
+                                            width:1px;
+                                            flex:1;
+                                            min-height:20px;
+                                            background:#dbe5f2;
+                                            margin-top:4px;
+                                        "></div>
+                                    ` : ""}
+                                </div>
+
+                                <div style="
+                                    flex:1;
+                                    min-width:0;
+                                ">
+                                    <div style="
+                                        font-size:11px;
+                                        font-weight:700;
+                                        color:#1e293b;
+                                    ">
+                                        Cycle #${event.cycleNumber} ${eventLabel}
+                                    </div>
+
+                                    <div style="
+                                        font-size:10px;
+                                        color:#64748b;
+                                        margin-top:3px;
+                                    ">
+                                        ${formatEventDate(event.eventDate)}
+                                        · ${event.projectName}
+                                    </div>
+                                </div>
+
+                            </div>
+                        `;
+                                }).join("")}
+
+                    <button
+    type="button"
+    id="phrMeasurementHistoryToggle"
+    style="
+        align-self:flex-start;
+        border:none;
+        background:none;
+        padding:5px 0 0;
+        color:#2563EB;
+        font-size:11px;
+        font-weight:700;
+        cursor:pointer;
+"
+>
+    ${allEvents.length > 3 && showAll
+                                    ? "Show Less ↑"
+                                    : "View All History Events →"}
+</button>
+
+                </div>
+            `
+                                : `
+                <div style="
+                    padding:8px 2px;
+                    font-size:11px;
+                    color:#64748b;
+                ">
+                    No measurement history events yet.
+                </div>
+            `;
+
+                            const toggleButton =
+                                notesContainer.querySelector(
+                                    "#phrMeasurementHistoryToggle"
+                                );
+
+                            toggleButton?.addEventListener("click", () => {
+                                renderHistoryEvents(!showAll);
+                            });
+                        };
+
+                        renderHistoryEvents(false);
+                    }
+
+
+                    // --------------------------------------------------------
+                    // MEASUREMENT HISTORY FILTERS
+                    // --------------------------------------------------------
+
+                    const searchInput =
+                        measurementHistoryContainer.querySelector(
+                            "#phrMeasurementSearch"
+                        );
+
+                    const searchButton =
+                        measurementHistoryContainer.querySelector(
+                            "#phrMeasurementSearchButton"
+                        );
+
+                    const sourceSelect =
+                        measurementHistoryContainer.querySelector(
+                            "#phrMeasurementSource"
+                        );
+
+                    const statusSelect =
+                        measurementHistoryContainer.querySelector(
+                            "#phrMeasurementStatus"
+                        );
+
+                    const dateRangeSelect =
+                        measurementHistoryContainer.querySelector(
+                            "#phrMeasurementDateRange"
+                        );
+
+                    const resetButton =
+                        measurementHistoryContainer.querySelector(
+                            "#phrMeasurementResetFilters"
+                        );
+
+                    const cyclesList =
+                        measurementHistoryContainer.querySelector(
+                            "#phrMeasurementCyclesList"
+                        );
+
+                    if (
+                        searchInput &&
+                        searchButton &&
+                        sourceSelect &&
+                        statusSelect &&
+                        dateRangeSelect &&
+                        resetButton &&
+                        cyclesList
+                    ) {
+
+                        const applyMeasurementFilters = () => {
+
+                            const searchTerm =
+                                searchInput.value.trim().toLowerCase();
+
+                            const selectedSource = sourceSelect.value;
+                            const selectedStatus = statusSelect.value;
+                            const selectedRange = dateRangeSelect.value;
+
+                            // Current API provides Home Wellness cycles only.
+                            if (selectedSource === "professional") {
+
+                                cyclesList.innerHTML =
+                                    "Professional Measurement Cycles are not yet connected.";
+
+                                return;
+                            }
+
+                            let cutoffDate = null;
+
+                            if (selectedRange !== "all") {
+
+                                cutoffDate = new Date();
+
+                                cutoffDate.setDate(
+                                    cutoffDate.getDate() - Number(selectedRange)
+                                );
+                            }
+
+                            const filteredCycles = cycles.filter(cycle => {
+
+                                // SOURCE
+                                const sourceMatch =
+                                    selectedSource === "all" ||
+                                    selectedSource === "home";
+
+                                // STATUS
+                                const statusMatch =
+                                    selectedStatus === "all" ||
+                                    cycle.cycle_status === selectedStatus;
+
+                                // DATE RANGE
+                                const cycleDate = cycle.started_at
+                                    ? new Date(cycle.started_at)
+                                    : null;
+
+                                const dateMatch =
+                                    !cutoffDate ||
+                                    (
+                                        cycleDate &&
+                                        !Number.isNaN(cycleDate.getTime()) &&
+                                        cycleDate >= cutoffDate
+                                    );
+
+                                // SEARCH
+                                const searchMatch = !searchTerm
+                                    ? true
+                                    : /^\d+$/.test(searchTerm)
+                                        ? String(cycle.cycle_number) === searchTerm
+                                        : [
+                                            cycle.cycle_status,
+                                            cycle.cycle_uid
+                                        ]
+                                            .join(" ")
+                                            .toLowerCase()
+                                            .includes(searchTerm);
+
+                                return (
+                                    sourceMatch &&
+                                    statusMatch &&
+                                    dateMatch &&
+                                    searchMatch
+                                );
+
+                            });
+
+                            cyclesList.innerHTML =
+                                renderMeasurementCycleCards(
+                                    filteredCycles,
+                                    "No Measurement Cycles match your filters."
+                                );
+                        };
+
+                        searchButton.addEventListener(
+                            "click",
+                            applyMeasurementFilters
+                        );
+
+                        searchInput.addEventListener("keydown", event => {
+                            if (event.key === "Enter") {
+                                applyMeasurementFilters();
+                            }
+                        });
+
+                        sourceSelect.addEventListener(
+                            "change",
+                            applyMeasurementFilters
+                        );
+
+                        statusSelect.addEventListener(
+                            "change",
+                            applyMeasurementFilters
+                        );
+
+                        dateRangeSelect.addEventListener(
+                            "change",
+                            applyMeasurementFilters
+                        );
+
+                        resetButton.addEventListener("click", () => {
+
+                            searchInput.value = "";
+                            sourceSelect.value = "all";
+                            statusSelect.value = "all";
+                            dateRangeSelect.value = "all";
+
+                            applyMeasurementFilters();
+                        });
+
+                    }
+                } catch (error) {
+
+                    console.error(
+                        "[PHR] Measurement History loading error:",
+                        error
+                    );
+
+                    measurementHistoryContainer.textContent =
+                        "Measurement History could not be loaded.";
+                }
+
+            })();
+
+        }
     }
-
-    view.hidden = false;
-    view.style.display = "block";
-
-
-    /*
-     * ----------------------------------------------------
-     * UPDATE DASHBOARD TITLE
-     * ----------------------------------------------------
-     */
-
-    const property =
-        window.AppState?.property ||
-        {};
-
-    const title =
-        document.getElementById(
-            "propertyHealthDashboardViewTitle"
-        );
-
-    if (title) {
-        title.textContent =
-            property.name ||
-            "My Property";
-    }
-
-
-    const subtitle =
-        document.getElementById(
-            "propertyHealthDashboardViewSubtitle"
-        );
-
-    if (subtitle) {
-        subtitle.textContent =
-            "Your property's personal health record";
-    }
-
-
-    /*
-     * ----------------------------------------------------
-     * SCROLL TO DASHBOARD
-     * ----------------------------------------------------
-     */
-
-    view.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-
-    // Activate Property Health Record in the Wellness sidebar.
-    document.querySelectorAll("[data-home-nav]").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.homeNav === "property-record"
-        );
-    });
 }
 
 function openPropertyHealthDashboard() {
@@ -8267,12 +9949,22 @@ function openPropertyHealthDashboard() {
         "propertyHealthDashboardView"
     );
 
+    document.body.classList.add("phr-dashboard-open");
+
     if (!view) {
         console.warn(
             "Property Health Dashboard view not found."
         );
         return;
     }
+
+    // Show the main Home Wellness navigation in PHR.
+    document.getElementById("myWellnessSidebar")
+        ?.classList.add("is-visible");
+
+    // Hide the legacy project workflow sidebar.
+    document.getElementById("panel")
+        ?.classList.add("my-wellness-sidebar-hidden");
 
     // ----------------------------------------------------
     // CLOSE PROPERTY HEALTH RECORD POPUP
@@ -8288,6 +9980,7 @@ function openPropertyHealthDashboard() {
 
     if (typeof populatePropertyHealthDashboard === "function") {
         populatePropertyHealthDashboard();
+        initPropertyHealthDashboardTabs();
     }
 
     // ----------------------------------------------------
@@ -8309,6 +10002,7 @@ function openPropertyHealthDashboard() {
     // ----------------------------------------------------
 
     const elementsToHide = [
+        document.getElementById("projectHeader"),
         document.getElementById("homeWorkflowBar"),
         document.getElementById("homeCurrentFloorCard"),
         document.getElementById("homeEmptyPlanState"),
@@ -8337,6 +10031,28 @@ function openPropertyHealthDashboard() {
 
     view.hidden = false;
     view.style.display = "block";
+
+    // ----------------------------------------------------
+    // EDIT PROPERTY PROFILE BUTTON
+    // ----------------------------------------------------
+
+    const editProfileButton = document.getElementById(
+        "phrEditProfileButton"
+    );
+
+    if (editProfileButton) {
+        editProfileButton.onclick = () => {
+            if (typeof openCreateProjectNamePopup === "function") {
+                openCreateProjectNamePopup("home", {
+                    mode: "edit"
+                });
+            } else {
+                console.error(
+                    "openCreateProjectNamePopup function not found."
+                );
+            }
+        };
+    }
 
     // Activate Property Health Record navigation.
     document.querySelectorAll("[data-home-nav]").forEach(button => {
@@ -8398,6 +10114,67 @@ function openPropertyHealthDashboard() {
     });
 }
 
+function initPropertyHealthDashboardTabs() {
+
+    const view = document.getElementById(
+        "propertyHealthDashboardView"
+    );
+
+    if (!view || view.dataset.phrTabsInitialized === "true") {
+        return;
+    }
+
+    view.dataset.phrTabsInitialized = "true";
+
+    view.addEventListener("click", function (event) {
+
+        const tab = event.target.closest("[data-phr-tab]");
+
+        if (!tab || !view.contains(tab)) {
+            return;
+        }
+
+        const target = tab.dataset.phrTab;
+
+        const tabs = view.querySelectorAll("[data-phr-tab]");
+        const panels = view.querySelectorAll("[data-phr-panel]");
+        const sidebarPanels = view.querySelectorAll("[data-phr-sidebar]");
+
+        // MAIN TAB NAVIGATION
+        tabs.forEach(function (item) {
+
+            const isActive = item === tab;
+
+            item.classList.toggle("active", isActive);
+            item.setAttribute(
+                "aria-selected",
+                isActive ? "true" : "false"
+            );
+
+        });
+
+        // MAIN CONTENT PANELS
+        panels.forEach(function (panel) {
+
+            const isActive = panel.dataset.phrPanel === target;
+
+            panel.hidden = !isActive;
+            panel.classList.toggle("active", isActive);
+
+        });
+
+        // RIGHT SIDEBAR PANELS
+        sidebarPanels.forEach(function (panel) {
+
+            const isActive = panel.dataset.phrSidebar === target;
+
+            panel.hidden = !isActive;
+            panel.classList.toggle("active", isActive);
+
+        });
+
+    });
+}
 
 function closePropertyHealthDashboard() {
 
@@ -8499,6 +10276,18 @@ function closePropertyHealthDashboard() {
 
 window.openPropertyHealthDashboard =
     openPropertyHealthDashboard;
+
+window.refreshPropertyHealthDashboard = function () {
+
+    if (typeof populatePropertyHealthDashboard === "function") {
+        populatePropertyHealthDashboard();
+    }
+
+    if (typeof initPropertyHealthDashboardTabs === "function") {
+        initPropertyHealthDashboardTabs();
+    }
+
+};
 
 // ============================================================
 // OPEN PROPERTY HEALTH RECORD FROM BILLING
@@ -9079,10 +10868,36 @@ window.openMyWellnessDashboard = openMyWellnessDashboard;
 
 
 function initMyWellnessNavigation() {
+
     document.querySelectorAll('[data-home-nav="home"]').forEach(button => {
         button.addEventListener("click", () => {
             window.returnToHomeWorkspace?.();
         });
+    });
+
+    // PHR: CHANGE CURRENT HOME PROJECT
+    const changeProjectButton =
+        document.getElementById("phrChangeProjectBtn");
+
+    changeProjectButton?.addEventListener("click", () => {
+
+        const currentProject =
+            window.AppState?.homeProject ||
+            window.AppState?.project ||
+            {};
+
+        const propertyId =
+            currentProject.propertyId ||
+            window.AppState?.property?.id;
+
+        if (!propertyId) {
+            console.error(
+                "PHR PROJECT SELECT: PROPERTY ID NOT FOUND"
+            );
+            return;
+        }
+
+        window.openProjectMenu?.(propertyId);
     });
 }
 

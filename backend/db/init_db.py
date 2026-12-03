@@ -28,7 +28,7 @@ def init_db():
         bind=engine,
     )
 
-        # ==================================================
+    # ==================================================
     # PROPERTY REFERENCE NUMBERS
     # ==================================================
 
@@ -43,6 +43,25 @@ def init_db():
             connection.execute(text("""
                 ALTER TABLE property_health_records
                 ADD COLUMN IF NOT EXISTS phr_reference VARCHAR(30)
+            """))
+
+            # ==========================================
+            # PROPERTY PROFILE FIELDS
+            # ==========================================
+
+            connection.execute(text("""
+                ALTER TABLE properties
+                ADD COLUMN IF NOT EXISTS property_type VARCHAR(100)
+            """))
+
+            connection.execute(text("""
+                ALTER TABLE properties
+                ADD COLUMN IF NOT EXISTS postal_code VARCHAR(30)
+            """))
+
+            connection.execute(text("""
+                ALTER TABLE properties
+                ADD COLUMN IF NOT EXISTS unit VARCHAR(100)
             """))
 
     if engine.dialect.name == "postgresql":

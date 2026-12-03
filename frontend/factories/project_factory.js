@@ -206,6 +206,17 @@ function createProjectModel(
         project_id:
             resolvedProjectId,
 
+        // =================================================
+        // HOME PROJECT WORKFLOW MODE
+        // =================================================
+
+        ...(projectType === "home"
+            ? {
+                homeWorkflow: {
+                    type: "not_selected"
+                }
+            }
+            : {}),
 
         // =================================================
         // PROPERTY TYPE

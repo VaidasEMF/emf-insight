@@ -27,9 +27,9 @@ class MeasurementCycle(Base):
 
     __table_args__ = (
         UniqueConstraint(
-            "property_id",
+            "project_id",
             "cycle_number",
-            name="uq_measurement_cycles_property_number",
+            name="uq_measurement_cycles_project_number",
         ),
         CheckConstraint(
             "cycle_number > 0",

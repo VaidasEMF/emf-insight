@@ -82,6 +82,43 @@ async function createProject(options = {}) {
         window.AppMode?.current ||
         "business";
 
+    // ==================================================
+    // PHR PROJECT CREATION CONTEXT
+    // ==================================================
+
+    const phrProjectCreation =
+        projectType === "home" &&
+        options.creationContext === "phr_new_project";
+
+    const phrDuplicateProject =
+        projectType === "home" &&
+        options.creationContext === "phr_duplicate_project";
+
+    const isPhrProjectCreation =
+        phrProjectCreation ||
+        phrDuplicateProject;
+
+    if (isPhrProjectCreation) {
+
+        if (
+            !AppState?.property?.id ||
+            !AppState?.property?.propertyHealthRecordId
+        ) {
+            window.pendingHomeProjectCreation = true;
+
+            await openProjectMenu(null, "properties");
+
+            return;
+        }
+
+        if (
+            typeof window.PhiIdFactory?.createAssessmentId !== "function"
+        ) {
+            throw new Error(
+                "Assessment ID factory is unavailable."
+            );
+        }
+    }
 
     console.log("CREATE PROJECT FLOW:", {
         projectType,
@@ -90,17 +127,22 @@ async function createProject(options = {}) {
 
     if (!options.confirmed) {
         console.log("ABOUT TO OPEN CREATE PROJECT POPUP:", projectType);
-        openCreateProjectNamePopup(projectType);
+        openCreateProjectNamePopup(projectType, options);
         console.log("CREATE PROJECT POPUP CALL FINISHED");
         return;
     }
 
-    const projectName =
+    const propertyName =
         String(options.name || "").trim();
 
-    if (!projectName) {
+    if (!propertyName) {
         return;
     }
+
+    const projectName =
+        projectType === "home" && !isPhrProjectCreation
+            ? "Initial Home Assessment"
+            : propertyName;
 
     // ==================================================
     // 🔥 HOME PROPERTY PROFILE
@@ -119,10 +161,10 @@ async function createProject(options = {}) {
     // ==================================================
     // CANONICAL PROPERTY + PHR + ASSESSMENT
     // ==================================================
-
     if (
         projectType === "home" &&
-        window.AppState?.property
+        window.AppState?.property &&
+        !isPhrProjectCreation
     ) {
 
         // NEW PROPERTY
@@ -139,7 +181,7 @@ async function createProject(options = {}) {
             new Date().toISOString();
 
         AppState.property.name =
-            projectName;
+            propertyName;
 
         AppState.property.propertyType =
             propertyProfile.propertyType || "";
@@ -188,7 +230,11 @@ async function createProject(options = {}) {
                 ? AppState.property.id
                 : null,
             projectType === "home"
-                ? AppState.propertyAssessment.id
+                ? (
+                    isPhrProjectCreation
+                        ? window.PhiIdFactory?.createAssessmentId?.()
+                        : AppState.propertyAssessment.id
+                )
                 : null
         );
 
@@ -203,6 +249,9 @@ async function createProject(options = {}) {
 
         newProject.propertyHealthRecordId =
             AppState.property.propertyHealthRecordId;
+
+        newProject.propertyName =
+            AppState.property.name;
 
         newProject.propertyCreatedAt =
             AppState.property.createdAt;
@@ -387,6 +436,9 @@ async function createProject(options = {}) {
             {
                 propertyId:
                     newProject.propertyId,
+
+                propertyName:
+                    newProject.propertyName,
 
                 propertyHealthRecordId:
                     newProject.propertyHealthRecordId,
@@ -582,14 +634,21 @@ async function createProject(options = {}) {
             canonicalPhrId;
 
         // Update canonical Home Assessment state
-        AppState.propertyAssessment.id =
-            canonicalAssessmentId;
+        // Only for normal Property creation.
+        // PHR Project Creation has its own Assessment.
 
-        AppState.propertyAssessment.propertyId =
-            canonicalPropertyId;
+        if (!isPhrProjectCreation) {
 
-        AppState.propertyAssessment.propertyHealthRecordId =
-            canonicalPhrId;
+            AppState.propertyAssessment.id =
+                canonicalAssessmentId;
+
+            AppState.propertyAssessment.propertyId =
+                canonicalPropertyId;
+
+            AppState.propertyAssessment.propertyHealthRecordId =
+                canonicalPhrId;
+
+        }
 
         console.log(
             "CANONICAL HOME IDS SYNCHRONIZED",
@@ -626,488 +685,514 @@ async function createProject(options = {}) {
         0;
 
     // ==================================================
-    // ACTIVE PROJECT
+    // ACTIVATE PROJECT ONLY OUTSIDE PHR CREATION
     // ==================================================
 
-    AppState.project =
-        newProject;
+    if (!isPhrProjectCreation) {
 
-    // ==================================================
-    // COMPATIBILITY WORKSPACE
-    // ==================================================
+        // ==================================================
+        // ACTIVE PROJECT
+        // ==================================================
 
-    if (
-        projectType ===
-        "home"
-    ) {
-
-        AppState.homeProject =
+        AppState.project =
             newProject;
 
-        window.EMFWorkspaceExperience = {
-            mode: "real",
-            workspace: "home",
-            projectId: String(projectId)
-        };
+        // ==================================================
+        // COMPATIBILITY WORKSPACE
+        // ==================================================
 
-        AppState.workspaceExperience =
-            window.EMFWorkspaceExperience;
+        if (
+            projectType ===
+            "home"
+        ) {
 
-        window.EMFHomeDemo = false;
+            AppState.homeProject =
+                newProject;
 
-        document.body.classList.remove(
-            "home-demo-active"
-        );
+            // RESET PREVIOUS HOME MEASUREMENT UI STATE
 
-        window.WorkspaceAccess =
-            window.WorkspaceAccess || {};
+            if (window.HomeMeasurements) {
+                window.HomeMeasurements.activeLifestyleArea = null;
+                window.HomeMeasurements.guidedMeasurementState = null;
+                window.HomeMeasurements.selectedHistoricalCycle = null;
+            }
 
-        window.WorkspaceAccess.mode =
-            "home";
+            window.EMFWorkspaceExperience = {
+                mode: "real",
+                workspace: "home",
+                projectId: String(projectId)
+            };
 
-    }
-    else {
+            AppState.workspaceExperience =
+                window.EMFWorkspaceExperience;
 
-        AppState.businessProject =
-            newProject;
-    }
+            window.EMFHomeDemo = false;
 
-    // ==================================================
-    // APP MODE
-    // ==================================================
-
-    if (
-        window.AppMode
-    ) {
-
-        window.AppMode.current =
-            projectType;
-    }
-
-    // ==================================================
-    // CURRENT PROJECT ID
-    // ==================================================
-
-    currentProjectId =
-        projectId;
-
-    // ==================================================
-    // PROJECT ID STORAGE
-    // ==================================================
-
-    if (
-        projectType ===
-        "home"
-    ) {
-
-        const token =
-            localStorage.getItem("token");
-
-        let userId = null;
-
-        try {
-            userId =
-                token
-                    ? JSON.parse(
-                        atob(
-                            token.split(".")[1]
-                        )
-                    ).sub
-                    : null;
-        } catch (e) {
-            console.warn(
-                "⚠️ Could not resolve user ID for Home project storage"
+            document.body.classList.remove(
+                "home-demo-active"
             );
+
+            window.WorkspaceAccess =
+                window.WorkspaceAccess || {};
+
+            window.WorkspaceAccess.mode =
+                "home";
+
+        }
+        else {
+
+            AppState.businessProject =
+                newProject;
         }
 
-        if (userId) {
+        // ==================================================
+        // APP MODE
+        // ==================================================
+
+        if (
+            window.AppMode
+        ) {
+
+            window.AppMode.current =
+                projectType;
+        }
+
+        // ==================================================
+        // CURRENT PROJECT ID
+        // ==================================================
+
+        currentProjectId =
+            projectId;
+
+        // ==================================================
+        // PROJECT ID STORAGE
+        // ==================================================
+
+        if (
+            projectType ===
+            "home"
+        ) {
+
+            const token =
+                localStorage.getItem("token");
+
+            let userId = null;
+
+            try {
+                userId =
+                    token
+                        ? JSON.parse(
+                            atob(
+                                token.split(".")[1]
+                            )
+                        ).sub
+                        : null;
+            } catch (e) {
+                console.warn(
+                    "⚠️ Could not resolve user ID for Home project storage"
+                );
+            }
+
+            if (userId) {
+
+                localStorage.setItem(
+                    `home_project_id_${userId}`,
+                    String(projectId)
+                );
+
+                localStorage.setItem(
+                    `home_workspace_active_${userId}`,
+                    "true"
+                );
+
+            }
+
+        }
+        else {
 
             localStorage.setItem(
-                `home_project_id_${userId}`,
+                "business_project_id",
                 String(projectId)
             );
-
-            localStorage.setItem(
-                `home_workspace_active_${userId}`,
-                "true"
-            );
-
         }
 
-    }
-    else {
+        // ==================================================
+        // LEGACY PROJECT ID
+        // ==================================================
 
         localStorage.setItem(
-            "business_project_id",
-            String(projectId)
-        );
-    }
-
-    // ==================================================
-    // LEGACY PROJECT ID
-    // ==================================================
-
-    localStorage.setItem(
-        "project_id",
-        String(
-            projectId
-        )
-    );
-
-    localStorage.setItem(
-        "workspaceMode",
-        projectType
-    );
-
-
-    // ==================================================
-    // CLEAR OLD RUNTIME IMAGE
-    // ==================================================
-
-    window.planImage =
-        null;
-
-    window.currentRoom =
-        null;
-
-    window.currentZone =
-        null;
-
-    window.selectedSource =
-        null;
-
-    window.selectedGridPoint =
-        null;
-
-    window.hoveredRoom =
-        null;
-
-    window.activeRoom =
-        null;
-
-    window.draggingSource =
-        null;
-
-    window.roomDrawing =
-        false;
-
-    window.gridPreview =
-        null;
-
-    window.measurePreview =
-        null;
-
-
-    // ==================================================
-    // RESET UI STATE
-    // ==================================================
-
-    if (
-        AppState.ui
-    ) {
-
-        AppState.ui.mode =
-            "idle";
-
-        AppState.ui.selectedRoom =
-            null;
-
-        AppState.ui.selectedZone =
-            null;
-
-        AppState.ui.selectedSource =
-            null;
-
-        AppState.ui.roomDraft =
-            null;
-
-        AppState.ui.zoneDraft =
-            null;
-    }
-
-
-    // ==================================================
-    // RESET SCALE TOOL
-    // ==================================================
-
-    if (
-        window.scaleTool
-    ) {
-
-        window.scaleTool.active =
-            false;
-
-        window.scaleTool.points =
-            [];
-
-        window.scaleTool.calibrated =
-            false;
-
-        window.scaleTool.metersPerPixel =
-            0;
-    }
-
-
-    // ==================================================
-    // RESET OBJECT TOOL
-    // ==================================================
-
-    if (
-        window.objectTool
-    ) {
-
-        window.objectTool.currentType =
-            null;
-    }
-
-
-    // ==================================================
-    // 🔥 SHOW CORRECT PLAN ACTIONS
-    // ==================================================
-    //
-    // HOME:
-    //
-    //     homePlanActions
-    //         Upload Floor Plan
-    //         Take a Photo
-    //
-    // BUSINESS:
-    //
-    //     businessPlanActions
-    //         Upload Floor Plan
-    //         Take a Photo
-    //
-    // NEVER show both.
-    //
-    // ==================================================
-
-    const homePlanActions =
-        document.getElementById(
-            "homePlanActions"
-        );
-
-    const businessPlanActions =
-        document.getElementById(
-            "businessPlanActions"
-        );
-
-
-    // ==================================================
-    // HOME
-    // ==================================================
-
-    if (
-        projectType ===
-        "home"
-    ) {
-
-        if (
-            homePlanActions
-        ) {
-
-            homePlanActions.style.display =
-                "block";
-
-            homePlanActions.style.position =
-                "static";
-
-            homePlanActions.style.top =
-                "auto";
-
-            homePlanActions.style.bottom =
-                "auto";
-
-            homePlanActions.style.left =
-                "auto";
-
-            homePlanActions.style.right =
-                "auto";
-
-            homePlanActions.style.height =
-                "auto";
-
-            homePlanActions.style.minHeight =
-                "0";
-
-            homePlanActions.style.maxHeight =
-                "none";
-
-            homePlanActions.style.marginTop =
-                "0";
-
-            homePlanActions.style.marginBottom =
-                "10px";
-
-            homePlanActions.style.boxSizing =
-                "border-box";
-
-            homePlanActions.style.overflow =
-                "visible";
-        }
-
-
-        if (
-            businessPlanActions
-        ) {
-
-            businessPlanActions.style.display =
-                "none";
-        }
-
-    }
-
-
-    // ==================================================
-    // BUSINESS
-    // ==================================================
-
-    else {
-
-        if (
-            businessPlanActions
-        ) {
-
-            businessPlanActions.style.display =
-                "block";
-
-            businessPlanActions.style.position =
-                "static";
-
-            businessPlanActions.style.top =
-                "auto";
-
-            businessPlanActions.style.bottom =
-                "auto";
-
-            businessPlanActions.style.left =
-                "auto";
-
-            businessPlanActions.style.right =
-                "auto";
-
-            businessPlanActions.style.height =
-                "auto";
-
-            businessPlanActions.style.minHeight =
-                "0";
-
-            businessPlanActions.style.maxHeight =
-                "none";
-
-            businessPlanActions.style.marginTop =
-                "0";
-
-            businessPlanActions.style.marginBottom =
-                "10px";
-
-            businessPlanActions.style.boxSizing =
-                "border-box";
-
-            businessPlanActions.style.overflow =
-                "visible";
-        }
-
-
-        if (
-            homePlanActions
-        ) {
-
-            homePlanActions.style.display =
-                "none";
-        }
-    }
-
-
-    // ==================================================
-    // SET SCALE REMAINS HIDDEN
-    // UNTIL A FLOOR PLAN EXISTS
-    // ==================================================
-
-    const scaleBtn =
-        projectType === "home"
-
-            ? document.getElementById(
-                "homeBtnScale"
+            "project_id",
+            String(
+                projectId
             )
+        );
 
-            : document.getElementById(
-                "btnScale"
+        localStorage.setItem(
+            "workspaceMode",
+            projectType
+        );
+
+
+        // ==================================================
+        // CLEAR OLD RUNTIME IMAGE
+        // ==================================================
+
+        window.planImage =
+            null;
+
+        window.currentRoom =
+            null;
+
+        window.currentZone =
+            null;
+
+        window.selectedSource =
+            null;
+
+        window.selectedGridPoint =
+            null;
+
+        window.hoveredRoom =
+            null;
+
+        window.activeRoom =
+            null;
+
+        window.draggingSource =
+            null;
+
+        window.roomDrawing =
+            false;
+
+        window.gridPreview =
+            null;
+
+        window.measurePreview =
+            null;
+
+
+        // ==================================================
+        // RESET UI STATE
+        // ==================================================
+
+        if (
+            AppState.ui
+        ) {
+
+            AppState.ui.mode =
+                "idle";
+
+            AppState.ui.selectedRoom =
+                null;
+
+            AppState.ui.selectedZone =
+                null;
+
+            AppState.ui.selectedSource =
+                null;
+
+            AppState.ui.roomDraft =
+                null;
+
+            AppState.ui.zoneDraft =
+                null;
+        }
+
+
+        // ==================================================
+        // RESET SCALE TOOL
+        // ==================================================
+
+        if (
+            window.scaleTool
+        ) {
+
+            window.scaleTool.active =
+                false;
+
+            window.scaleTool.points =
+                [];
+
+            window.scaleTool.calibrated =
+                false;
+
+            window.scaleTool.metersPerPixel =
+                0;
+        }
+
+
+        // ==================================================
+        // RESET OBJECT TOOL
+        // ==================================================
+
+        if (
+            window.objectTool
+        ) {
+
+            window.objectTool.currentType =
+                null;
+        }
+
+
+        // ==================================================
+        // 🔥 SHOW CORRECT PLAN ACTIONS
+        // ==================================================
+        //
+        // HOME:
+        //
+        //     homePlanActions
+        //         Upload Floor Plan
+        //         Take a Photo
+        //
+        // BUSINESS:
+        //
+        //     businessPlanActions
+        //         Upload Floor Plan
+        //         Take a Photo
+        //
+        // NEVER show both.
+        //
+        // ==================================================
+
+        const homePlanActions =
+            document.getElementById(
+                "homePlanActions"
+            );
+
+        const businessPlanActions =
+            document.getElementById(
+                "businessPlanActions"
             );
 
 
-    if (
-        scaleBtn
-    ) {
+        // ==================================================
+        // HOME
+        // ==================================================
 
-        scaleBtn.style.display =
-            "none";
+        if (
+            projectType ===
+            "home"
+        ) {
+
+            if (
+                homePlanActions
+            ) {
+
+                homePlanActions.style.display =
+                    "block";
+
+                homePlanActions.style.position =
+                    "static";
+
+                homePlanActions.style.top =
+                    "auto";
+
+                homePlanActions.style.bottom =
+                    "auto";
+
+                homePlanActions.style.left =
+                    "auto";
+
+                homePlanActions.style.right =
+                    "auto";
+
+                homePlanActions.style.height =
+                    "auto";
+
+                homePlanActions.style.minHeight =
+                    "0";
+
+                homePlanActions.style.maxHeight =
+                    "none";
+
+                homePlanActions.style.marginTop =
+                    "0";
+
+                homePlanActions.style.marginBottom =
+                    "10px";
+
+                homePlanActions.style.boxSizing =
+                    "border-box";
+
+                homePlanActions.style.overflow =
+                    "visible";
+            }
+
+
+            if (
+                businessPlanActions
+            ) {
+
+                businessPlanActions.style.display =
+                    "none";
+            }
+
+        }
+
+
+        // ==================================================
+        // BUSINESS
+        // ==================================================
+
+        else {
+
+            if (
+                businessPlanActions
+            ) {
+
+                businessPlanActions.style.display =
+                    "block";
+
+                businessPlanActions.style.position =
+                    "static";
+
+                businessPlanActions.style.top =
+                    "auto";
+
+                businessPlanActions.style.bottom =
+                    "auto";
+
+                businessPlanActions.style.left =
+                    "auto";
+
+                businessPlanActions.style.right =
+                    "auto";
+
+                businessPlanActions.style.height =
+                    "auto";
+
+                businessPlanActions.style.minHeight =
+                    "0";
+
+                businessPlanActions.style.maxHeight =
+                    "none";
+
+                businessPlanActions.style.marginTop =
+                    "0";
+
+                businessPlanActions.style.marginBottom =
+                    "10px";
+
+                businessPlanActions.style.boxSizing =
+                    "border-box";
+
+                businessPlanActions.style.overflow =
+                    "visible";
+            }
+
+
+            if (
+                homePlanActions
+            ) {
+
+                homePlanActions.style.display =
+                    "none";
+            }
+        }
+
+
+        // ==================================================
+        // SET SCALE REMAINS HIDDEN
+        // UNTIL A FLOOR PLAN EXISTS
+        // ==================================================
+
+        const scaleBtn =
+            projectType === "home"
+
+                ? document.getElementById(
+                    "homeBtnScale"
+                )
+
+                : document.getElementById(
+                    "btnScale"
+                );
+
+
+        if (
+            scaleBtn
+        ) {
+
+            scaleBtn.style.display =
+                "none";
+        }
+
+
+        // ==================================================
+        // UI
+        // ==================================================
+
+        updateWorkspaceUI?.();
+
+        updateHomeProjectDisplayName?.();
+
+        updateHomeWorkflow?.();
+
+        updateHomeLocks?.();
+
+        updateHomeEmptyPlanState?.();
+
+
+        if (
+            projectType ===
+            "home"
+        ) {
+
+            renderHomeFloorTabs?.();
+
+        }
+        else {
+
+            renderBusinessFloorTabs?.();
+        }
+
+
+        renderFloorTabs?.();
+
+        updateProjectHeader?.();
+
+        updateWorkflowUI?.();
+
+        updateCurrentExposure?.();
+
+
+        // ==================================================
+        // RENDER
+        // ==================================================
+
+        resizeCanvasSafe?.();
+
+        requestRender?.();
+
     }
-
-
-    // ==================================================
-    // UI
-    // ==================================================
-
-    updateWorkspaceUI?.();
-
-    updateHomeProjectDisplayName?.();
-
-    updateHomeWorkflow?.();
-
-    updateHomeLocks?.();
-
-    updateHomeEmptyPlanState?.();
-
-
-    if (
-        projectType ===
-        "home"
-    ) {
-
-        renderHomeFloorTabs?.();
-
-    }
-    else {
-
-        renderBusinessFloorTabs?.();
-    }
-
-
-    renderFloorTabs?.();
-
-    updateProjectHeader?.();
-
-    updateWorkflowUI?.();
-
-    updateCurrentExposure?.();
-
-
-    // ==================================================
-    // RENDER
-    // ==================================================
-
-    resizeCanvasSafe?.();
-
-    requestRender?.();
 
 
     // ==================================================
     // HOME → REAL WORKSPACE AFTER PROJECT CREATION
     // ==================================================
-
     if (
         projectType === "home" &&
+        !isPhrProjectCreation &&
         typeof window.setAppMode === "function"
     ) {
-
-        console.log(
-            "🏠 HOME PROJECT CREATED → OPEN REAL HOME",
-            {
-                projectId
-            }
-        );
-
         await window.setAppMode("home");
+    }
+
+    // ==================================================
+    // REFRESH PHR PROJECT LIST
+    // ==================================================
+
+    if (
+        isPhrProjectCreation &&
+        typeof loadProjectList === "function"
+    ) {
+        await loadProjectList(
+            AppState.property.id
+        );
+    }
+
+    // OPEN PROJECT LIST AFTER SUCCESSFUL CREATION
+    if (typeof openProjectMenu === "function") {
+        openProjectMenu();
     }
 
     // ==================================================
@@ -1152,10 +1237,13 @@ async function createProject(options = {}) {
                 0,
 
             activeProject:
-                AppState.project ===
-                    newProject
-                    ? "NEW PROJECT"
-                    : "ERROR"
+                isPhrProjectCreation
+                    ? "UNCHANGED — PHR PROJECT CREATION"
+                    : (
+                        AppState.project === newProject
+                            ? "NEW PROJECT"
+                            : "ERROR"
+                    )
         }
     );
 
@@ -1544,7 +1632,7 @@ async function saveProject() {
     }
 }
 
-async function loadProjectList() {
+async function loadProjectList(propertyId = null) {
 
     console.log("TEST: loadProjectList CALLED");
 
@@ -1724,9 +1812,17 @@ async function loadProjectList() {
                 const projectType =
                     getProjectType(project);
 
+                const matchesWorkspace =
+                    projectType === currentMode;
+
+                const matchesProperty =
+                    !propertyId ||
+                    String(project?.property_id ?? "") ===
+                    String(propertyId);
+
                 return (
-                    projectType ===
-                    currentMode
+                    matchesWorkspace &&
+                    matchesProperty
                 );
             });
 
@@ -2048,6 +2144,8 @@ async function loadProjectList() {
                     const projectType = getProjectType(project);
                     const isHome = projectType === "home";
 
+
+
                     const typeLabel = isHome
                         ? "Home Wellness"
                         : "Business Survey";
@@ -2072,6 +2170,42 @@ async function loadProjectList() {
                         project?.data?.created_at ||
                         project?.data?.createdAt ||
                         "";
+
+                    // ==========================================
+                    // NEW PROJECT BADGE — 7 DAYS
+                    // ==========================================
+
+                    const projectTimestamp =
+                        getProjectTimestamp(project);
+
+                    const now =
+                        Date.now();
+
+                    const isNewProject =
+                        isHome &&
+                        projectTimestamp > 0 &&
+                        now >= projectTimestamp &&
+                        (now - projectTimestamp) <=
+                        7 * 24 * 60 * 60 * 1000;
+
+                    const newBadgeHtml =
+                        isNewProject
+                            ? `
+            <span style="
+                display: inline-flex;
+                align-items: center;
+                margin-left: 8px;
+                padding: 3px 7px;
+                border-radius: 5px;
+                background: #dcfce7;
+                color: #15803d;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                vertical-align: middle;
+            ">NEW</span>
+        `
+                            : "";
 
                     let dateHtml = "";
 
@@ -2104,9 +2238,10 @@ async function loadProjectList() {
                     <div class="open-project-info">
 
                         <div class="open-project-name">
-                            <span class="project-name-text">
-                                ${cleanProjectName}
-                            </span>
+                           <span class="project-name-text">
+    ${cleanProjectName}
+</span>
+${newBadgeHtml}
                         </div>
 
                         <div class="open-project-meta">
@@ -2125,43 +2260,60 @@ async function loadProjectList() {
 
                     <div class="open-project-actions">
 
-                        <button
-                            type="button"
-                            class="project-open-btn"
-                            onclick="
-                                event.preventDefault();
-                                event.stopPropagation();
-                                openExistingProject(${projectId});
-                            "
-                        >
-                            Open
-                        </button>
+    ${propertyId
+                            ? `
+                <button
+                    type="button"
+                    class="project-open-btn"
+                    onclick="
+                        event.preventDefault();
+                        event.stopPropagation();
+                        selectProjectForPHR(${projectId});
+                    "
+                >
+                    Select
+                </button>
+            `
+                            : `
+                <button
+                    type="button"
+                    class="project-open-btn"
+                    onclick="
+                        event.preventDefault();
+                        event.stopPropagation();
+                        openExistingProject(${projectId});
+                    "
+                >
+                    Open
+                </button>
 
-                        <button
-                            type="button"
-                            class="project-rename-btn"
-                            onclick="
-                                event.preventDefault();
-                                event.stopPropagation();
-                                renameProjectFromList(${projectId});
-                            "
-                        >
-                            Rename
-                        </button>
+                <button
+                    type="button"
+                    class="project-rename-btn"
+                    onclick="
+                        event.preventDefault();
+                        event.stopPropagation();
+                        renameProjectFromList(${projectId});
+                    "
+                >
+                    Rename
+                </button>
 
-                        <button
-                            type="button"
-                            class="project-delete-btn"
-                            onclick="
-                                event.preventDefault();
-                                event.stopPropagation();
-                                deleteProjectFromList(${projectId});
-                            "
-                        >
-                            Delete
-                        </button>
+                <button
+                    type="button"
+                    class="project-delete-btn"
+                    onclick="
+                        event.preventDefault();
+                        event.stopPropagation();
+                        deleteProjectFromList(${projectId});
+                    "
+                >
+                    Delete
+                </button>
+            `
+                        }
 
-                    </div>
+</div>
 
                 </div>
             `;
@@ -2194,6 +2346,37 @@ async function loadProjectList() {
                 } else {
                     container.appendChild(toggleButton);
                 }
+            }
+            // PHR — CREATE NEW HOME PROJECT
+            if (currentMode === "home" && propertyId) {
+
+                const createButton =
+                    document.createElement("button");
+
+                createButton.type = "button";
+                createButton.textContent =
+                    "+ Create New Home Project";
+
+                createButton.style.cssText =
+                    "display:block;width:100%;margin-top:16px;" +
+                    "padding:12px;border:1px dashed #94a3b8;" +
+                    "border-radius:10px;background:#fff;" +
+                    "color:#2563eb;font-weight:600;cursor:pointer;";
+
+                createButton.addEventListener("click", () => {
+
+                    // Close PHR Project Switching popup first.
+                    closeProjectMenu?.();
+
+                    // Open New Home Project popup.
+                    createProject({
+                        type: "home",
+                        creationContext: "phr_new_project"
+                    });
+
+                });
+
+                container.appendChild(createButton);
             }
         }
 
@@ -2252,7 +2435,70 @@ async function loadProjectList() {
     }
 }
 
+/// ==================================================
+// HOME WELLNESS — MODAL NAVIGATION VISIBILITY
+// ==================================================
 
+window.homeModalNavigationState =
+    window.homeModalNavigationState || null;
+
+
+function hideHomeNavigationForModal() {
+
+    // Only Home Wellness
+    if ((window.AppMode?.current || "") !== "home") {
+        return;
+    }
+
+    // Enable header blur
+    document.body.classList.add("home-modal-open");
+
+    if (window.homeModalNavigationState) {
+        return;
+    }
+
+    const sidebar = document.querySelector(".sidebar");
+    const topbar = document.querySelector(".topbar");
+
+    window.homeModalNavigationState = {
+        sidebar,
+        topbar,
+
+        sidebarDisplay: sidebar?.style.display ?? "",
+        topbarDisplay: topbar?.style.display ?? ""
+    };
+
+    if (sidebar) {
+        sidebar.style.display = "none";
+    }
+
+    if (topbar) {
+        topbar.style.display = "none";
+    }
+}
+
+
+function restoreHomeNavigationAfterModal() {
+
+    // Remove header blur
+    document.body.classList.remove("home-modal-open");
+
+    const state = window.homeModalNavigationState;
+
+    if (!state) {
+        return;
+    }
+
+    if (state.sidebar) {
+        state.sidebar.style.display = state.sidebarDisplay;
+    }
+
+    if (state.topbar) {
+        state.topbar.style.display = state.topbarDisplay;
+    }
+
+    window.homeModalNavigationState = null;
+}
 
 // =====================================================
 // RENAME PROJECT
@@ -2261,7 +2507,7 @@ async function loadProjectList() {
 let pendingRenameProjectId = null;
 
 
-function renameProjectFromList(projectId) {
+function renameProjectFromList(projectId, suppliedName = "") {
 
     console.log(
         "✏️ RENAME PROJECT:",
@@ -2283,7 +2529,8 @@ function renameProjectFromList(projectId) {
     // GET CURRENT NAME
     // ==================================================
 
-    let currentName = "";
+    let currentName =
+        String(suppliedName || "").trim();
 
 
     if (projectItem) {
@@ -2334,6 +2581,13 @@ function renameProjectFromList(projectId) {
             "Project";
     }
 
+
+    // ==================================================
+    // PRESERVE HOME PROPERTY CONTEXT
+    // ==================================================
+
+    const selectedPropertyId =
+        window.selectedHomeProperty?.property_id || null;
 
     // ==================================================
     // CLOSE OPEN PROJECT POPUP
@@ -2391,6 +2645,9 @@ function renameProjectFromList(projectId) {
     input.value =
         currentName;
 
+    // HOME WELLNESS — HIDE NAVIGATION
+
+    hideHomeNavigationForModal();
 
     // ==================================================
     // SHOW POPUP
@@ -2481,6 +2738,28 @@ function renameProjectFromList(projectId) {
                     );
                 }
 
+                // ==================================================
+                // UPDATE SELECTED HOME PROPERTY PROJECT DATA
+                // ==================================================
+
+                const selectedProperty =
+                    window.selectedHomeProperty;
+
+                if (
+                    selectedProperty &&
+                    Array.isArray(selectedProperty.projects)
+                ) {
+
+                    const selectedProject =
+                        selectedProperty.projects.find(
+                            project =>
+                                String(project.id) === String(projectId)
+                        );
+
+                    if (selectedProject) {
+                        selectedProject.name = newName;
+                    }
+                }
 
                 // ==================================================
                 // UPDATE PROJECT LIST
@@ -2564,6 +2843,18 @@ function renameProjectFromList(projectId) {
                 // ==================================================
 
                 closeRenameProjectPopup?.();
+
+                // ==================================================
+                // REOPEN HOME PROJECT LIST
+                // ==================================================
+
+                if (
+                    selectedPropertyId &&
+                    (window.AppMode?.current || "") === "home" &&
+                    typeof openProjectMenu === "function"
+                ) {
+                    await openProjectMenu(selectedPropertyId);
+                }
 
 
                 console.log(
@@ -2747,7 +3038,6 @@ else {
 // UPDATE HOME PROJECT DISPLAY NAME
 // =====================================================
 
-
 function updateHomeProjectDisplayName() {
     const displayName = document.getElementById(
         "homeProjectDisplayName"
@@ -2779,7 +3069,6 @@ function updateHomeProjectDisplayName() {
     displayName.style.display = cleanName ? "inline-flex" : "none";
 }
 
-
 // =====================================================
 // CLOSE RENAME PROJECT POPUP
 // =====================================================
@@ -2799,6 +3088,10 @@ function closeRenameProjectPopup() {
 
     popup.style.display =
         "none";
+
+    // RESTORE HOME WELLNESS NAVIGATION
+
+    restoreHomeNavigationAfterModal();
 
     popup.setAttribute(
         "aria-hidden",
@@ -3145,7 +3438,7 @@ function setHomeFieldError(
     }
 }
 
-function openCreateProjectNamePopup(projectType) {
+function openCreateProjectNamePopup(projectType, options = {}) {
 
     console.log("OPEN CREATE PROJECT POPUP:", projectType);
 
@@ -3411,14 +3704,146 @@ function openCreateProjectNamePopup(projectType) {
     const isHome =
         projectType === "home";
 
-    title.textContent =
-        isHome
-            ? "Set Up Your Property Profile"
-            : "Create New Business Project";
+    const isEditMode =
+        options.mode === "edit";
+
+    const isPhrProjectCreation =
+        options.creationContext === "phr_new_project" ||
+        options.creationContext === "phr_duplicate_project";
+
+    // PREFILL EXISTING PROPERTY DATA IN EDIT MODE
+    if (isEditMode) {
+        const property = window.AppState?.property || {};
+
+        document.getElementById("newProjectNameInput").value =
+            property.name || "";
+
+        document.getElementById("homePropertyTypeInput").value =
+            property.propertyType || "";
+
+        document.getElementById("homePropertyCountryInput").value =
+            property.country || "";
+
+        document.getElementById("homePropertyCityInput").value =
+            property.city || "";
+
+        document.getElementById("homePropertyPostalInput").value =
+            property.postalCode || "";
+
+        document.getElementById("homePropertyAddressInput").value =
+            property.address || "";
+
+        document.getElementById("homePropertyUnitInput").value =
+            property.unit || "";
+    }
+
+    if (isEditMode) {
+        console.log("[PHR EDIT] Current Property:", window.AppState?.property);
+    }
+
+    // ==========================================
+    // POPUP MODE — PROPERTY / HOME PROJECT
+    // ==========================================
+
+    const personalSection = document.getElementById(
+        "homePersonalProfileSection"
+    );
+
+    if (personalSection) {
+        personalSection.hidden =
+            isEditMode || isPhrProjectCreation;
+    }
+
+    const propertyDetailsFields = document.getElementById(
+        "homePropertyDetailsFields"
+    );
+
+    if (propertyDetailsFields) {
+        propertyDetailsFields.hidden =
+            isPhrProjectCreation;
+    }
+
+    // SECTION TITLES
+    const propertySectionTitle = document.getElementById(
+        "homePropertySectionTitle"
+    );
+
+    const propertySectionSubtitle = document.getElementById(
+        "homePropertySectionSubtitle"
+    );
+
+    const projectNameLabel = document.getElementById(
+        "newProjectNameLabel"
+    );
+
+    const projectNameHint = document.getElementById(
+        "newProjectNameHint"
+    );
+
+    if (isPhrProjectCreation) {
+
+        if (propertySectionTitle) {
+            propertySectionTitle.textContent = "NEW HOME PROJECT";
+        }
+
+        if (propertySectionSubtitle) {
+            propertySectionSubtitle.textContent =
+                "Create a separate project within your existing Property.";
+        }
+
+        if (projectNameLabel) {
+            projectNameLabel.textContent = "Project name";
+        }
+
+        if (projectNameHint) {
+            projectNameHint.textContent =
+                "Choose a name to distinguish this project from your other projects.";
+        }
+
+    } else {
+
+        if (propertySectionTitle) {
+            propertySectionTitle.textContent = "YOUR PROPERTY";
+        }
+
+        if (propertySectionSubtitle) {
+            propertySectionSubtitle.textContent =
+                "Tell us about the property you want to assess.";
+        }
+
+        if (projectNameLabel) {
+            projectNameLabel.textContent = "Property name";
+        }
+
+        if (projectNameHint) {
+            projectNameHint.textContent =
+                "Choose a name you will recognize later.";
+        }
+    }
+
+    // POPUP TITLE
+    title.textContent = isEditMode
+        ? "Edit Property Profile"
+        : isPhrProjectCreation
+            ? "Create a New Home Project"
+            : isHome
+                ? "Set Up Your Property Profile"
+                : "Create New Business Project";
+
+    // CONFIRM BUTTON
+    if (isHome) {
+        button.textContent = isEditMode
+            ? "Save Changes"
+            : isPhrProjectCreation
+                ? "Create Project"
+                : "Create My Property";
+    }
 
 
 
-    input.value = "";
+    input.value = isEditMode
+        ? (window.AppState?.property?.name || "")
+        : "";
 
 
     popup.style.display = "flex";
@@ -3433,7 +3858,7 @@ function openCreateProjectNamePopup(projectType) {
     // HOME PHONE — NUMBERS ONLY
     // ==========================================
 
-    if (projectType === "home") {
+    if (projectType === "home" && !isEditMode) {
 
         const phoneField =
             document.getElementById(
@@ -3481,219 +3906,187 @@ function openCreateProjectNamePopup(projectType) {
 
                 return;
             }
-
             if (projectType === "home") {
 
-                const requiredHomeFields = [
-                    {
-                        id: "homeProfileFirstName",
-                        message: "Please enter your first name."
-                    },
-                    {
-                        id: "homeProfileLastName",
-                        message: "Please enter your last name."
-                    },
-                    {
-                        id: "homeProfileEmail",
-                        message: "Please enter a valid email address."
-                    },
-                    {
-                        id: "newProjectNameInput",
-                        message: "Please enter a property name."
-                    },
-                    {
-                        id: "homePropertyTypeInput",
-                        message: "Please select a property type."
-                    },
-                    {
-                        id: "homePropertyCountryInput",
-                        message: "Please select a country."
-                    },
-                    {
-                        id: "homePropertyCityInput",
-                        message: "Please enter a city or town."
-                    }
-                ];
+                const requiredHomeFields = isEditMode
+                    ? [
+                        // EDIT EXISTING PROPERTY
+                        {
+                            id: "newProjectNameInput",
+                            message: "Please enter a property name."
+                        },
+                        {
+                            id: "homePropertyTypeInput",
+                            message: "Please select a property type."
+                        },
+                        {
+                            id: "homePropertyCountryInput",
+                            message: "Please select a country."
+                        },
+                        {
+                            id: "homePropertyCityInput",
+                            message: "Please enter a city or town."
+                        }
+                    ]
 
+                    : isPhrProjectCreation
+                        ? [
+                            // PHR — NEW HOME PROJECT
+                            {
+                                id: "newProjectNameInput",
+                                message: "Please enter a project name."
+                            }
+                        ]
+
+                        : [
+                            // NORMAL HOME PROPERTY CREATION
+                            {
+                                id: "homeProfileFirstName",
+                                message: "Please enter your first name."
+                            },
+                            {
+                                id: "homeProfileLastName",
+                                message: "Please enter your last name."
+                            },
+                            {
+                                id: "homeProfileEmail",
+                                message: "Please enter a valid email address."
+                            },
+                            {
+                                id: "newProjectNameInput",
+                                message: "Please enter a property name."
+                            },
+                            {
+                                id: "homePropertyTypeInput",
+                                message: "Please select a property type."
+                            },
+                            {
+                                id: "homePropertyCountryInput",
+                                message: "Please select a country."
+                            },
+                            {
+                                id: "homePropertyCityInput",
+                                message: "Please enter a city or town."
+                            }
+                        ];
 
                 let firstInvalid = null;
-
 
                 requiredHomeFields.forEach(item => {
 
                     const field =
-                        document.getElementById(
-                            item.id
-                        );
+                        document.getElementById(item.id);
 
                     if (!field) {
                         return;
                     }
 
-
                     const value =
                         field.value?.trim() || "";
-
 
                     let invalid =
                         !value;
 
-
                     if (
                         !invalid &&
-                        item.id ===
-                        "homeProfileEmail"
+                        item.id === "homeProfileEmail"
                     ) {
-
                         invalid =
-                            !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-                                .test(value);
+                            !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
                     }
-
 
                     let error =
                         field.parentElement.querySelector(
                             ".home-field-error"
                         );
 
-
                     if (!error) {
 
                         error =
-                            document.createElement(
-                                "div"
-                            );
+                            document.createElement("div");
 
-                        error.className =
-                            "home-field-error";
+                        error.className = "home-field-error";
+                        error.style.fontSize = "12px";
+                        error.style.marginTop = "4px";
+                        error.style.color = "#dc2626";
 
-                        error.style.fontSize =
-                            "12px";
-
-                        error.style.marginTop =
-                            "4px";
-
-                        error.style.color =
-                            "#dc2626";
-
-                        field.parentElement.appendChild(
-                            error
-                        );
+                        field.parentElement.appendChild(error);
                     }
-
 
                     if (invalid) {
 
-                        error.textContent =
-                            item.message;
-
-                        error.style.display =
-                            "block";
-
-                        field.style.borderColor =
-                            "#dc2626";
-
+                        error.textContent = item.message;
+                        error.style.display = "block";
+                        field.style.borderColor = "#dc2626";
 
                         if (!firstInvalid) {
-                            firstInvalid =
-                                field;
+                            firstInvalid = field;
                         }
 
                     } else {
 
-                        error.style.display =
-                            "none";
-
-                        field.style.borderColor =
-                            "#16a34a";
+                        error.style.display = "none";
+                        field.style.borderColor = "#16a34a";
                     }
                 });
 
 
-                // ==========================================
                 // OPTIONAL PHONE
-                // ==========================================
+                // Skip phone validation for PHR project creation.
 
-                const phoneField =
-                    document.getElementById(
-                        "homeProfilePhone"
-                    );
+                if (!isPhrProjectCreation) {
 
+                    const phoneField =
+                        document.getElementById("homeProfilePhone");
 
-                if (phoneField) {
+                    if (phoneField) {
 
-                    const phoneValue =
-                        phoneField.value.trim();
+                        const phoneValue =
+                            phoneField.value.trim();
 
-
-                    let phoneError =
-                        phoneField.parentElement.querySelector(
-                            ".home-field-error"
-                        );
-
-
-                    if (!phoneError) {
-
-                        phoneError =
-                            document.createElement(
-                                "div"
+                        let phoneError =
+                            phoneField.parentElement.querySelector(
+                                ".home-field-error"
                             );
 
-                        phoneError.className =
-                            "home-field-error";
+                        if (!phoneError) {
 
-                        phoneError.style.fontSize =
-                            "12px";
+                            phoneError =
+                                document.createElement("div");
 
-                        phoneError.style.marginTop =
-                            "4px";
+                            phoneError.className = "home-field-error";
+                            phoneError.style.fontSize = "12px";
+                            phoneError.style.marginTop = "4px";
+                            phoneError.style.color = "#dc2626";
 
-                        phoneError.style.color =
-                            "#dc2626";
-
-                        phoneField.parentElement.appendChild(
-                            phoneError
-                        );
-                    }
-
-
-                    if (
-                        phoneValue &&
-                        !/^\d+$/.test(
-                            phoneValue
-                        )
-                    ) {
-
-                        phoneError.textContent =
-                            "Please enter numbers only.";
-
-                        phoneError.style.display =
-                            "block";
-
-                        phoneField.style.borderColor =
-                            "#dc2626";
-
-
-                        if (!firstInvalid) {
-                            firstInvalid =
-                                phoneField;
+                            phoneField.parentElement.appendChild(phoneError);
                         }
 
-                    } else if (phoneValue) {
+                        if (
+                            phoneValue &&
+                            !/^\d+$/.test(phoneValue)
+                        ) {
 
-                        phoneError.style.display =
-                            "none";
+                            phoneError.textContent =
+                                "Please enter numbers only.";
 
-                        phoneField.style.borderColor =
-                            "#16a34a";
+                            phoneError.style.display = "block";
+                            phoneField.style.borderColor = "#dc2626";
 
-                    } else {
+                            if (!firstInvalid) {
+                                firstInvalid = phoneField;
+                            }
 
-                        phoneError.style.display =
-                            "none";
+                        } else if (phoneValue) {
 
-                        phoneField.style.borderColor =
-                            "";
+                            phoneError.style.display = "none";
+                            phoneField.style.borderColor = "#16a34a";
+
+                        } else {
+
+                            phoneError.style.display = "none";
+                            phoneField.style.borderColor = "";
+                        }
                     }
                 }
 
@@ -3757,10 +4150,94 @@ function openCreateProjectNamePopup(projectType) {
                     : null;
 
             // ==================================================
+            // EDIT EXISTING PROPERTY
+            // ==================================================
+
+            if (isEditMode) {
+
+                const propertyUid = window.AppState?.property?.id;
+
+                if (!propertyUid) {
+                    alert("Property ID is missing. Changes cannot be saved.");
+                    return;
+                }
+
+                try {
+
+                    const result = await window.updatePropertyProfile(
+                        propertyUid,
+                        {
+                            projectId: window.AppState?.project?.project_id,
+                            name,
+                            ...propertyProfile
+                        }
+                    );
+
+                    // Update the existing Property in frontend state.
+                    window.AppState.property = {
+                        ...window.AppState.property,
+                        ...result.property
+                    };
+
+                    // SYNC ACTIVE HOME PROJECT NAME WITH UPDATED PROPERTY
+                    const updatedPropertyName = result.property.name;
+
+                    if (window.AppState.project) {
+                        window.AppState.project.name = updatedPropertyName;
+                    }
+
+                    if (window.AppState.homeProject) {
+                        window.AppState.homeProject.name = updatedPropertyName;
+                    }
+
+                    window.updateHomeProjectDisplayName?.();
+                    window.updateProjectHeader?.();
+
+                    console.log(
+                        "[PHR EDIT] Property updated successfully:",
+                        result.property
+                    );
+
+                    closeCreateProjectNamePopup();
+
+                    // Refresh the Property Health Record.
+                    if (typeof populatePropertyHealthDashboard === "function") {
+                        populatePropertyHealthDashboard();
+                    }
+
+                    const dashboardTitle = document.getElementById(
+                        "propertyHealthDashboardViewTitle"
+                    );
+
+                    if (dashboardTitle) {
+                        dashboardTitle.textContent = result.property.name;
+                    }
+
+                    return;
+
+                } catch (error) {
+
+                    console.error(
+                        "[PHR EDIT] Property update failed:",
+                        error
+                    );
+
+                    alert(
+                        error.message || "Unable to save Property changes."
+                    );
+
+                    return;
+                }
+            }
+
+            // ==================================================
             // USER PROFILE
             // ==================================================
 
-            if (projectType === "home") {
+            if (
+                projectType === "home" &&
+                !isPhrProjectCreation
+            ) {
 
                 console.error("🔥 PROFILE SAVE — BEFORE FETCH");
 
@@ -3838,7 +4315,10 @@ function openCreateProjectNamePopup(projectType) {
                 confirmed:
                     true,
 
-                propertyProfile
+                propertyProfile,
+
+                creationContext:
+                    options.creationContext
             });
         };
 
@@ -4106,6 +4586,37 @@ function openDeleteProjectConfirm(
         return;
     }
 
+    // ==================================================
+    // CLOSE PROJECT ACTIONS DROPDOWN
+    // ==================================================
+
+    const projectDropdown = document.getElementById(
+        "projectManagementDropdown"
+    );
+
+    const projectToggle = document.getElementById(
+        "projectManagementToggle"
+    );
+
+    if (projectDropdown) {
+        projectDropdown.style.display = "none";
+    }
+
+    if (projectToggle) {
+        projectToggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+    }
+
+    // Close any open Home Project three-dot menus.
+    document.querySelectorAll(".home-project-menu").forEach(menu => {
+        menu.hidden = true;
+    });
+
+    // HOME WELLNESS — HIDE NAVIGATION
+
+    hideHomeNavigationForModal();
 
     // ==================================================
     // ELEMENTS
@@ -4188,6 +4699,34 @@ function openDeleteProjectConfirm(
 
     title.textContent =
         `Delete Project #${projectId}?`;
+
+
+    // ==================================================
+    // RESTORE NORMAL CONFIRMATION STATE
+    // ==================================================
+
+    const subtitle = popup.querySelector(
+        ".delete-project-confirm-subtitle"
+    );
+
+    const warning = popup.querySelector(
+        ".delete-project-confirm-warning"
+    );
+
+    if (subtitle) {
+        subtitle.textContent =
+            "This action will permanently delete this project and all associated data.";
+    }
+
+    if (warning) {
+        warning.style.display = "";
+    }
+
+    confirmButton.style.display = "";
+    confirmButton.disabled = false;
+    confirmButton.textContent = "Delete Project";
+
+    cancelButton.textContent = "Cancel";
 
 
     // ==================================================
@@ -4493,6 +5032,94 @@ window.openDeleteProjectConfirm = openDeleteProjectConfirm;
 
 
 // ==================================================
+// DELETE BLOCKED — PROFESSIONAL ASSESSMENT
+// ==================================================
+
+function showDeleteProjectBlocked(message) {
+
+    const popup = document.getElementById(
+        "deleteProjectConfirmPopup"
+    );
+
+    if (!popup) return;
+
+    // ==================================================
+    // CLOSE PROJECT ACTIONS DROPDOWN
+    // ==================================================
+
+    const projectDropdown = document.getElementById(
+        "projectManagementDropdown"
+    );
+
+    const projectToggle = document.getElementById(
+        "projectManagementToggle"
+    );
+
+    if (projectDropdown) {
+        projectDropdown.style.display = "none";
+    }
+
+    if (projectToggle) {
+        projectToggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+    }
+
+    // Close any open Home Project three-dot menus as well.
+    document.querySelectorAll(".home-project-menu").forEach(menu => {
+        menu.hidden = true;
+    });
+
+    const title = document.getElementById(
+        "deleteProjectConfirmTitle"
+    );
+
+    const subtitle = popup.querySelector(
+        ".delete-project-confirm-subtitle"
+    );
+
+    const warning = popup.querySelector(
+        ".delete-project-confirm-warning"
+    );
+
+    const confirmButton = document.getElementById(
+        "deleteProjectConfirmButton"
+    );
+
+    const cancelButton = popup.querySelector(
+        ".delete-project-cancel-btn"
+    );
+
+    if (title) {
+        title.textContent = "Project cannot be deleted";
+    }
+
+    if (subtitle) {
+        subtitle.textContent = message;
+    }
+
+    if (warning) {
+        warning.style.display = "none";
+    }
+
+    if (confirmButton) {
+        confirmButton.style.display = "none";
+        confirmButton.disabled = false;
+    }
+
+    if (cancelButton) {
+        cancelButton.textContent = "Close";
+    }
+
+    console.warn(
+        "PROJECT DELETE BLOCKED",
+        message
+    );
+}
+
+
+// ==================================================
 // DELETE LOCK
 // ==================================================
 
@@ -4635,6 +5262,39 @@ async function performProjectDelete(
                         responseText
                 }
             );
+
+
+            // ==================================================
+            // SHOW USER-FRIENDLY BLOCKED MESSAGE
+            // ==================================================
+
+            if (res.status === 409) {
+
+                let errorMessage =
+                    "This Home Project cannot be deleted because it is linked to a Professional Assessment. The assessment history must be preserved.";
+
+                try {
+
+                    const errorData =
+                        JSON.parse(responseText);
+
+                    if (errorData.detail) {
+                        errorMessage = errorData.detail;
+                    }
+
+                } catch (error) {
+
+                    console.warn(
+                        "Could not parse DELETE error response",
+                        error
+                    );
+                }
+
+                showDeleteProjectBlocked(
+                    errorMessage
+                );
+            }
+
 
 
             return false;
@@ -5162,6 +5822,10 @@ function closeDeleteProjectConfirm() {
         popup.style.display =
             "none";
 
+        // RESTORE HOME WELLNESS NAVIGATION
+
+        restoreHomeNavigationAfterModal();
+
 
         popup.setAttribute(
             "aria-hidden",
@@ -5560,12 +6224,435 @@ async function openProject(
     return true;
 }
 
+// ==================================================
+// UPDATE CURRENT HOME PROPERTY CARD
+// ==================================================
+
+function updateHomeCurrentPropertyCard(property) {
+
+    if (!property) return;
+
+    const nameElement =
+        document.getElementById("homeCurrentPropertyName");
+
+    const referenceElement =
+        document.getElementById("homeCurrentPropertyReference");
+
+    const addressElement =
+        document.getElementById("homeCurrentPropertyAddress");
+
+    if (nameElement) {
+        nameElement.textContent =
+            property.name || "My Property";
+    }
+
+    if (referenceElement) {
+        referenceElement.textContent =
+            property.property_reference ||
+            property.propertyReference ||
+            "";
+    }
+
+    if (addressElement) {
+        addressElement.textContent = [
+            property.address,
+            property.city,
+            property.country
+        ].filter(Boolean).join(", ");
+    }
+}
+
+
+async function loadHomeProperties(preferredPropertyId = null) {
+
+    const list = document.getElementById("homePropertiesList");
+    const projectsList = document.getElementById("homeProjectsList");
+    const projectsSubtitle = document.getElementById("homeProjectsPanelSubtitle");
+    const createProjectBtn = document.getElementById("createNewHomeProjectBtn");
+
+    // ==================================================
+    // CREATE NEW PROPERTY
+    // ==================================================
+
+    const createPropertyBtn =
+        document.getElementById("createNewPropertyBtn");
+
+    if (createPropertyBtn) {
+
+        createPropertyBtn.onclick = () => {
+
+            closeProjectMenu();
+
+            createProject({
+                type: "home"
+            });
+        };
+    }
+
+    if (!list) {
+        console.error("HOME PROPERTIES LIST NOT FOUND");
+        return;
+    }
+
+    list.innerHTML = "";
+
+    if (projectsList) projectsList.innerHTML = "";
+    const subtitleText =
+        document.getElementById("homeProjectsSubtitleText");
+
+    const propertyNameElement =
+        document.getElementById("homeProjectsPropertyName");
+
+    if (subtitleText) {
+        subtitleText.textContent =
+            "Select a Property first, then choose a Home Project to open.";
+    }
+
+    subtitleText.classList.add("is-instruction");
+
+    if (propertyNameElement) {
+        propertyNameElement.textContent = "";
+    }
+    if (createProjectBtn) createProjectBtn.disabled = true;
+
+    window.selectedHomeProperty = null;
+
+    const currentPropertyName =
+        document.getElementById("homeCurrentPropertyName");
+
+    const currentPropertyReference =
+        document.getElementById("homeCurrentPropertyReference");
+
+    const currentPropertyAddress =
+        document.getElementById("homeCurrentPropertyAddress");
+
+    if (currentPropertyName) {
+        currentPropertyName.textContent = "No Property selected";
+    }
+
+    if (currentPropertyReference) {
+        currentPropertyReference.textContent = "";
+    }
+
+    if (currentPropertyAddress) {
+        currentPropertyAddress.textContent = "";
+    }
+
+    try {
+
+        const response = await fetch(
+            `${API}/home/properties/mine`,
+            {
+                method: "GET",
+                headers: getAuthHeaders()
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                `HTTP ${response.status}: Failed to load Properties`
+            );
+        }
+
+        const data = await response.json();
+
+        const properties = Array.isArray(data.properties)
+            ? data.properties
+            : [];
+
+        if (!properties.length) {
+            const empty = document.createElement("div");
+            empty.className = "home-properties-empty";
+            empty.textContent = "No Properties found.";
+            list.appendChild(empty);
+            return;
+        }
+
+        properties.forEach(property => {
+
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "home-property-item";
+
+            item.dataset.propertyId =
+                String(property.property_id || "");
+
+            const title = document.createElement("div");
+            title.className = "home-property-item-title";
+            title.textContent =
+                property.name || "My Property";
+
+            // Property reference
+            const reference = document.createElement("div");
+            reference.className = "home-property-item-reference";
+            reference.textContent =
+                property.property_reference || "";
+
+            // Property address
+            const details = document.createElement("div");
+            details.className = "home-property-item-details";
+
+            details.textContent = [
+                property.address,
+                property.city,
+                property.country
+            ].filter(Boolean).join(", ");
+
+            item.appendChild(title);
+
+            if (reference.textContent) {
+                item.appendChild(reference);
+            }
+
+            item.appendChild(details);
+
+            item.addEventListener("click", () => {
+
+                list.querySelectorAll(".home-property-item")
+                    .forEach(element =>
+                        element.classList.remove("active")
+                    );
+
+                item.classList.add("active");
+
+                window.selectedHomeProperty = property;
+
+                AppState.property = {
+                    id: property.property_id,
+                    propertyHealthRecordId: property.property_health_record_id,
+                    name: property.name || "",
+                    propertyType: property.property_type || "",
+                    country: property.country || "",
+                    city: property.city || "",
+                    postalCode: property.postal_code || "",
+                    address: property.address || "",
+                    unit: property.unit || "",
+                    propertyReference: property.property_reference || ""
+                };
+
+                AppState.propertyHealthRecord = {
+                    id: property.property_health_record_id,
+                    phrReference: property.phr_reference || null
+                };
+
+                const currentPropertyName =
+                    document.getElementById("homeCurrentPropertyName");
+
+                const currentPropertyReference =
+                    document.getElementById("homeCurrentPropertyReference");
+
+                const currentPropertyAddress =
+                    document.getElementById("homeCurrentPropertyAddress");
+
+                if (currentPropertyName) {
+                    currentPropertyName.textContent =
+                        property.name || "My Property";
+                }
+
+                if (currentPropertyReference) {
+                    currentPropertyReference.textContent =
+                        property.property_reference || "";
+                }
+
+                if (currentPropertyAddress) {
+                    currentPropertyAddress.textContent = [
+                        property.address,
+                        property.city,
+                        property.country
+                    ].filter(Boolean).join(", ");
+                }
+
+                renderHomeProjects(property);
+
+                const subtitleText =
+                    document.getElementById("homeProjectsSubtitleText");
+
+                const propertyNameElement =
+                    document.getElementById("homeProjectsPropertyName");
+
+                if (subtitleText) {
+                    subtitleText.textContent = "Projects for";
+                }
+
+                subtitleText.classList.remove("is-instruction");
+
+                if (propertyNameElement) {
+                    propertyNameElement.textContent =
+                        property.name || property.property_reference || "";
+                }
+
+                if (createProjectBtn) {
+                    createProjectBtn.disabled = false;
+                }
+
+                // Continue pending New Home Project creation.
+                if (window.pendingHomeProjectCreation === true) {
+
+                    window.pendingHomeProjectCreation = false;
+
+                    createProject({
+                        type: "home",
+                        creationContext: "phr_new_project"
+                    });
+                }
+
+                console.log(
+                    "HOME PROPERTY SELECTED",
+                    property
+                );
+            });
+
+            list.appendChild(item);
+        });
+
+        // ==================================================
+        // RESTORE PREVIOUSLY SELECTED PROPERTY
+        // ==================================================
+
+        if (preferredPropertyId) {
+
+            const preferredItem =
+                Array.from(
+                    list.querySelectorAll(".home-property-item")
+                ).find(
+                    item =>
+                        item.dataset.propertyId ===
+                        String(preferredPropertyId)
+                );
+
+            if (preferredItem) {
+                preferredItem.click();
+            }
+        }
+
+        console.log(
+            "HOME PROPERTIES LOADED",
+            properties
+        );
+
+    } catch (error) {
+
+        console.error(
+            "FAILED TO LOAD HOME PROPERTIES",
+            error
+        );
+
+        const message = document.createElement("div");
+        message.className = "home-properties-empty";
+        message.textContent = "Unable to load Properties. Please try again.";
+
+        list.appendChild(message);
+    }
+}
+
+
+async function openHomeProjectFromProperty(property, project) {
+
+    if (!property?.property_id || !project?.id) {
+        console.error("HOME PROJECT OPEN: Missing Property or Project ID");
+        return false;
+    }
+
+    // Verify that this project belongs to the selected Property.
+    const belongsToProperty =
+        Array.isArray(property.projects) &&
+        property.projects.some(
+            item => String(item.id) === String(project.id)
+        );
+
+    if (!belongsToProperty) {
+        console.error("HOME PROJECT OPEN: Project does not belong to selected Property.");
+        return false;
+    }
+
+    try {
+
+        console.log("OPENING HOME PROJECT", {
+            propertyId: property.property_id,
+            projectId: project.id,
+            projectName: project.name
+        });
+
+        const loaded = await loadProject(project.id);
+
+        // Restore the active Property context after loading its Home Project.
+        window.selectedHomeProperty = property;
+
+        AppState.property = {
+            id: property.property_id,
+            propertyHealthRecordId: property.property_health_record_id,
+            name: property.name || "",
+            propertyType: property.property_type || "",
+            country: property.country || "",
+            city: property.city || "",
+            postalCode: property.postal_code || "",
+            address: property.address || "",
+            unit: property.unit || "",
+            propertyReference: property.property_reference || ""
+        };
+
+        AppState.propertyHealthRecord = {
+            id: property.property_health_record_id,
+            phrReference: property.phr_reference || null
+        };
+
+        console.log("[PROPERTY CONTEXT RESTORED]", {
+            propertyArgument: property,
+            appStateProperty: AppState.property,
+            selectedHomeProperty: window.selectedHomeProperty
+        });
+
+        if (!loaded) {
+            throw new Error("Could not load selected Home Project.");
+        }
+
+        window.refreshPropertyHealthDashboard?.();
+
+        const popup = document.getElementById("openProjectPopup");
+
+        if (popup) {
+            popup.style.display = "none";
+            popup.setAttribute("aria-hidden", "true");
+        }
+
+        document.body.classList.remove("project-popup-open");
+
+        console.log("[HOME WORKFLOW DEBUG]", {
+            appMode: window.AppMode?.current,
+            projectType: window.AppState?.project?.type,
+            workflow: window.AppState?.project?.homeWorkflow,
+            modal: !!document.getElementById("homeWorkflowSelectionModal")
+        });
+
+        // Show initial workflow selection after Home Project is fully loaded.
+        window.openHomeWorkflowSelection?.();
+
+        console.log("HOME PROJECT OPENED SUCCESSFULLY", {
+            property: window.AppState.property,
+            project: window.AppState.homeProject,
+            propertyHealthRecord: window.AppState.propertyHealthRecord
+        });
+
+        return true;
+
+    } catch (error) {
+
+        console.error("HOME PROJECT OPEN FAILED:", error);
+
+        alert(
+            error.message ||
+            "Could not open this Home Project."
+        );
+
+        return false;
+    }
+}
+
 
 // =====================================================
 // 🔥 OPEN PROJECT MENU
 // =====================================================
-
-async function openProjectMenu() {
+async function openProjectMenu(propertyId = null, view = "properties") {
 
     const popup = document.getElementById("openProjectPopup");
 
@@ -5585,21 +6672,38 @@ async function openProjectMenu() {
     const chooser = document.getElementById("openProjectChooser");
     const listView = document.getElementById("openProjectListView");
     const clientView = document.getElementById("openClientPropertiesView");
+    const homePropertiesView = document.getElementById("homePropertiesView");
+
     const backButton = popup.querySelector(".open-project-back-btn");
 
-    // Always reset Client Properties view.
+    const homeCancelButton =
+        document.getElementById("homeCancelProjectSelectionBtn");
+
+    if (homeCancelButton) {
+        homeCancelButton.onclick = () => {
+            closeProjectMenu();
+        };
+    }
+
+    // Reset all views.
     if (clientView) clientView.style.display = "none";
+    if (listView) listView.style.display = "none";
+    if (homePropertiesView) homePropertiesView.style.display = "none";
 
     if (mode === "home") {
 
         if (chooser) chooser.style.display = "none";
-        if (listView) listView.style.display = "block";
+
+        if (homePropertiesView) {
+            homePropertiesView.style.display = "block";
+        }
+
         if (backButton) backButton.style.display = "none";
 
     } else {
 
         if (chooser) chooser.style.display = "flex";
-        if (listView) listView.style.display = "none";
+
         if (backButton) backButton.style.display = "inline-flex";
 
     }
@@ -5608,11 +6712,424 @@ async function openProjectMenu() {
     popup.setAttribute("aria-hidden", "false");
 
     if (mode === "home") {
-        await loadProjectList();
+
+        const preferredPropertyId =
+            propertyId ||
+            window.AppState?.property?.id ||
+            window.selectedHomeProperty?.property_id ||
+            null;
+        // If no Property is currently selected, show the Property list first.
+        if (view === "projects" && !preferredPropertyId) {
+            view = "properties";
+        }
+
+        const propertiesPanel =
+            homePropertiesView?.querySelector(".home-properties-panel");
+
+        if (view === "projects") {
+
+            homePropertiesView?.classList.add("projects-only-view");
+
+            if (propertiesPanel) {
+                propertiesPanel.style.display = "none";
+            }
+
+        } else {
+
+            homePropertiesView?.classList.remove("projects-only-view");
+
+            if (propertiesPanel) {
+                propertiesPanel.style.display = "";
+            }
+        }
+
+        await loadHomeProperties(preferredPropertyId);
     }
 
-    console.log("OPEN PROJECT MENU READY", { mode });
+    console.log("OPEN PROJECT MENU READY", {
+        mode,
+        homePropertiesViewFound: !!homePropertiesView,
+        propertyId
+    });
 }
+
+
+function renderHomeProjects(property) {
+
+    const list = document.getElementById("homeProjectsList");
+    const subtitle = document.getElementById("homeProjectsPanelSubtitle");
+    const createButton = document.getElementById("createNewHomeProjectBtn");
+    const openButton = document.getElementById("homeOpenSelectedProjectBtn");
+    const cancelButton = document.getElementById("homeCancelProjectSelectionBtn");
+
+    if (!list || !property) return;
+
+    list.innerHTML = "";
+
+    document.querySelectorAll(".home-project-menu").forEach(menu => {
+        menu.remove();
+    });
+
+    // ==================================================
+    // PROJECT DATA
+    // ==================================================
+
+    const projects = Array.isArray(property.projects)
+        ? property.projects
+        : [];
+
+    const activeProjectId = String(
+        window.currentProjectId ||
+        AppState?.project?.project_id ||
+        AppState?.project?.id ||
+        ""
+    );
+
+    window.selectedHomeProject = null;
+
+    if (openButton) {
+        openButton.disabled = true;
+    }
+
+    const subtitleText =
+        document.getElementById("homeProjectsSubtitleText");
+
+    const propertyNameElement =
+        document.getElementById("homeProjectsPropertyName");
+
+    if (subtitleText) {
+        subtitleText.textContent = "Projects for";
+    }
+
+    if (propertyNameElement) {
+        propertyNameElement.textContent =
+            property.name || property.property_reference || "";
+    }
+
+    // ==================================================
+    // CREATE NEW HOME PROJECT
+    // ==================================================
+
+    if (createButton) {
+
+        createButton.disabled = false;
+
+        createButton.onclick = () => {
+
+            if (
+                !property?.property_id ||
+                !property?.property_health_record_id
+            ) {
+                alert("This Property is missing its Property Health Record.");
+                return;
+            }
+
+            AppState.property = {
+                id: property.property_id,
+                propertyHealthRecordId: property.property_health_record_id,
+                name: property.name || "",
+                propertyType: property.property_type || "",
+                country: property.country || "",
+                city: property.city || "",
+                postalCode: property.postal_code || "",
+                address: property.address || "",
+                unit: property.unit || "",
+                propertyReference: property.property_reference || ""
+            };
+
+            AppState.propertyHealthRecord = {
+                id: property.property_health_record_id,
+                phrReference: property.phr_reference || null
+            };
+
+            closeProjectMenu();
+
+            createProject({
+                type: "home",
+                creationContext: "phr_new_project"
+            });
+        };
+    }
+
+    // ==================================================
+    // EMPTY STATE
+    // ==================================================
+
+    if (!projects.length) {
+
+        const empty = document.createElement("div");
+        empty.textContent = "No Home Projects for this Property yet.";
+        empty.className = "home-properties-empty";
+
+        list.appendChild(empty);
+    }
+
+    // ==================================================
+    // PROJECT ROWS
+    // ==================================================
+
+    projects.forEach(project => {
+
+        const projectId = String(project.id);
+
+        const timestamp = project.updated_at || project.created_at;
+        const projectTimestamp = timestamp
+            ? new Date(timestamp).getTime()
+            : 0;
+
+        const now = Date.now();
+
+        const isNewProject =
+            projectTimestamp > 0 &&
+            now >= projectTimestamp &&
+            (now - projectTimestamp) <= 7 * 24 * 60 * 60 * 1000;
+
+        const isCurrentlyWorking =
+            projectId === activeProjectId;
+
+        // ROW
+        const item = document.createElement("div");
+
+        item.className = "home-project-item";
+        item.dataset.projectId = projectId;
+
+        // SELECT BUTTON
+        const selectButton = document.createElement("button");
+
+        selectButton.type = "button";
+        selectButton.className = "home-project-select";
+
+        const radio = document.createElement("span");
+        radio.className = "home-project-radio";
+
+        const content = document.createElement("span");
+        content.className = "home-project-content";
+
+        const title = document.createElement("span");
+        title.className = "home-project-item-title";
+        title.textContent =
+            project.name || `Home Project #${projectId}`;
+
+        const meta = document.createElement("span");
+        meta.className = "home-project-meta";
+
+        const details = document.createElement("span");
+        details.className = "home-project-item-details";
+        details.textContent = `Project #${projectId}`;
+
+        const badges = document.createElement("span");
+        badges.className = "home-project-badges";
+
+        if (isCurrentlyWorking) {
+
+            const workingBadge = document.createElement("span");
+            workingBadge.className = "home-project-working-badge";
+            workingBadge.textContent = "Currently Working";
+
+            badges.appendChild(workingBadge);
+        }
+
+        if (isNewProject) {
+
+            const newBadge = document.createElement("span");
+            newBadge.className = "home-project-new-badge";
+            newBadge.textContent = "NEW";
+
+            badges.appendChild(newBadge);
+        }
+
+        content.appendChild(title);
+
+        meta.appendChild(details);
+
+        if (badges.childElementCount) {
+            meta.appendChild(badges);
+        }
+
+        content.appendChild(meta);
+
+        selectButton.appendChild(radio);
+        selectButton.appendChild(content);
+
+        // THREE-DOT MENU
+        const menuWrapper = document.createElement("div");
+        menuWrapper.className = "home-project-menu-wrapper";
+
+        const menuButton = document.createElement("button");
+        menuButton.type = "button";
+        menuButton.className = "home-project-menu-button";
+        menuButton.textContent = "⋮";
+        menuButton.setAttribute("aria-label", "Project actions");
+
+        const menu = document.createElement("div");
+        menu.className = "home-project-menu";
+        menu.hidden = true;
+
+        const addMenuAction = (label, action, disabled = false) => {
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = label;
+            button.disabled = disabled;
+
+            button.addEventListener("click", event => {
+                event.stopPropagation();
+                menu.hidden = true;
+                action();
+            });
+
+            menu.appendChild(button);
+        };
+
+        addMenuAction("Open Project", () => {
+            openHomeProjectFromProperty(property, project);
+        });
+
+        addMenuAction("Rename", () => {
+            renameProjectFromList(projectId, project.name);
+        });
+
+        addMenuAction("Duplicate", () => {
+            alert("Project duplication will be implemented in the next step.");
+        }, true);
+
+        addMenuAction("Delete", () => {
+            deleteProjectFromList(projectId);
+        });
+
+        menuButton.addEventListener("click", event => {
+
+            event.stopPropagation();
+
+            // Select this project first.
+            selectButton.click();
+
+            // Close all other project menus.
+            document.querySelectorAll(".home-project-menu").forEach(otherMenu => {
+                otherMenu.hidden = true;
+            });
+
+            // Position menu relative to the clicked three-dot button.
+            const rect = menuButton.getBoundingClientRect();
+
+            menu.hidden = false;
+            menu.style.position = "fixed";
+            menu.style.zIndex = "100000";
+            menu.style.left = "auto";
+            menu.style.right = "auto";
+
+            const menuWidth = 175;
+            const menuHeight = menu.offsetHeight || 180;
+
+            const left = Math.max(
+                8,
+                Math.min(
+                    rect.right - menuWidth,
+                    window.innerWidth - menuWidth - 8
+                )
+            );
+
+            const top =
+                rect.bottom + menuHeight > window.innerHeight - 8
+                    ? Math.max(8, rect.top - menuHeight)
+                    : rect.bottom + 5;
+
+            menu.style.left = `${left}px`;
+            menu.style.top = `${top}px`;
+        });
+
+        menuWrapper.appendChild(menuButton);
+
+        const projectPopup =
+            document.getElementById("openProjectPopup");
+
+        if (projectPopup) {
+            projectPopup.appendChild(menu);
+        } else {
+            document.body.appendChild(menu);
+        }
+
+        item.appendChild(selectButton);
+        item.appendChild(menuWrapper);
+
+        // SELECT PROJECT — DO NOT OPEN
+        selectButton.addEventListener("click", () => {
+
+            list.querySelectorAll(".home-project-item")
+                .forEach(row => row.classList.remove("selected"));
+
+            item.classList.add("selected");
+
+            window.selectedHomeProject = {
+                property,
+                project
+            };
+
+            if (openButton) {
+                openButton.disabled = false;
+            }
+        });
+
+        list.appendChild(item);
+
+        // Automatically select the currently active project.
+        if (isCurrentlyWorking) {
+            selectButton.click();
+        }
+    });
+
+    // ==================================================
+    // GLOBAL OPEN BUTTON
+    // ==================================================
+
+    if (openButton) {
+
+        openButton.onclick = async () => {
+
+            const selected = window.selectedHomeProject;
+
+            if (!selected?.property || !selected?.project) {
+                return;
+            }
+
+            await openHomeProjectFromProperty(
+                selected.property,
+                selected.project
+            );
+        };
+    }
+
+    // ==================================================
+    // CANCEL BUTTON
+    // ==================================================
+
+    if (cancelButton) {
+        cancelButton.onclick = () => {
+            closeProjectMenu();
+        };
+    }
+
+    // Close project menus when clicking outside.
+    if (!window.homeProjectMenuOutsideHandlerBound) {
+
+        window.homeProjectMenuOutsideHandlerBound = true;
+
+        document.addEventListener("click", event => {
+
+            if (
+                event.target.closest(".home-project-menu") ||
+                event.target.closest(".home-project-menu-button")
+            ) {
+                return;
+            }
+
+            document.querySelectorAll(".home-project-menu").forEach(menu => {
+                menu.hidden = true;
+            });
+        });
+    }
+}
+
 
 
 async function showBusinessProjectList() {
@@ -6083,6 +7600,36 @@ async function refreshHomeReportEntitlement() {
 
         const me = await meRes.json();
 
+        // PROPERTY HEALTH RECORD ACCESS
+        window.homePhrAccessActive =
+            me.home_phr_access_active === true;
+
+        // SIMPLE PROPERTY EMF REPORT
+        window.homeSimpleReportUnlocked =
+            me.home_simple_report_unlocked === true;
+
+        window.homeSimpleReportExpiresAt =
+            me.home_simple_report_expires_at || null;
+
+        // MEASURE MY PROPERTY SUBSCRIPTION
+        window.homeMeasureMonthlyActive =
+            me.home_measure_monthly_active === true;
+
+        window.homeMeasureMonthlyStartedAt =
+            me.home_measure_monthly_started_at || null;
+
+        window.homeMeasureMonthlyNextPaymentAt =
+            me.home_measure_monthly_next_payment_at || null;
+
+        window.homeMeasureMonthlyCancelAtPeriodEnd =
+            me.home_measure_monthly_cancel_at_period_end === true;
+
+        window.homeMeasureMonthlyStatus =
+            me.home_measure_monthly_status || "not_purchased";
+
+        window.homeMeasureMonthlyEndedAt =
+            me.home_measure_monthly_ended_at || null;
+
         window.homeDeeperAnalysisPurchased =
             me.home_deeper_analysis_purchased === true;
 
@@ -6122,6 +7669,10 @@ async function refreshHomeReportEntitlement() {
         updateEMFProductContext();
 
         window.HomeMeasurements?.renderHomeDeeperUnderstandingAccess?.();
+
+        window.HomeMeasurements?.renderHomeMeasureSubscriptionAccess?.();
+
+        window.updateHomeWorkflow?.();
 
         console.log(
             "HOME ENTITLEMENT REFRESHED:",
@@ -6689,6 +8240,9 @@ async function loadProject(
             // RESTORE CANONICAL PROPERTY FROM HOME PROJECT
             // ==================================================
 
+            // Start with a clean Property state for the newly loaded Home Project.
+            AppState.property = {};
+
             if (
                 window.AppState?.property
             ) {
@@ -6714,6 +8268,7 @@ async function loadProject(
                     null;
 
                 AppState.property.name =
+                    project.propertyName ||
                     project.name ||
                     "";
 
@@ -6770,6 +8325,11 @@ async function loadProject(
                 AppState.propertyHealthRecord =
                     data.propertyHealthRecord || null;
 
+                // UPDATE CURRENT PROPERTY IN HOME SIDEBAR
+                updateHomeCurrentPropertyCard(
+                    AppState.property
+                );
+
                 console.log(
                     "🏠 HOME PROPERTY HEALTH RECORD RESTORED:",
                     {
@@ -6784,22 +8344,20 @@ async function loadProject(
                 // RESTORE CANONICAL PROPERTY ASSESSMENT
                 // ==================================================
 
-                if (!AppState.propertyAssessment) {
-                    AppState.propertyAssessment = {
-                        id: null,
-                        propertyId: null,
-                        propertyHealthRecordId: null,
-                        type: "property",
-                        assessmentContext: "home",
-                        zones: [],
-                        sources: [],
-                        sessions: [],
-                        workflow: {},
-                        settings: {},
-                        reports: [],
-                        analysis: null
-                    };
-                }
+                AppState.propertyAssessment = {
+                    id: null,
+                    propertyId: null,
+                    propertyHealthRecordId: null,
+                    type: "property",
+                    assessmentContext: "home",
+                    zones: [],
+                    sources: [],
+                    sessions: [],
+                    workflow: {},
+                    settings: {},
+                    reports: [],
+                    analysis: null
+                };
 
                 const assessment =
                     AppState.propertyAssessment;
@@ -6807,7 +8365,11 @@ async function loadProject(
 
                 const backendAssessment =
                     Array.isArray(data.assessments)
-                        ? data.assessments[0]
+                        ? data.assessments.find(
+                            item =>
+                                String(item.id) ===
+                                String(project.assessmentId)
+                        ) || null
                         : null;
 
                 if (backendAssessment) {
@@ -7510,6 +9072,303 @@ async function loadCurrentUser() {
     }
 }
 
+
+// =====================================================
+// PROPERTY DEEPER ANALYSES API
+// =====================================================
+
+async function loadPropertyDeeperAnalyses(propertyUid) {
+
+    if (!propertyUid) {
+        throw new Error("Property UID is required.");
+    }
+
+    const response = await fetch(
+        `${API}/property/${encodeURIComponent(propertyUid)}/deeper-analyses`,
+        {
+            method: "GET",
+            headers: getAuthHeaders(),
+            cache: "no-store"
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || `Property Deeper Analyses request failed: ${response.status}`
+        );
+    }
+
+    if (!Array.isArray(data.analyses)) {
+        throw new Error("Invalid Property Deeper Analyses response.");
+    }
+
+    return data;
+}
+
+// =====================================================
+// PROJECT MEASUREMENT CYCLES API
+// =====================================================
+
+async function loadProjectMeasurementCycles(projectId) {
+
+    if (!projectId) {
+        throw new Error("Project ID is required.");
+    }
+
+    const response = await fetch(
+        `${API}/project/${encodeURIComponent(projectId)}/measurement-cycles`,
+        {
+            method: "GET",
+            headers: getAuthHeaders(),
+            cache: "no-store"
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || `Measurement Cycles request failed: ${response.status}`
+        );
+    }
+
+    if (!Array.isArray(data.cycles)) {
+        throw new Error("Invalid Measurement Cycles response.");
+    }
+
+    return data;
+}
+
+// =====================================
+// UPDATE EXISTING PROPERTY PROFILE
+// =====================================
+
+async function updatePropertyProfile(propertyUid, profile) {
+
+    if (!propertyUid) {
+        throw new Error("Property UID is required.");
+    }
+
+    if (!profile || typeof profile !== "object") {
+        throw new Error("Property profile data is required.");
+    }
+
+    const response = await fetch(
+        `${API}/property/${encodeURIComponent(propertyUid)}`,
+        {
+            method: "PATCH",
+            headers: {
+                ...getAuthHeaders(),
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(profile),
+            cache: "no-store"
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || `Property update failed: ${response.status}`
+        );
+    }
+
+    if (data.status !== "ok" || !data.property) {
+        throw new Error("Invalid Property update response.");
+    }
+
+    return data;
+}
+
+window.updatePropertyProfile = updatePropertyProfile;
+
+
+async function loadMeasurementCycleData(projectId, cycleId) {
+
+    if (!projectId || !cycleId) {
+        throw new Error("Project ID and Measurement Cycle ID are required.");
+    }
+
+    const response = await fetch(
+        `${API}/project/${encodeURIComponent(projectId)}/measurement-cycles/${encodeURIComponent(cycleId)}/data`,
+        {
+            method: "GET",
+            headers: getAuthHeaders(),
+            cache: "no-store"
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || `Measurement Cycle data request failed: ${response.status}`
+        );
+    }
+
+    if (data.status !== "ok" || !data.cycle_data?.data) {
+        throw new Error("Invalid Measurement Cycle data response.");
+    }
+
+    return data;
+}
+
+// =====================================================
+// SELECT HOME PROJECT WITHIN CURRENT PROPERTY (PHR)
+// =====================================================
+
+async function selectProjectForPHR(projectId) {
+
+    if (!projectId) {
+        console.error("PHR PROJECT SELECT: PROJECT ID MISSING");
+        return false;
+    }
+
+    const currentProject =
+        window.AppState?.homeProject ||
+        window.AppState?.project ||
+        {};
+
+    const currentPropertyId =
+        currentProject.propertyId ||
+        window.AppState?.property?.id;
+
+    if (!currentPropertyId) {
+        console.error("PHR PROJECT SELECT: PROPERTY ID MISSING");
+        return false;
+    }
+
+    try {
+
+        // VERIFY PROJECT OWNERSHIP BEFORE LOADING
+
+        const response = await fetch(
+            `${API}/projects/me`,
+            {
+                method: "GET",
+                cache: "no-store",
+                headers: getAuthHeaders()
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not verify available projects.");
+        }
+
+        const data = await response.json();
+
+        const projects =
+            Array.isArray(data)
+                ? data
+                : data.projects || data.data || [];
+
+        const selectedProject = projects.find(project =>
+            String(project.id ?? project.project_id) ===
+            String(projectId)
+        );
+
+        if (!selectedProject) {
+            throw new Error("Selected project was not found.");
+        }
+
+        // VERIFY HOME WORKSPACE
+
+        const projectData =
+            selectedProject.data &&
+                typeof selectedProject.data === "object"
+                ? selectedProject.data
+                : {};
+
+        const nestedProject =
+            projectData.project &&
+                typeof projectData.project === "object"
+                ? projectData.project
+                : {};
+
+        const projectType = String(
+            selectedProject.type ||
+            selectedProject.project_type ||
+            selectedProject.projectType ||
+            projectData.type ||
+            projectData.project_type ||
+            projectData.projectType ||
+            nestedProject.type ||
+            nestedProject.project_type ||
+            nestedProject.projectType ||
+            ""
+        ).toLowerCase().trim();
+
+        if (projectType !== "home") {
+            throw new Error("Selected project is not a Home Wellness project.");
+        }
+
+        // VERIFY PROPERTY OWNERSHIP
+
+        if (
+            String(selectedProject.property_id ?? "") !==
+            String(currentPropertyId)
+        ) {
+            throw new Error(
+                "Selected project belongs to another Property."
+            );
+        }
+
+        console.log("PHR PROJECT SELECT: VALIDATED", {
+            projectId,
+            propertyId: currentPropertyId
+        });
+
+        // LOAD THE SELECTED HOME PROJECT
+
+        const loaded =
+            await loadProject(projectId);
+
+        if (!loaded) {
+            throw new Error("Could not load selected Home Project.");
+        }
+
+        // REFRESH THE EXISTING PHR VIEW
+
+        window.refreshPropertyHealthDashboard?.();
+
+        // CLOSE PROJECT SELECTOR
+
+        const popup =
+            document.getElementById("openProjectPopup");
+
+        if (popup) {
+            popup.style.display = "none";
+            popup.setAttribute("aria-hidden", "true");
+        }
+
+        document.body.classList.remove("project-popup-open");
+
+        console.log("PHR PROJECT SELECT: SUCCESS", {
+            projectId,
+            propertyId: currentPropertyId
+        });
+
+        return true;
+
+    } catch (error) {
+
+        console.error(
+            "PHR PROJECT SELECT FAILED:",
+            error
+        );
+
+        alert(
+            error.message ||
+            "Could not change the current Home Project."
+        );
+
+        return false;
+    }
+}
+
 // =====================================================
 // 🔥 GLOBAL PROJECT API
 // =====================================================
@@ -7523,8 +9382,19 @@ window.saveProject =
 window.loadProject =
     loadProject;
 
+window.loadPropertyDeeperAnalyses =
+    loadPropertyDeeperAnalyses;
+
+window.loadProjectMeasurementCycles =
+    loadProjectMeasurementCycles;
+
+window.loadMeasurementCycleData = loadMeasurementCycleData;
+
 window.loadProjectList =
     loadProjectList;
+
+window.selectProjectForPHR =
+    selectProjectForPHR;
 
 window.openProject =
     openProject;

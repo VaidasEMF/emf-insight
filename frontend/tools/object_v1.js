@@ -1507,7 +1507,10 @@ function placeObject(evt) {
         );
 
         // HOME WELLNESS — generate guided measurement points
-        if (window.AppMode?.current === "home") {
+        if (
+            window.AppMode?.current === "home" &&
+            window.AppState?.project?.homeWorkflow?.type === "guided_measurement"
+        ) {
 
             const generatePoints =
                 window.HomeMeasurements?.generateLifestyleMeasurementPoints;
@@ -2257,7 +2260,22 @@ function drawHomeMeasurementPointsLayer() {
 
     if (!isHomeMode && !isProfessionalHomeAssessment) return;
 
+    // Simple Report Mode must not display measurement points.
+    if (
+        isHomeMode &&
+        window.AppState?.project?.homeWorkflow?.type === "simple_report"
+    ) {
+        return;
+    }
+
     const project = window.AppState?.project;
+
+    // LAIKINA ISTORINIO CIKLO DIAGNOSTIKA
+    console.log("[CANVAS HISTORICAL MODE CHECK]", {
+        currentPage: window.HomeMeasurements?.currentPage,
+        historicalSelected: !!window.HomeMeasurements?.selectedHistoricalCycle,
+        cycleId: window.HomeMeasurements?.selectedHistoricalCycle?.cycle?.cycle_id
+    });
 
     // CLIENT HOME MEASUREMENT PROGRESS
     if (isProfessionalHomeAssessment && project) {
@@ -2311,12 +2329,28 @@ function drawHomeMeasurementPointsLayer() {
         }
     }
 
-    const floor = isHomeMode
-        ? window.getHomeMeasurementFloors?.()?.[
-        project.currentFloorIndex || 0
-        ] || project?.floors?.[project.currentFloorIndex || 0]
-        : project?.floors?.[project.currentFloorIndex || 0];
+    const historicalCycle =
+        isHomeMode
+            ? window.HomeMeasurements?.selectedHistoricalCycle
+            : null;
 
+    const historicalFloorId =
+        historicalCycle?.cycle?.floors?.[
+            project.currentFloorIndex || 0
+        ]?.floor_id;
+
+    const historicalFloor =
+        historicalFloorId
+            ? historicalCycle?.cycle_data?.data?.floors?.[historicalFloorId]
+            : null;
+
+    const floor = historicalCycle
+        ? historicalFloor
+        : isHomeMode
+            ? window.getHomeMeasurementFloors?.()[
+            project.currentFloorIndex || 0
+            ] || project?.floors?.[project.currentFloorIndex || 0]
+            : project?.floors?.[project.currentFloorIndex || 0];
     // Keep progress calculation active, but hide Canvas points when disabled.
     if (
         isProfessionalHomeAssessment &&
@@ -4538,7 +4572,7 @@ function showDeleteLifestyleAreaConfirm(
                 <div
                     class="delete-measurement-icon"
                 >
-                    ðŸ—‘
+                    &#128465;
                 </div>
 
 
@@ -4548,7 +4582,7 @@ function showDeleteLifestyleAreaConfirm(
                     id="deleteLifestyleAreaClose"
                     aria-label="Close"
                 >
-                    âœ•
+                    &#10006;
                 </button>
 
             </div>
@@ -4609,7 +4643,7 @@ function showDeleteLifestyleAreaConfirm(
                 >
 
                     <span>
-                        â„¹
+                        &#8505;
                     </span>
 
                     <span>
@@ -4641,7 +4675,7 @@ function showDeleteLifestyleAreaConfirm(
                     id="deleteLifestyleAreaConfirm"
                     class="delete-measurement-confirm"
                 >
-                    ðŸ—‘ Delete Lifestyle Area
+                    &#128465; Delete Lifestyle Area
                 </button>
 
             </div>
@@ -4868,7 +4902,7 @@ function showDeleteIndoorSourceConfirm(
                 <div
                     class="delete-measurement-icon"
                 >
-                    ðŸ—‘
+                    &#128465;
                 </div>
 
 
@@ -4878,7 +4912,7 @@ function showDeleteIndoorSourceConfirm(
                     id="deleteIndoorSourceClose"
                     aria-label="Close"
                 >
-                    âœ•
+                   &#10006;
                 </button>
 
             </div>
@@ -4973,7 +5007,7 @@ function showDeleteIndoorSourceConfirm(
                     id="deleteIndoorSourceConfirm"
                     class="delete-measurement-confirm"
                 >
-                    ðŸ—‘ Delete Indoor Source
+                    &#128465; Delete Indoor Source
                 </button>
 
             </div>
@@ -7694,16 +7728,6 @@ function showLifestyleAreaPopup(
                         requestRender?.();
 
 
-                        console.log(
-                            "ðŸ—‘ï¸ LIFESTYLE AREA DELETED",
-                            {
-                                id:
-                                    zone.id,
-
-                                floorId:
-                                    floor.id
-                            }
-                        );
                     }
                 );
             };
@@ -9142,18 +9166,6 @@ function showHomeIndoorSourcePopup(
                         saveProject?.();
 
                         requestRender?.();
-
-
-                        console.log(
-                            "ðŸ—‘ï¸ HOME INDOOR SOURCE DELETED",
-                            {
-                                id:
-                                    source.id,
-
-                                floorId:
-                                    floor.id
-                            }
-                        );
 
                     }
                 );

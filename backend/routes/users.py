@@ -54,6 +54,8 @@ def me(
     home_measure_monthly_started_at = None
     home_measure_monthly_next_payment_at = None
     home_measure_monthly_cancel_at_period_end = False
+    home_measure_monthly_status = "not_purchased"
+    home_measure_monthly_ended_at = None
 
     home_simple_report_usage_status = None
     home_simple_report_purchased = False
@@ -361,6 +363,41 @@ LIMIT 1
                     measure_subscription.cancel_at_period_end
                 )
 
+            if measure_subscription:
+                home_measure_monthly_status = (
+                    "active_until"
+                    if measure_subscription.cancel_at_period_end
+                    else "active"
+                )
+            else:
+                previous_measure_subscription = db.execute(
+                    text("""
+                        SELECT
+                            current_period_end,
+                            expires_at
+                        FROM home_wellness_entitlements
+                        WHERE project_id = :project_id
+                          AND user_id = :user_id
+                          AND entitlement_type = 'measure_monthly'
+                          AND status = 'inactive'
+                        ORDER BY
+                            COALESCE(current_period_end, expires_at) DESC NULLS LAST,
+                            created_at DESC
+                        LIMIT 1
+                    """),
+                    {
+                        "project_id": str(project_id),
+                        "user_id": str(current_user.id),
+                    },
+                ).first()
+
+                if previous_measure_subscription:
+                    home_measure_monthly_status = "expired"
+                    home_measure_monthly_ended_at = (
+                        previous_measure_subscription.current_period_end
+                        or previous_measure_subscription.expires_at
+                    )
+
         except Exception as e:
             print(
                 "HOME PHR ACCESS CHECK FAILED:",
@@ -551,6 +588,11 @@ LIMIT 1
             if home_measure_monthly_next_payment_at else None
         ),
         "home_measure_monthly_cancel_at_period_end": home_measure_monthly_cancel_at_period_end,
+                "home_measure_monthly_status": home_measure_monthly_status,
+        "home_measure_monthly_ended_at": (
+            home_measure_monthly_ended_at.isoformat()
+            if home_measure_monthly_ended_at else None
+        ),
     }
 
 
