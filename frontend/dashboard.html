@@ -3601,6 +3601,767 @@
                 0 24px 70px rgba(15, 23, 42, 0.28);
         }
 
+        .professional-home-project-access-dialog {
+            width: min(540px, calc(100vw - 32px));
+            max-width: 540px;
+            min-height: 0;
+        }
+
+        /* Professional Contact Unlock Modal – unified two-state design */
+
+        .professional-contact-success-dialog {
+            width: min(760px, 100%);
+            max-height: min(900px, calc(100vh - 40px));
+            overflow-y: auto;
+            padding: 32px;
+            box-sizing: border-box;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 22px;
+            box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24);
+        }
+
+        /* Titles */
+
+        .professional-contact-success-dialog .professional-assessment-title {
+            margin: 0;
+            color: #0f172a;
+            font-size: 25px;
+            line-height: 1.25;
+            font-weight: 750;
+            letter-spacing: -0.5px;
+        }
+
+        .professional-contact-success-dialog .professional-assessment-subtitle {
+            margin-top: 8px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        /* Information cards */
+
+        .professional-contact-success-details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 26px;
+        }
+
+        .professional-contact-success-section {
+            min-width: 0;
+            padding: 20px;
+            border: 1px solid #dce5ef;
+            border-radius: 15px;
+            background: #f8fafc;
+            color: #1e293b;
+            font-size: 14px;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+        }
+
+        .professional-contact-success-section[style*="grid-column"] {
+            grid-column: 1 / -1;
+            background: #f0f8fc;
+            border-color: #d7eaf3;
+        }
+
+        .professional-contact-success-section:last-child {
+            grid-column: auto;
+        }
+
+        .professional-contact-success-label {
+            margin-bottom: 12px;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+        }
+
+        /* User and contact details */
+
+        #professionalContactPreviewName,
+        #professionalContactSuccessName {
+            color: #0f172a;
+            font-size: 17px;
+            font-weight: 750;
+        }
+
+        #professionalContactSuccessEmail {
+            margin-top: 9px;
+            color: #08718b;
+            font-size: 14px;
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        #professionalContactSuccessExpiry {
+            color: #08718b;
+            font-size: 17px;
+            font-weight: 750;
+        }
+
+        #professionalContactSuccessOpportunities {
+            margin-top: 8px;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        /* Guidance / warning */
+
+        .professional-contact-success-guidance {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #f5d99a;
+            border-radius: 15px;
+            background: #fffbeb;
+            color: #713f12;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .professional-contact-success-guidance strong {
+            display: block;
+            margin-bottom: 9px;
+            color: #78350f;
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .professional-contact-success-guidance p {
+            margin: 8px 0 0;
+        }
+
+        /* Success confirmation */
+
+        #professionalContactSuccessContent>.professional-assessment-result-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            margin-bottom: 16px;
+            border-radius: 13px;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        /* Actions */
+
+        .professional-contact-success-dialog .professional-assessment-result-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            margin-top: 26px;
+        }
+
+        .professional-contact-success-cancel,
+        .professional-contact-success-dialog .btn-primary {
+            min-height: 46px;
+            padding: 0 23px;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .professional-contact-success-cancel {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+        }
+
+        .professional-contact-success-cancel:hover {
+            background: #f1f5f9;
+        }
+
+        .professional-contact-success-dialog .btn-primary {
+            border: 1px solid #08718b;
+            background: #08718b;
+            color: #ffffff;
+        }
+
+        .professional-contact-success-dialog .btn-primary:hover {
+            background: #075d73;
+            box-shadow: 0 4px 12px rgba(8, 113, 139, 0.18);
+        }
+
+        /* Mobile */
+
+        @media (max-width: 560px) {
+            .professional-contact-success-dialog {
+                width: 100%;
+                max-height: calc(100vh - 24px);
+                padding: 22px;
+                border-radius: 18px;
+            }
+
+            .professional-contact-success-dialog .professional-assessment-title {
+                font-size: 21px;
+            }
+
+            .professional-contact-success-details {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                margin-top: 20px;
+            }
+
+            .professional-contact-success-section,
+            .professional-contact-success-section:last-child {
+                grid-column: auto;
+                padding: 16px;
+            }
+
+            .professional-contact-success-guidance {
+                padding: 16px;
+            }
+
+            .professional-contact-success-dialog .professional-assessment-result-actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .professional-contact-success-dialog .professional-assessment-result-actions button {
+                width: 100%;
+            }
+        }
+
+
+
+        /* Professional Contact Unlock – refined success state */
+
+        .professional-contact-success-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .professional-contact-success-dialog .professional-assessment-title {
+            font-size: 30px;
+            line-height: 1.2;
+            font-weight: 780;
+            letter-spacing: -0.8px;
+        }
+
+        .professional-contact-success-dialog .professional-assessment-subtitle {
+            margin-top: 9px;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #64748b;
+        }
+
+        /* Success icon */
+
+        .professional-contact-success-icon {
+            flex: 0 0 52px;
+            width: 52px;
+            height: 52px;
+            margin: 0 !important;
+            border: 1px solid #a7f3d0;
+            border-radius: 16px;
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .professional-contact-success-icon svg {
+            width: 27px;
+            height: 27px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Cards */
+
+        .professional-contact-success-details {
+            gap: 16px;
+            margin-top: 0;
+        }
+
+        .professional-contact-success-section {
+            padding: 22px;
+            border-color: #e2e8f0;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .professional-contact-success-label {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 15px;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: 0.65px;
+        }
+
+        .professional-contact-success-label svg {
+            width: 19px;
+            height: 19px;
+            flex: 0 0 19px;
+            fill: none;
+            stroke: #08718b;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* User information */
+
+        #professionalContactSuccessName {
+            color: #0f172a;
+            font-size: 19px;
+            font-weight: 750;
+            line-height: 1.4;
+        }
+
+        .professional-contact-success-email-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .professional-contact-success-email-row svg {
+            width: 17px;
+            height: 17px;
+            flex: 0 0 17px;
+            fill: none;
+            stroke: #08718b;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        #professionalContactSuccessEmail {
+            margin-top: 0;
+            color: #08718b;
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        /* Contact access emphasis */
+
+        .professional-contact-access-card {
+            background: #f0f9fc;
+            border-color: #cce8f0;
+        }
+
+        #professionalContactSuccessExpiry {
+            color: #08718b;
+            font-size: 19px;
+            line-height: 1.5;
+            font-weight: 750;
+        }
+
+        #professionalContactSuccessOpportunities {
+            margin-top: 12px;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        /* Guidance */
+
+        .professional-contact-success-guidance {
+            grid-column: 1 / -1;
+            margin-top: 0;
+            padding: 22px;
+            border: 1px solid #f3dfae;
+            border-radius: 16px;
+            background: #fffbeb;
+            color: #713f12;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .professional-contact-guidance-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            color: #78350f;
+            font-size: 15px;
+            font-weight: 750;
+        }
+
+        .professional-contact-guidance-title svg {
+            width: 20px;
+            height: 20px;
+            flex: 0 0 20px;
+            fill: none;
+            stroke: #b7791f;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .professional-contact-success-guidance p {
+            margin: 8px 0 0;
+        }
+
+        /* Actions */
+
+        .professional-contact-success-dialog .professional-assessment-result-actions {
+            margin-top: 28px;
+            gap: 14px;
+        }
+
+        .professional-contact-success-cancel,
+        .professional-contact-success-dialog .btn-primary {
+            min-height: 50px;
+            padding: 0 25px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .professional-contact-success-dialog .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 11px;
+        }
+
+        .professional-contact-success-dialog .btn-primary svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        @media (max-width: 560px) {
+            .professional-contact-success-header {
+                gap: 13px;
+                margin-bottom: 22px;
+            }
+
+            .professional-contact-success-dialog .professional-assessment-title {
+                font-size: 23px;
+            }
+
+            .professional-contact-success-icon {
+                flex-basis: 44px;
+                width: 44px;
+                height: 44px;
+            }
+
+            .professional-contact-success-section {
+                padding: 18px;
+            }
+
+            .professional-contact-success-guidance {
+                padding: 18px;
+            }
+        }
+
+
+        /* Professional Contact Unlock – Preview state */
+
+        .professional-contact-preview-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 52px;
+            width: 52px;
+            height: 52px;
+            border: 1px solid #cce8f0;
+            border-radius: 16px;
+            background: #eff8fb;
+            color: #08718b;
+        }
+
+        .professional-contact-preview-icon svg {
+            width: 26px;
+            height: 26px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Shared preview and success header */
+
+        #professionalContactPreviewContent .professional-assessment-title {
+            font-size: 30px;
+            line-height: 1.2;
+            font-weight: 780;
+            letter-spacing: -0.8px;
+        }
+
+        #professionalContactPreviewContent .professional-assessment-subtitle {
+            margin-top: 9px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* Preview terms card */
+
+        .professional-contact-preview-terms {
+            grid-column: 1 / -1;
+            background: #f0f9fc;
+            border-color: #cce8f0;
+        }
+
+        .professional-contact-preview-opportunity-note {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 13px;
+            color: #08718b;
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        .professional-contact-preview-opportunity-note svg {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Preview primary action */
+
+        #professionalContactPreviewContent .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 11px;
+        }
+
+        #professionalContactPreviewContent .btn-primary svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Mobile */
+
+        @media (max-width: 560px) {
+            .professional-contact-preview-icon {
+                flex-basis: 44px;
+                width: 44px;
+                height: 44px;
+            }
+
+            #professionalContactPreviewContent .professional-assessment-title {
+                font-size: 23px;
+            }
+
+            .professional-contact-preview-terms {
+                grid-column: auto;
+            }
+        }
+
+
+
+        /* Professional Contact Unlock – typography refinement */
+
+        /* Main modal titles – both states */
+        .professional-contact-success-dialog .professional-assessment-title {
+            font-size: 34px;
+            line-height: 1.2;
+            font-weight: 800;
+            letter-spacing: -0.9px;
+        }
+
+        /* Subtitles */
+        .professional-contact-success-dialog .professional-assessment-subtitle {
+            font-size: 16px;
+            line-height: 1.55;
+        }
+
+        /* Section headings */
+        .professional-contact-success-label {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+        }
+
+        /* Home user name */
+        #professionalContactPreviewName,
+        #professionalContactSuccessName {
+            font-size: 21px;
+            font-weight: 750;
+        }
+
+        /* Contact access expiry */
+        #professionalContactSuccessExpiry {
+            font-size: 21px;
+            line-height: 1.5;
+            font-weight: 800;
+        }
+
+        /* Guidance headings */
+        .professional-contact-guidance-title {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        /* Mobile */
+        @media (max-width: 560px) {
+            .professional-contact-success-dialog .professional-assessment-title {
+                font-size: 26px;
+            }
+
+            .professional-contact-success-label {
+                font-size: 12px;
+            }
+
+            #professionalContactPreviewName,
+            #professionalContactSuccessName,
+            #professionalContactSuccessExpiry {
+                font-size: 19px;
+            }
+        }
+
+
+        /* Professional Contact Error Modal */
+
+        .professional-contact-error-dialog {
+            width: min(520px, 100%);
+            padding: 32px;
+            box-sizing: border-box;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24);
+        }
+
+        /* Header */
+
+        .professional-contact-error-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+        }
+
+        /* Warning icon */
+
+        .professional-contact-error-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 52px;
+            width: 52px;
+            height: 52px;
+            border: 1px solid #fed7aa;
+            border-radius: 16px;
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        .professional-contact-error-icon svg {
+            width: 27px;
+            height: 27px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Title */
+
+        .professional-contact-error-dialog .professional-assessment-title {
+            margin: 0;
+            color: #0f172a;
+            font-size: 27px;
+            line-height: 1.25;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+        }
+
+        /* Message */
+
+        .professional-contact-error-dialog .professional-assessment-subtitle {
+            margin-top: 10px;
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Actions */
+
+        .professional-contact-error-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 28px;
+        }
+
+        .professional-contact-error-ok {
+            min-width: 100px;
+            min-height: 46px;
+            padding: 0 25px;
+            border: 1px solid #08718b;
+            border-radius: 11px;
+            background: #08718b;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: background 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .professional-contact-error-ok:hover {
+            background: #075d73;
+            box-shadow: 0 4px 12px rgba(8, 113, 139, 0.18);
+        }
+
+        /* Mobile */
+
+        @media (max-width: 560px) {
+            .professional-contact-error-dialog {
+                width: calc(100% - 24px);
+                padding: 24px;
+                border-radius: 18px;
+            }
+
+            .professional-contact-error-header {
+                gap: 13px;
+            }
+
+            .professional-contact-error-icon {
+                flex-basis: 44px;
+                width: 44px;
+                height: 44px;
+            }
+
+            .professional-contact-error-dialog .professional-assessment-title {
+                font-size: 23px;
+            }
+
+            .professional-contact-error-actions {
+                margin-top: 22px;
+            }
+
+            .professional-contact-error-ok {
+                width: 100%;
+            }
+        }
+
+
         .professional-assessment-backdrop {
             position: absolute;
             inset: 0;
@@ -4268,11 +5029,7 @@
                             Quick Actions
                         </button>
 
-                        <button type="button" class="professional-dashboard-subnav-item"
-                            data-professional-section="service-areas"
-                            onclick="navigateProfessionalDashboardSection('service-areas');">
-                            Service Areas
-                        </button>
+
 
                         <button type="button" class="professional-dashboard-subnav-item"
                             data-professional-section="availability"
@@ -4294,6 +5051,12 @@
                             data-professional-section="my-contacts"
                             onclick="navigateProfessionalDashboardSection('my-contacts');">
                             My Contacts
+                        </button>
+
+                        <button type="button" class="professional-dashboard-subnav-item"
+                            data-professional-section="service-areas"
+                            onclick="navigateProfessionalDashboardSection('service-areas');">
+                            Service Areas
                         </button>
 
                     </div>
@@ -4769,6 +5532,16 @@
                         </div>
 
                         <div class="workspace-card">
+
+                            <div class="content-body" id="professionalHomeDiscoveryContainer">
+                                <div class="empty-state">
+                                    <div class="empty-title">Loading Home Projects</div>
+                                    <div class="empty-copy">
+                                        Discover Home Projects matching your professional service areas.
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="content-body" id="professionalHomeProjectsContainer">
                                 <div class="empty-state">
                                     <div class="empty-icon">⌂</div>
@@ -4786,181 +5559,7 @@
                         </div>
                     </section>
 
-                    <!-- ============================================================
-     MY CONTACTS
-     ============================================================ -->
-                    <section class="section" id="my-contacts">
-                        <div class="section-heading">
-                            <div>
-                                <h2 class="section-title">My Contacts</h2>
-                                <p class="section-description">
-                                    Home assessment requests where you have unlocked the client's contact.
-                                </p>
-                            </div>
-                        </div>
 
-                        <div class="content-card">
-                            <div class="content-card-header">
-                                <div>
-                                    <h3>Unlocked Contacts</h3>
-                                    <p>
-                                        Your active professional contacts and access periods.
-                                    </p>
-
-                                    <div class="professional-my-contacts-toolbar" style="
-        margin-top:16px;
-        display:flex;
-        flex-wrap:wrap;
-        gap:10px;
-        align-items:center;
-        position:relative;
-    ">
-                                        <!-- SEARCH -->
-                                        <input type="search" id="professionalMyContactsSearch"
-                                            placeholder="Search contacts..." oninput="renderProfessionalMyContacts()"
-                                            style="
-            min-width:240px;
-            flex:1 1 240px;
-            padding:8px 10px;
-            border:1px solid #d6d6d6;
-            border-radius:7px;
-            font-size:12px;
-        ">
-
-                                        <!-- COUNTRY -->
-                                        <select id="professionalMyContactsCountryFilter" onchange="
-            professionalMyContactsCurrentPage = 1;
-            renderProfessionalMyContacts();
-        " style="
-            min-width:150px;
-            padding:8px 10px;
-            border:1px solid #d6d6d6;
-            border-radius:7px;
-            font-size:13px;
-            background:#fff;
-        ">
-                                            <option value="all">All countries</option>
-                                        </select>
-
-                                        <!-- CONTACT STATUS -->
-                                        <select id="professionalMyContactsStatusFilter" onchange="
-            professionalMyContactsCurrentPage = 1;
-            renderProfessionalMyContacts();
-        " style="
-            min-width:160px;
-            padding:8px 10px;
-            border:1px solid #d6d6d6;
-            border-radius:7px;
-            font-size:13px;
-            background:#fff;
-        ">
-                                            <option value="all">All contact status</option>
-                                            <option value="connected">Yes, we connected</option>
-                                            <option value="not_yet">Awaiting contact</option>
-                                            <option value="unknown">Prefer not to say</option>
-                                        </select>
-
-                                        <!-- CONTACT TIMING -->
-                                        <select id="professionalMyContactsPreferenceFilter" onchange="
-            professionalMyContactsCurrentPage = 1;
-            renderProfessionalMyContacts();
-        " style="
-            min-width:160px;
-            padding:8px 10px;
-            border:1px solid #d6d6d6;
-            border-radius:7px;
-            font-size:13px;
-            background:#fff;
-        ">
-                                            <option value="all">All contact timing</option>
-                                            <option value="as_soon_as_possible">
-                                                As soon as possible
-                                            </option>
-                                            <option value="within_3_days">
-                                                Within 3 days
-                                            </option>
-                                            <option value="within_7_days">
-                                                Within 7 days
-                                            </option>
-                                            <option value="no_preference">
-                                                No preference
-                                            </option>
-                                        </select>
-
-                                        <!-- ACCESS -->
-                                        <select id="professionalMyContactsAccessFilter" onchange="
-            professionalMyContactsCurrentPage = 1;
-            renderProfessionalMyContacts();
-        " style="
-            min-width:150px;
-            padding:8px 10px;
-            border:1px solid #d6d6d6;
-            border-radius:7px;
-            font-size:13px;
-            background:#fff;
-        ">
-                                            <option value="all">All active</option>
-                                            <option value="within_3_days">
-                                                Expires within 3 days
-                                            </option>
-                                            <option value="within_7_days">
-                                                Expires within 7 days
-                                            </option>
-                                            <option value="more_than_7_days">
-                                                More than 7 days
-                                            </option>
-                                        </select>
-
-                                        <!-- SORT -->
-                                        <select id="professionalMyContactsSort" onchange="
-            professionalMyContactsCurrentPage = 1;
-            renderProfessionalMyContacts();
-        " style="
-            min-width:155px;
-            padding:8px 10px;
-            border:1px solid #d6d6d6;
-            border-radius:7px;
-            font-size:13px;
-            background:#fff;
-        ">
-                                            <option value="newest">
-                                                Newest request
-                                            </option>
-                                            <option value="oldest">
-                                                Oldest request
-                                            </option>
-                                            <option value="recently_unlocked">
-                                                Recently unlocked
-                                            </option>
-                                            <option value="expires_soonest">
-                                                Access expires soonest
-                                            </option>
-                                        </select>
-
-                                        <!-- ROWS -->
-                                        <select id="professionalMyContactsPageSize"
-                                            class="professional-my-contacts-page-size" onchange="
-        professionalMyContactsCurrentPage = 1;
-        renderProfessionalMyContacts();
-    " " style=" min-width:95px; padding:8px 10px; border:1px solid #d6d6d6; border-radius:7px; font-size:13px;
-                                            background:#fff; ">
-                                            <option value=" 5">5 rows</option>
-                                            <option value="10" selected>10 rows</option>
-                                            <option value="20">20 rows</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="content-body" id="professionalMyContactsContainer">
-                                <div class="empty-state">
-                                    <div class="empty-icon">👤</div>
-                                    <div class="empty-title">Loading contacts</div>
-                                    <div class="empty-copy">Please wait.</div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
 
                 </div>
 
@@ -6611,11 +7210,7 @@ ADMIN PAYMENTS
                             </p>
                         </div>
 
-                        <div>
-                            <button type="button" class="button button-primary" onclick="openAdminPricingCreateModal()">
-                                + Create Pricing
-                            </button>
-                        </div>
+
                     </div>
 
                     <div class="content-card">
@@ -11863,127 +12458,7 @@ ADMIN PAYMENTS
         </div>
     </div>
 
-    <!-- =========================
-     ADMIN PRICING MODAL
-     ========================= -->
-    <div class="admin-modal-backdrop" id="adminPricingModal" role="dialog" aria-modal="true"
-        aria-labelledby="adminPricingModalTitle">
-        <div class="admin-modal">
 
-            <div class="admin-modal-header">
-                <h3 id="adminPricingModalTitle">
-                    Edit Pricing
-                </h3>
-
-                <p id="adminPricingModalSubtitle">
-                    Update the selected pricing entry.
-                </p>
-            </div>
-
-            <div class="admin-modal-body">
-
-                <div class="admin-pricing-status" id="adminPricingModalStatus"></div>
-
-                <div class="admin-modal-grid">
-
-                    <!-- PRODUCT KEY -->
-                    <div class="admin-modal-field">
-                        <label for="adminPricingProductKey">
-                            Product Key
-                        </label>
-
-                        <input type="text" id="adminPricingProductKey" maxlength="120">
-                    </div>
-
-                    <!-- REGION -->
-                    <div class="admin-modal-field">
-                        <label for="adminPricingRegion">
-                            Region
-                        </label>
-
-                        <input type="text" id="adminPricingRegion" maxlength="20">
-                    </div>
-
-                    <!-- CURRENCY -->
-                    <div class="admin-modal-field">
-                        <label for="adminPricingCurrency">
-                            Currency
-                        </label>
-
-                        <input type="text" id="adminPricingCurrency" maxlength="10">
-                    </div>
-
-                    <!-- PRODUCT NAME -->
-                    <div class="admin-modal-field">
-                        <label for="adminPricingName">
-                            Product Name
-                        </label>
-
-                        <input type="text" id="adminPricingName" maxlength="120">
-                    </div>
-
-                    <!-- PRICE -->
-                    <div class="admin-modal-field">
-                        <label for="adminPricingPrice">
-                            Price
-                        </label>
-
-                        <input type="number" id="adminPricingPrice" min="0" step="0.01">
-                    </div>
-
-                    <!-- BILLING -->
-                    <div class="admin-modal-field">
-                        <label for="adminPricingBilling">
-                            Billing
-                        </label>
-
-                        <select id="adminPricingBilling">
-                            <option value="one_time">One-time</option>
-                            <option value="monthly">Monthly</option>
-                            <option value="annual">Annual</option>
-                        </select>
-                    </div>
-
-                    <!-- CREDITS -->
-                    <div class="admin-modal-field">
-                        <label for="adminPricingCredits">
-                            Credits
-                        </label>
-
-                        <input type="number" id="adminPricingCredits" min="0" step="1">
-                    </div>
-
-                    <!-- AVAILABILITY -->
-                    <div class="admin-modal-field">
-                        <label for="adminPricingAvailable">
-                            Availability
-                        </label>
-
-                        <select id="adminPricingAvailable">
-                            <option value="true">Available</option>
-                            <option value="false">Unavailable</option>
-                        </select>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="admin-modal-actions">
-
-                <button type="button" class="admin-edit-button" onclick="closeAdminPricingModal()">
-                    Cancel
-                </button>
-
-                <button type="button" class="button button-primary" id="adminPricingSaveButton"
-                    onclick="saveAdminPricing()">
-                    Save Pricing
-                </button>
-
-            </div>
-
-        </div>
-    </div>
 
 
     <!-- DASHBOARD DELETE PROJECT MODAL -->
@@ -12157,43 +12632,353 @@ ADMIN PAYMENTS
     </div>
 
 
+
     <!-- ================================
-             PROFESSIONAL CONTACT ERROR
-             ================================ -->
-    <div id="professionalContactErrorModal" class="professional-assessment-modal" style="display:none;"
-        aria-hidden="true">
+     PROFESSIONAL CONTACT ERROR
+     ================================ -->
+
+    <div id="professionalContactErrorModal" class="professional-assessment-modal professional-contact-error-modal"
+        style="display:none;" aria-hidden="true">
+
         <div class="professional-assessment-backdrop" onclick="closeProfessionalContactErrorModal();"></div>
 
-        <div class="professional-assessment-dialog professional-assessment-result-dialog" role="dialog"
-            aria-modal="true" aria-labelledby="professionalContactErrorTitle">
+        <div class="professional-assessment-dialog professional-assessment-result-dialog professional-contact-error-dialog"
+            role="dialog" aria-modal="true" aria-labelledby="professionalContactErrorTitle">
 
-            <div class="professional-assessment-result-icon" style="
-                background:#fff7ed;
-                border-color:#fed7aa;
-                color:#ea580c;
-              ">
-                !
+            <div class="professional-contact-error-header">
+
+                <div class="professional-contact-error-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 3 2.8 19a1.4 1.4 0 0 0 1.2 2h16a1.4 1.4 0 0 0 1.2-2L12 3z" />
+                        <path d="M12 9v5M12 17h.01" />
+                    </svg>
+                </div>
+
+                <div>
+                    <div id="professionalContactErrorTitle" class="professional-assessment-title">
+                        Contact Not Unlocked
+                    </div>
+
+                    <div id="professionalContactErrorMessage" class="professional-assessment-subtitle">
+                        You need at least 1 Contact Opportunity to unlock this contact.
+                    </div>
+                </div>
+
             </div>
 
-            <div id="professionalContactErrorTitle" class="professional-assessment-title">
-                Contact Not Unlocked
-            </div>
-
-            <div id="professionalContactErrorMessage" class="professional-assessment-subtitle">
-                You need at least 1 Contact Opportunity to unlock this contact.
-            </div>
-
-            <div class="professional-assessment-result-actions">
-
+            <div class="professional-contact-error-actions">
                 <button type="button" class="professional-contact-error-ok"
                     onclick="closeProfessionalContactErrorModal();">
                     OK
                 </button>
+            </div>
+
+        </div>
+    </div>
+
+
+
+    <!-- HOME PROJECT ACCESS MODAL -->
+
+    <div id="professionalHomeProjectAccessModal" class="professional-assessment-modal" style="display:none;"
+        aria-hidden="true">
+
+        <div class="professional-assessment-backdrop" onclick="closeProfessionalHomeProjectAccessModal();">
+        </div>
+
+        <div class="professional-assessment-dialog professional-assessment-result-dialog professional-home-project-access-dialog"
+            aria-modal="true" aria-labelledby="homeProjectAccessTitle">
+
+            <div id="homeProjectAccessContent">
+
+
+                <!-- STATE 1: NOT UNLOCKED -->
+                <div id="homeProjectNotUnlockedState" style="display:none;">
+                    <div id="homeProjectNotUnlockedContent"></div>
+                </div>
+
+                <!-- STATE 2: REVIEW UNLOCK -->
+                <div id="homeProjectReviewUnlockState" style="display:none;">
+                    <div id="homeProjectReviewUnlockContent"></div>
+                </div>
+
+                <!-- STATE 3: ACTIVE ACCESS -->
+                <div id="homeProjectActiveAccessState" style="display:none;">
+                    <div id="homeProjectActiveAccessContent"></div>
+                </div>
+
+                <!-- STATE 4: ACCESS EXPIRED -->
+                <div id="homeProjectAccessExpiredState" style="display:none;">
+                    <div id="homeProjectAccessExpiredContent"></div>
+                </div>
 
             </div>
 
         </div>
     </div>
+
+    <!-- END HOME PROJECT ACCESS MODAL -->
+
+
+    <!-- PROFESSIONAL CONTACT UNLOCK MODAL -->
+
+    <div id="professionalContactPreviewModal" class="professional-assessment-modal" style="display:none;"
+        aria-hidden="true">
+
+        <div class="professional-assessment-backdrop" onclick="closeProfessionalContactPreviewModal();">
+        </div>
+
+        <div class="professional-assessment-dialog professional-assessment-result-dialog professional-contact-success-dialog"
+            aria-modal="true" aria-labelledby="professionalContactPreviewTitle">
+
+
+            <!-- STATE 1: PREVIEW -->
+
+            <div id="professionalContactPreviewContent">
+
+                <div class="professional-contact-success-header">
+
+                    <div class="professional-contact-preview-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M8 4H6a2 2 0 0 0-2 2v14h16V6a2 2 0 0 0-2-2h-2" />
+                            <rect x="8" y="2" width="8" height="4" rx="1.5" />
+                            <path d="M8 11h8M8 15h8" />
+                        </svg>
+                    </div>
+
+                    <div>
+                        <div class="professional-assessment-title" id="professionalContactPreviewTitle">
+                            Review Contact Unlock
+                        </div>
+
+                        <div class="professional-assessment-subtitle">
+                            Review the Home Request details before unlocking contact information.
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="professional-contact-success-details">
+
+                    <!-- HOME USER -->
+                    <div class="professional-contact-success-section">
+
+                        <div class="professional-contact-success-label">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="8" r="3.5" />
+                                <path d="M5 20c0-3.5 2.8-6 7-6s7 2.5 7 6" />
+                            </svg>
+                            Home User
+                        </div>
+
+                        <div id="professionalContactPreviewName">Loading...</div>
+
+                    </div>
+
+                    <!-- REQUEST DETAILS -->
+                    <div class="professional-contact-success-section">
+
+                        <div class="professional-contact-success-label">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+                                <path d="M14 3v6h5M9 13h7M9 17h7" />
+                            </svg>
+                            Request Details
+                        </div>
+
+                        <div id="professionalContactPreviewRequest"></div>
+                        <div id="professionalContactPreviewProject"></div>
+                        <div id="professionalContactPreviewLocation"></div>
+                        <div id="professionalContactPreviewService"></div>
+
+                    </div>
+
+                    <!-- CONTACT ACCESS TERMS -->
+                    <div class="professional-contact-success-section professional-contact-preview-terms">
+
+                        <div class="professional-contact-success-label">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="10" width="16" height="11" rx="2" />
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+                            </svg>
+                            Contact Access Terms
+                        </div>
+
+                        <div>
+                            Confirming this action will unlock the Home User's
+                            contact details for the configured access period
+                            (currently 14 days).
+                        </div>
+
+                        <div class="professional-contact-preview-opportunity-note">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M12 8v4l3 2" />
+                            </svg>
+                            One Contact Opportunity will be used.
+                        </div>
+
+                    </div>
+
+                    <!-- GUIDANCE -->
+                    <div class="professional-contact-success-guidance">
+
+                        <div class="professional-contact-guidance-title">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M12 11v5M12 8h.01" />
+                            </svg>
+                            Before you continue
+                        </div>
+
+                        <p>
+                            You are expected to contact the Home User within
+                            the access period.
+                        </p>
+
+                        <p>
+                            The Home User independently confirms whether contact
+                            has taken place. If confirmed, access may be extended
+                            by 30 days. Any further extension requires Home User Approval.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="professional-assessment-result-actions">
+
+                    <button type="button" class="professional-contact-success-cancel"
+                        onclick="closeProfessionalContactPreviewModal();">
+                        Cancel
+                    </button>
+
+                    <button type="button" class="btn-primary" onclick="confirmProfessionalContactUnlock();">
+                        Confirm Unlock
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg>
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- STATE 2: SUCCESS -->
+
+            <div id="professionalContactSuccessContent" style="display:none;">
+
+                <div class="professional-contact-success-header">
+                    <div class="professional-assessment-result-icon professional-contact-success-icon"
+                        aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M5 12.5l4.5 4.5L19 7" />
+                        </svg>
+                    </div>
+
+                    <div>
+                        <div id="professionalContactSuccessTitle" class="professional-assessment-title">
+                            Contact Successfully Unlocked
+                        </div>
+                        <div class="professional-assessment-subtitle">
+                            You can now contact the Home user directly.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="professional-contact-success-details">
+
+                    <!-- HOME USER -->
+                    <div class="professional-contact-success-section">
+                        <div class="professional-contact-success-label">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="8" r="3.5" />
+                                <path d="M5 20c0-3.5 2.8-6 7-6s7 2.5 7 6" />
+                            </svg>
+                            Home User
+                        </div>
+                        <div id="professionalContactSuccessName"></div>
+                        <div class="professional-contact-success-email-row">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="2" />
+                                <path d="m4 7 8 6 8-6" />
+                            </svg>
+                            <div id="professionalContactSuccessEmail"></div>
+                        </div>
+                    </div>
+
+                    <!-- REQUEST DETAILS -->
+                    <div class="professional-contact-success-section">
+                        <div class="professional-contact-success-label">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+                                <path d="M14 3v6h5M9 13h7M9 17h7" />
+                            </svg>
+                            Request Details
+                        </div>
+                        <div id="professionalContactSuccessRequest"></div>
+                        <div id="professionalContactSuccessProject"></div>
+                        <div id="professionalContactSuccessLocation"></div>
+                    </div>
+
+                    <!-- CONTACT ACCESS -->
+                    <div class="professional-contact-success-section professional-contact-access-card">
+                        <div class="professional-contact-success-label">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="10" width="16" height="11" rx="2" />
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+                            </svg>
+                            Contact Access
+                        </div>
+                        <div id="professionalContactSuccessExpiry"></div>
+                        <div id="professionalContactSuccessOpportunities"></div>
+                    </div>
+
+                    <!-- GUIDANCE -->
+                    <div class="professional-contact-success-guidance">
+                        <div class="professional-contact-guidance-title">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M12 11v5M12 8h.01" />
+                            </svg>
+                            Important – Contact within the access period
+                        </div>
+                        <p>
+                            Please contact the Home user within the access period.
+                            The Home user independently confirms whether contact
+                            has taken place.
+                        </p>
+                        <p>
+                            If contact is confirmed, access may be extended by
+                            30 days. Any further extension requires Home User Approval.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="professional-assessment-result-actions">
+                    <button type="button" class="professional-contact-success-cancel"
+                        onclick="closeProfessionalContactPreviewModal();">
+                        Close
+                    </button>
+
+                    <button type="button" class="btn-primary" onclick="continueToProfessionalRequest();">
+                        Continue to Request
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg>
+                    </button>
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+
+
+    <!-- END PROFESSIONAL CONTACT UNLOCK PREVIEW MODAL -->
 
 
     <script src="js/professional_profile.js"></script>
@@ -12230,7 +13015,6 @@ ADMIN PAYMENTS
         let adminPaymentsPageSize = 20;
 
         let adminPricingEntries = [];
-        let adminPricingEditingId = null;
 
         let adminProfessionalEntries = [];
         let adminProfessionalEditingId = null;
@@ -13493,7 +14277,7 @@ ${!isTbd && !isSimpleReportPurchased
             window.BUSINESS_PLAN_DETAILS = {
                 single: {
                     title: "Single",
-                    price: "€9 one-time",
+                    price: null,
                     items: [
                         "1 Professional Assessment",
                         "1 Professional Report",
@@ -13509,7 +14293,7 @@ ${!isTbd && !isSimpleReportPurchased
 
                 pro: {
                     title: "Pro",
-                    price: "€39/month",
+                    price: null,
                     items: [
                         "5 Professional Assessments per month",
                         "5 Professional Reports per month",
@@ -13525,7 +14309,7 @@ ${!isTbd && !isSimpleReportPurchased
 
                 professional: {
                     title: "Professional",
-                    price: "€79/month",
+                    price: null,
                     items: [
                         "25 Professional Assessments per month",
                         "25 Professional Reports per month",
@@ -14927,6 +15711,42 @@ ${!isTbd && !isSimpleReportPurchased
                 </div>
             `;
 
+            const contactPointsLedger =
+                Array.isArray(data?.contact_points_ledger)
+                    ? data.contact_points_ledger
+                    : [];
+
+            const contactPointsLedgerHtml =
+                contactPointsLedger.length
+                    ? contactPointsLedger.map(item => `
+                <div class="admin-user-ledger-row">
+
+                    <div>
+                        ${escape(item.created_at)}
+                    </div>
+
+                    <div>
+                        ${escape(item.transaction_type)}
+                    </div>
+
+                    <div>
+                        ${Number(item.amount || 0) > 0
+                            ? "+"
+                            : ""
+                        }${escape(item.amount)}
+                    </div>
+
+                    <div>
+                        ${escape(item.balance_after)}
+                    </div>
+
+                </div>
+            `).join("")
+                    : `
+                <div class="admin-user-empty">
+                    No Contact Points ledger entries found.
+                </div>
+            `;
 
             modal.innerHTML = `
         <div
@@ -15371,6 +16191,72 @@ ${!isTbd && !isSimpleReportPurchased
 
                 </div>
 
+                                ${user.role === "professional" ? `
+                <!-- PROFESSIONAL CONTACT POINTS -->
+
+                <div class="admin-user-modal-section">
+
+                    <h4>
+                        Professional Contact Points
+                    </h4>
+
+                    <div class="admin-user-business-balance">
+    Additional Contact Points:
+    <strong>
+        ${escape(user.additional_contact_points ?? 0)}
+    </strong>
+</div>
+
+                    <div class="admin-user-ledger">
+
+                        <div class="admin-user-ledger-header">
+                            <div>Date</div>
+                            <div>Type</div>
+                            <div>Amount</div>
+                            <div>Balance</div>
+                        </div>
+
+                        ${contactPointsLedgerHtml}
+
+                    </div>
+
+                    <div
+                        style="
+                            display:flex;
+                            gap:8px;
+                            margin-bottom:12px;
+                            flex-wrap:wrap;
+                        "
+                    >
+                        <button
+                            type="button"
+                            class="admin-action-button"
+                            onclick="
+                                adjustAdminProfessionalContactPoints(
+                                    ${Number(user.id)},
+                                    1
+                                );
+                            "
+                        >
+                            + Add Contact Points
+                        </button>
+
+                        <button
+                            type="button"
+                            class="admin-action-button"
+                            onclick="
+                                adjustAdminProfessionalContactPoints(
+                                    ${Number(user.id)},
+                                    -1
+                                );
+                            "
+                        >
+                            − Remove Contact Points
+                        </button>
+                    </div>
+
+                </div>
+                ` : ""}
 
                 <!-- ACTIONS -->
 
@@ -15917,6 +16803,103 @@ ${!isTbd && !isSimpleReportPurchased
                 alert(
                     error.message ||
                     "Unable to suspend user."
+                );
+            }
+        }
+
+        async function adjustAdminProfessionalContactPoints(
+            userId,
+            direction
+        ) {
+            const label =
+                direction > 0
+                    ? "Add Contact Points"
+                    : "Remove Contact Points";
+
+            const rawAmount =
+                prompt(
+                    `${label}. Enter number of Contact Points:`
+                );
+
+            if (rawAmount === null) {
+                return;
+            }
+
+            const amount =
+                Number.parseInt(
+                    rawAmount,
+                    10
+                );
+
+            if (
+                !Number.isInteger(amount) ||
+                amount <= 0
+            ) {
+                alert(
+                    "Please enter a positive whole number."
+                );
+                return;
+            }
+
+            const finalAmount =
+                direction > 0
+                    ? amount
+                    : -amount;
+
+            try {
+
+                const response =
+                    await fetch(
+                        `${API}/admin/users/${encodeURIComponent(userId)}/professional-contact-points`,
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json",
+
+                                "Authorization":
+                                    `Bearer ${token}`
+                            },
+
+                            body: JSON.stringify({
+                                amount: finalAmount
+                            })
+                        }
+                    );
+
+                const data =
+                    await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data?.detail ||
+                        "Unable to adjust Professional Contact Points."
+                    );
+                }
+
+                alert(
+                    `Professional Contact Points updated. New balance: ${data.balance}`
+                );
+
+                document
+                    .getElementById(
+                        "adminUserManageModal"
+                    )
+                    ?.remove();
+
+                await loadAdminUsers();
+
+            } catch (error) {
+
+                console.error(
+                    "Admin Professional Contact Points adjustment failed:",
+                    error
+                );
+
+                alert(
+                    error.message ||
+                    "Unable to adjust Professional Contact Points."
                 );
             }
         }
@@ -19493,30 +20476,11 @@ ${!isTbd && !isSimpleReportPurchased
 
                 return entries.length > 0;
             });
-
             function renderAction(entry) {
                 if (!entry) return "—";
 
-                return `
-            <div style="display:flex; gap:5px; align-items:center;">
-                <button
-                    type="button"
-                    class="button button-secondary"
-                    onclick="openAdminPricingEdit(${Number(entry.id)})"
-                >
-                    Edit ${escapeHtml(entry.region)}
-                </button>
-                <button
-                    type="button"
-                    class="button button-danger"
-                    onclick="deleteAdminPricing(${Number(entry.id)})"
-                >
-                    Delete
-                </button>
-            </div>
-        `;
+                return escapeHtml(entry.region);
             }
-
             container.innerHTML = `
         <div class="admin-pricing-status" id="adminPricingStatus"></div>
 
@@ -19590,7 +20554,7 @@ ${!isTbd && !isSimpleReportPurchased
                         <th>Billing</th>
                         <th>Credits</th>
                         <th>Availability</th>
-                        <th>Actions</th>
+                        <th>Regions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -19651,580 +20615,6 @@ ${!isTbd && !isSimpleReportPurchased
             document.getElementById("adminPricingRegionFilter").value = filters.region;
             document.getElementById("adminPricingBillingFilter").value = filters.billing;
             document.getElementById("adminPricingAvailabilityFilter").value = filters.availability;
-        }
-
-
-        function openAdminPricingEdit(pricingId) {
-            const entry = adminPricingEntries.find(
-                item => Number(item.id) === Number(pricingId)
-            );
-
-            if (!entry) {
-                return;
-            }
-
-            adminPricingEditingId = entry.id;
-
-            document.getElementById("adminPricingModalTitle").textContent =
-                "Edit Pricing";
-
-            document.getElementById("adminPricingModalSubtitle").textContent =
-                `${entry.region} · ${entry.product_key}`;
-
-            const productKey = document.getElementById(
-                "adminPricingProductKey"
-            );
-
-            const region = document.getElementById(
-                "adminPricingRegion"
-            );
-
-            const currency = document.getElementById(
-                "adminPricingCurrency"
-            );
-
-            productKey.disabled = true;
-            region.disabled = true;
-            currency.disabled = true;
-
-            productKey.value =
-                entry.product_key || "";
-
-            region.value =
-                entry.region || "";
-
-            currency.value =
-                entry.currency || "";
-
-            document.getElementById("adminPricingName").value =
-                entry.name || "";
-
-            document.getElementById("adminPricingPrice").value =
-                entry.price === null ||
-                    entry.price === undefined
-                    ? ""
-                    : entry.price;
-
-            document.getElementById("adminPricingBilling").value =
-                entry.billing || "one_time";
-
-            document.getElementById("adminPricingCredits").value =
-                entry.credits === null ||
-                    entry.credits === undefined
-                    ? ""
-                    : entry.credits;
-
-            document.getElementById("adminPricingAvailable").value =
-                entry.available ? "true" : "false";
-
-            document.getElementById(
-                "adminPricingModalStatus"
-            ).textContent = "";
-
-            document.getElementById(
-                "adminPricingModalStatus"
-            ).className = "admin-pricing-status";
-
-            document.getElementById(
-                "adminPricingSaveButton"
-            ).textContent = "Save Pricing";
-
-            document.getElementById(
-                "adminPricingModal"
-            ).style.display = "flex";
-        }
-
-        function openAdminPricingCreateModal() {
-            adminPricingEditingId = null;
-
-            const modal = document.getElementById(
-                "adminPricingModal"
-            );
-
-            const title = document.getElementById(
-                "adminPricingModalTitle"
-            );
-
-            const subtitle = document.getElementById(
-                "adminPricingModalSubtitle"
-            );
-
-            const status = document.getElementById(
-                "adminPricingModalStatus"
-            );
-
-            const productKey = document.getElementById(
-                "adminPricingProductKey"
-            );
-
-            const region = document.getElementById(
-                "adminPricingRegion"
-            );
-
-            const currency = document.getElementById(
-                "adminPricingCurrency"
-            );
-
-            const name = document.getElementById(
-                "adminPricingName"
-            );
-
-            const price = document.getElementById(
-                "adminPricingPrice"
-            );
-
-            const billing = document.getElementById(
-                "adminPricingBilling"
-            );
-
-            const credits = document.getElementById(
-                "adminPricingCredits"
-            );
-
-            const available = document.getElementById(
-                "adminPricingAvailable"
-            );
-
-            if (!modal) {
-                return;
-            }
-
-            title.textContent = "Create Pricing";
-
-            subtitle.textContent =
-                "Create a new pricing configuration.";
-
-            status.textContent = "";
-            status.className = "admin-pricing-status";
-
-            productKey.disabled = false;
-            region.disabled = false;
-            currency.disabled = false;
-
-            productKey.value = "";
-            region.value = "EU";
-            currency.value = "EUR";
-
-            name.value = "";
-            price.value = "";
-
-            billing.value = "monthly";
-
-            credits.value = "0";
-
-            available.value = "true";
-
-            document.getElementById(
-                "adminPricingSaveButton"
-            ).textContent = "Create Pricing";
-
-            modal.style.display = "flex";
-        }
-
-
-        function closeAdminPricingModal() {
-            const modal = document.getElementById("adminPricingModal");
-
-            if (modal) {
-                modal.style.display = "none";
-            }
-
-            adminPricingEditingId = null;
-        }
-
-        async function deleteAdminPricing(pricingId) {
-            const entry = adminPricingEntries.find(
-                item => Number(item.id) === Number(pricingId)
-            );
-
-            if (!entry) {
-                return;
-            }
-
-            const confirmed = window.confirm(
-                `Delete pricing entry "${entry.product_key}" (${entry.region} / ${entry.currency})?`
-            );
-
-            if (!confirmed) {
-                return;
-            }
-
-            const token = localStorage.getItem("token");
-
-            if (!token) {
-                alert("Please sign in again.");
-                return;
-            }
-
-            try {
-                const response = await fetch(
-                    `${API}/admin/pricing/${pricingId}`,
-                    {
-                        method: "DELETE",
-                        headers: {
-                            "Authorization": `Bearer ${token}`
-                        }
-                    }
-                );
-
-                const data = await response.json().catch(() => ({}));
-
-                if (!response.ok) {
-                    throw new Error(
-                        data.detail ||
-                        `Delete failed: ${response.status}`
-                    );
-                }
-
-                await loadAdminPricing();
-
-            } catch (error) {
-                console.error(
-                    "Unable to delete admin pricing:",
-                    error
-                );
-
-                alert(
-                    error.message ||
-                    "Unable to delete pricing entry."
-                );
-            }
-        }
-
-        function openAdminPricingCreateModal() {
-
-            adminPricingEditingId = null;
-
-            const modal = document.getElementById(
-                "adminPricingModal"
-            );
-
-            const title = document.getElementById(
-                "adminPricingModalTitle"
-            );
-
-            const subtitle = document.getElementById(
-                "adminPricingModalSubtitle"
-            );
-
-            const status = document.getElementById(
-                "adminPricingModalStatus"
-            );
-
-            const productKey = document.getElementById(
-                "adminPricingProductKey"
-            );
-
-            const region = document.getElementById(
-                "adminPricingRegion"
-            );
-
-            const currency = document.getElementById(
-                "adminPricingCurrency"
-            );
-
-            const name = document.getElementById(
-                "adminPricingName"
-            );
-
-            const price = document.getElementById(
-                "adminPricingPrice"
-            );
-
-            const billing = document.getElementById(
-                "adminPricingBilling"
-            );
-
-            const credits = document.getElementById(
-                "adminPricingCredits"
-            );
-
-            const available = document.getElementById(
-                "adminPricingAvailable"
-            );
-
-            if (!modal) return;
-
-            title.textContent = "Create Pricing";
-
-            subtitle.textContent =
-                "Create a new dynamic pricing entry.";
-
-            status.textContent = "";
-            status.className = "admin-pricing-status";
-
-            productKey.value = "";
-            region.value = "EU";
-            currency.value = "EUR";
-            name.value = "";
-            price.value = "";
-            billing.value = "monthly";
-            credits.value = "0";
-            available.value = "true";
-
-            modal.style.display = "flex";
-        }
-
-        async function saveAdminPricing() {
-
-            const status = document.getElementById(
-                "adminPricingModalStatus"
-            );
-
-            const button = document.getElementById(
-                "adminPricingSaveButton"
-            );
-
-            const productKey = document.getElementById(
-                "adminPricingProductKey"
-            ).value.trim().toUpperCase();
-
-            const region = document.getElementById(
-                "adminPricingRegion"
-            ).value.trim().toUpperCase();
-
-            const currency = document.getElementById(
-                "adminPricingCurrency"
-            ).value.trim().toUpperCase();
-
-            const name = document.getElementById(
-                "adminPricingName"
-            ).value.trim();
-
-            const priceValue = document.getElementById(
-                "adminPricingPrice"
-            ).value.trim();
-
-            const billing = document.getElementById(
-                "adminPricingBilling"
-            ).value;
-
-            const creditsValue = document.getElementById(
-                "adminPricingCredits"
-            ).value.trim();
-
-            const available =
-                document.getElementById(
-                    "adminPricingAvailable"
-                ).value === "true";
-
-
-            // --------------------------------------------------------
-            // VALIDATION
-            // --------------------------------------------------------
-
-            if (!productKey) {
-                status.textContent = "Product Key is required.";
-                status.className =
-                    "admin-pricing-status error";
-                return;
-            }
-
-            if (!region) {
-                status.textContent = "Region is required.";
-                status.className =
-                    "admin-pricing-status error";
-                return;
-            }
-
-            if (!currency) {
-                status.textContent = "Currency is required.";
-                status.className =
-                    "admin-pricing-status error";
-                return;
-            }
-
-            if (!name) {
-                status.textContent = "Product name is required.";
-                status.className =
-                    "admin-pricing-status error";
-                return;
-            }
-
-
-            // --------------------------------------------------------
-            // PAYLOAD
-            // --------------------------------------------------------
-
-            const price =
-                priceValue === ""
-                    ? null
-                    : Number(priceValue);
-
-            const credits =
-                creditsValue === ""
-                    ? null
-                    : Number(creditsValue);
-
-
-            if (
-                price !== null &&
-                (!Number.isFinite(price) || price < 0)
-            ) {
-                status.textContent =
-                    "Price must be a valid positive number.";
-
-                status.className =
-                    "admin-pricing-status error";
-
-                return;
-            }
-
-
-            if (
-                credits !== null &&
-                (!Number.isInteger(credits) || credits < 0)
-            ) {
-                status.textContent =
-                    "Credits must be a valid non-negative integer.";
-
-                status.className =
-                    "admin-pricing-status error";
-
-                return;
-            }
-
-
-            const isCreate =
-                adminPricingEditingId === null;
-
-
-            const payload = isCreate
-                ? {
-                    region,
-                    currency,
-                    product_key: productKey,
-                    name,
-                    price,
-                    billing,
-                    credits,
-                    available
-                }
-                : {
-                    name,
-                    price,
-                    billing,
-                    credits,
-                    available
-                };
-
-
-            // --------------------------------------------------------
-            // REQUEST
-            // --------------------------------------------------------
-
-            const url = isCreate
-                ? `${API}/admin/pricing`
-                : `${API}/admin/pricing/${adminPricingEditingId}`;
-
-            const method = isCreate
-                ? "POST"
-                : "PUT";
-
-
-            try {
-
-                button.disabled = true;
-
-                button.textContent =
-                    isCreate
-                        ? "Creating..."
-                        : "Saving...";
-
-                status.textContent = "";
-                status.className =
-                    "admin-pricing-status";
-
-
-                const token =
-                    localStorage.getItem("token");
-
-
-                const response = await fetch(
-                    url,
-                    {
-                        method,
-                        headers: {
-                            "Content-Type":
-                                "application/json",
-
-                            ...(token
-                                ? {
-                                    Authorization:
-                                        `Bearer ${token}`
-                                }
-                                : {})
-                        },
-                        body: JSON.stringify(payload)
-                    }
-                );
-
-
-                let data = null;
-
-                try {
-                    data = await response.json();
-                } catch (_) {
-                    data = null;
-                }
-
-
-                if (!response.ok) {
-
-                    const detail =
-                        data?.detail ||
-                        `Request failed: ${response.status}`;
-
-                    throw new Error(detail);
-                }
-
-
-                status.textContent =
-                    isCreate
-                        ? "Pricing entry created successfully."
-                        : "Pricing entry updated successfully.";
-
-                status.className =
-                    "admin-pricing-status success";
-
-
-                // Refresh admin pricing table
-                if (
-                    typeof loadAdminPricing ===
-                    "function"
-                ) {
-                    await loadAdminPricing();
-                }
-
-
-                setTimeout(() => {
-                    closeAdminPricingModal();
-                }, 500);
-
-
-            } catch (error) {
-
-                console.error(
-                    "Unable to save admin pricing:",
-                    error
-                );
-
-                status.textContent =
-                    error.message ||
-                    "Unable to save pricing.";
-
-                status.className =
-                    "admin-pricing-status error";
-
-            } finally {
-
-                button.disabled = false;
-
-                button.textContent =
-                    isCreate
-                        ? "Create Pricing"
-                        : "Save Pricing";
-            }
         }
 
 
@@ -23317,9 +23707,14 @@ ${request.has_active_unlock
                 updateProfessionalMyContacts();
             }
 
-            if (sectionId === "home-requests" &&
-                typeof updateProfessionalHomeProjectsAccess === "function") {
-                updateProfessionalHomeProjectsAccess();
+            if (sectionId === "home-requests") {
+                if (typeof loadProfessionalHomeProjectDiscovery === "function") {
+                    loadProfessionalHomeProjectDiscovery();
+                }
+
+                if (typeof updateProfessionalHomeProjectsAccess === "function") {
+                    updateProfessionalHomeProjectsAccess();
+                }
             }
         }
 
@@ -23341,9 +23736,14 @@ ${request.has_active_unlock
                 updateProfessionalMyContacts();
             }
 
-            if (sectionId === "home-requests" &&
-                typeof updateProfessionalHomeProjectsAccess === "function") {
-                updateProfessionalHomeProjectsAccess();
+            if (sectionId === "home-requests") {
+                if (typeof loadProfessionalHomeProjectDiscovery === "function") {
+                    loadProfessionalHomeProjectDiscovery();
+                }
+
+                if (typeof updateProfessionalHomeProjectsAccess === "function") {
+                    updateProfessionalHomeProjectsAccess();
+                }
             }
         }
 
@@ -23368,6 +23768,133 @@ ${request.has_active_unlock
 
             try {
                 const response = await fetch(
+                    `${API}/professional-requests/${requestId}/preview`,
+                    {
+                        method: "GET",
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail || "Unable to load Home Project preview."
+                    );
+                }
+
+                // Preserve the actual Request ID for the later unlock action.
+                window.professionalContactPreviewRequestId =
+                    Number(requestId);
+
+                window.professionalContactPreviewData = data;
+
+                // Store the selected Request-backed Home Project.
+                window.selectedDiscoveredHomeProject = data;
+
+                // Render the locked Home Project information.
+                renderHomeProjectNotUnlocked(data);
+
+                const modal = document.getElementById(
+                    "professionalHomeProjectAccessModal"
+                );
+
+                const notUnlockedState = document.getElementById(
+                    "homeProjectNotUnlockedState"
+                );
+
+                const activeAccessState = document.getElementById(
+                    "homeProjectActiveAccessState"
+                );
+
+                const expiredState = document.getElementById(
+                    "homeProjectAccessExpiredState"
+                );
+
+                if (
+                    !modal ||
+                    !notUnlockedState ||
+                    !activeAccessState ||
+                    !expiredState
+                ) {
+                    throw new Error(
+                        "Home Project Access modal elements were not found."
+                    );
+                }
+
+                notUnlockedState.style.display = "block";
+                activeAccessState.style.display = "none";
+                expiredState.style.display = "none";
+
+                modal.style.display = "flex";
+                modal.setAttribute("aria-hidden", "false");
+
+            } catch (error) {
+                console.error(
+                    "Home Project preview error:",
+                    error
+                );
+
+                openProfessionalContactErrorModal(
+                    error.message || "Unable to load Home Project preview."
+                );
+            }
+        }
+
+        function closeProfessionalContactPreviewModal() {
+            const modal = document.getElementById(
+                "professionalContactPreviewModal"
+            );
+
+            const previewContent = document.getElementById(
+                "professionalContactPreviewContent"
+            );
+
+            const successContent = document.getElementById(
+                "professionalContactSuccessContent"
+            );
+
+            if (!modal) return;
+
+            modal.style.display = "none";
+            modal.setAttribute("aria-hidden", "true");
+
+            // Reset modal to its initial Preview state.
+            if (previewContent) previewContent.style.display = "block";
+            if (successContent) successContent.style.display = "none";
+
+            window.professionalContactPreviewRequestId = null;
+            window.professionalContactPreviewData = null;
+        }
+
+
+
+        async function confirmProfessionalContactUnlock() {
+            const requestId =
+                window.professionalContactPreviewRequestId;
+
+            if (!requestId) {
+                closeProfessionalContactPreviewModal();
+                return;
+            }
+
+            const previewData =
+                window.professionalContactPreviewData || {};
+
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                closeProfessionalContactPreviewModal();
+                openProfessionalContactErrorModal(
+                    "Please sign in again."
+                );
+                return;
+            }
+
+            try {
+                const response = await fetch(
                     `${API}/professional-requests/${requestId}/unlock-contact`,
                     {
                         method: "POST",
@@ -23379,7 +23906,6 @@ ${request.has_active_unlock
 
                 const data = await response.json();
 
-
                 if (!response.ok) {
                     throw new Error(
                         data.detail || "Unable to unlock contact."
@@ -23388,12 +23914,72 @@ ${request.has_active_unlock
 
                 const contact = data.contact || {};
 
-                alert(
-                    `Contact unlocked.\n\n` +
-                    `Name: ${contact.first_name || ""} ${contact.last_name || ""}\n` +
-                    `Email: ${contact.email || ""}\n\n` +
-                    `Contact Opportunities remaining: ${Number(data.contact_opportunities_remaining || 0)}`
+                const request = (window.professionalHomeRequests || []).find(
+                    item => Number(item.request_id) === Number(requestId)
                 );
+
+
+                const formatDateTime = (value) => {
+                    if (!value) return "Not available";
+
+                    const date = new Date(value);
+
+                    if (Number.isNaN(date.getTime())) {
+                        return "Not available";
+                    }
+
+                    return date.toLocaleString(undefined, {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit"
+                    });
+                };
+
+                document.getElementById(
+                    "professionalContactSuccessName"
+                ).textContent =
+                    `${contact.first_name || ""} ${contact.last_name || ""}`.trim();
+
+                document.getElementById(
+                    "professionalContactSuccessEmail"
+                ).textContent =
+                    contact.email || "Not available";
+
+                document.getElementById(
+                    "professionalContactSuccessRequest"
+                ).textContent =
+                    `Request #${data.request_id}`;
+
+                document.getElementById(
+                    "professionalContactSuccessProject"
+                ).textContent =
+                    `Home Project #${request?.project_id || previewData.project_id || "Not available"}`;
+
+                document.getElementById(
+                    "professionalContactSuccessLocation"
+                ).textContent =
+                    [
+                        request?.city || previewData.city,
+                        request?.region || previewData.region,
+                        request?.country || previewData.country
+                    ].filter(Boolean).join(", ") || "Location not available";
+
+                document.getElementById(
+                    "professionalContactSuccessExpiry"
+                ).textContent =
+                    `Access until ${formatDateTime(data.expires_at)} (${data.duration_days || 14} days)`;
+
+                document.getElementById(
+                    "professionalContactSuccessOpportunities"
+                ).textContent =
+                    `Contact Opportunities remaining: ${data.contact_opportunities_remaining ?? "Not available"}`;
+
+                window.professionalContactSuccessRequestId =
+                    Number(requestId);
+
+                showProfessionalContactSuccessState();
 
                 if (typeof updateProfessionalHomeProjectsAccess === "function") {
                     await updateProfessionalHomeProjectsAccess();
@@ -23450,6 +24036,1127 @@ ${request.has_active_unlock
             modal.style.display = "none";
             modal.setAttribute("aria-hidden", "true");
         }
+
+
+        function showProfessionalContactSuccessState() {
+            const modal = document.getElementById(
+                "professionalContactPreviewModal"
+            );
+
+            const previewContent = document.getElementById(
+                "professionalContactPreviewContent"
+            );
+
+            const successContent = document.getElementById(
+                "professionalContactSuccessContent"
+            );
+
+            if (!modal || !previewContent || !successContent) return;
+
+            previewContent.style.display = "none";
+            successContent.style.display = "block";
+
+            modal.style.display = "flex";
+            modal.setAttribute("aria-hidden", "false");
+        }
+
+
+        function continueToProfessionalRequest() {
+            const requestId = window.professionalContactSuccessRequestId;
+
+            closeProfessionalContactPreviewModal();
+
+            if (!requestId) return;
+
+            const cards = document.querySelectorAll(
+                ".professional-home-project-card"
+            );
+
+            const targetCard = Array.from(cards).find(card =>
+                card.textContent.includes(`Request #${requestId}`)
+            );
+
+            if (targetCard) {
+                targetCard.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            }
+        }
+
+        function renderHomeProjectNotUnlocked(project) {
+            const container = document.getElementById(
+                "homeProjectNotUnlockedContent"
+            );
+
+            if (!container) return;
+
+            const user = window.currentUser || {};
+
+            const planRemaining = Math.max(
+                0,
+                Number(user.contact_opportunity_limit || 0) -
+                Number(user.contact_opportunities_used || 0)
+            );
+
+            const additionalPoints = Number(
+                user.contact_points_balance || 0
+            );
+
+            const totalAvailable = planRemaining + additionalPoints;
+
+            const businessPlans = window.EMF_PRICING?.business || {};
+
+            const planCards = [
+                { key: "pro", label: "Pro" },
+                { key: "single", label: "Single Report" },
+                { key: "professional", label: "Professional" }
+            ];
+
+            container.innerHTML = `
+    <div style="padding: 6px;">
+
+        <!-- HEADER -->
+        <div style="
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        ">
+            <div style="
+                width: 42px;
+                height: 42px;
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 11px;
+                background: #eff6ff;
+                color: #2563eb;
+            ">
+                <svg viewBox="0 0 24 24" width="23" height="23"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <rect x="4" y="10" width="16" height="11" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                </svg>
+            </div>
+
+            <div style="flex: 1; min-width: 0;">
+                <div style="
+                    color: #64748b;
+                    font-size: 11px;
+                    font-weight: 700;
+                    letter-spacing: 1px;
+                    margin-bottom: 4px;
+                ">
+                    HOME PROJECT ACCESS
+                </div>
+
+                <h2 id="homeProjectAccessTitle" style="
+                    margin: 0 0 5px;
+                    font-size: 21px;
+                    color: #0f172a;
+                ">
+                    Home Project #${project.project_id}
+                </h2>
+
+                <p style="
+                    margin: 0;
+                    color: #64748b;
+                    font-size: 12px;
+                    line-height: 1.45;
+                ">
+                    Review project details and choose an access plan.
+                </p>
+            </div>
+
+            <span style="
+                flex-shrink: 0;
+                padding: 5px 9px;
+                border-radius: 20px;
+                background: #fff7ed;
+                color: #c2410c;
+                border: 1px solid #fed7aa;
+                font-size: 10px;
+                font-weight: 700;
+                white-space: nowrap;
+            ">
+                Unlock required
+            </span>
+            <button
+    type="button"
+    onclick="closeProfessionalHomeProjectAccessModal()"
+    aria-label="Close modal"
+    title="Close"
+    style="
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #64748b;
+        font-size: 19px;
+        cursor: pointer;
+        line-height: 1;
+    "
+>
+    &times;
+</button>
+        </div>
+
+        <!-- PROPERTY INFORMATION -->
+        <div style="
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+            background: #ffffff;
+        ">
+            <div style="
+                font-size: 13px;
+                font-weight: 700;
+                color: #334155;
+                margin-bottom: 12px;
+            ">
+                Property Information
+            </div>
+
+            <div style="
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 12px;
+            ">
+                <div>
+                    <div style="font-size: 10px; color: #94a3b8; margin-bottom: 4px;">
+                        PROPERTY TYPE
+                    </div>
+                    <div id="homeProjectType" style="
+                        font-size: 12px;
+                        font-weight: 650;
+                        color: #334155;
+                    "></div>
+                </div>
+
+                <div>
+                    <div style="font-size: 10px; color: #94a3b8; margin-bottom: 4px;">
+                        FLOORS
+                    </div>
+                    <div id="homeProjectFloors" style="
+                        font-size: 12px;
+                        font-weight: 650;
+                        color: #334155;
+                    "></div>
+                </div>
+
+                <div>
+                    <div style="font-size: 10px; color: #94a3b8; margin-bottom: 4px;">
+                        WORKFLOW
+                    </div>
+                    <div id="homeProjectWorkflow" style="
+                        font-size: 12px;
+                        font-weight: 650;
+                        color: #334155;
+                    "></div>
+                </div>
+
+                <div>
+                    <div style="font-size: 10px; color: #94a3b8; margin-bottom: 4px;">
+                        FLOOR PLAN
+                    </div>
+                    <div id="homeProjectFloorPlan" style="
+                        font-size: 12px;
+                        font-weight: 650;
+                        color: #334155;
+                    "></div>
+                </div>
+            </div>
+
+            <div style="
+                border-top: 1px solid #f1f5f9;
+                margin-top: 12px;
+                padding-top: 10px;
+                font-size: 12px;
+                color: #64748b;
+            ">
+                <span id="homeProjectLocation"></span>
+            </div>
+        </div>
+
+        <!-- UNLOCK INFORMATION -->
+        <div style="
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            padding: 13px;
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            border-radius: 11px;
+            margin-bottom: 16px;
+        ">
+            <div style="color: #2563eb; flex-shrink: 0;">
+                <svg viewBox="0 0 24 24" width="21" height="21"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 11v5M12 8h.01"/>
+                </svg>
+            </div>
+
+            <div>
+                <div style="
+                    font-size: 13px;
+                    font-weight: 700;
+                    color: #1e40af;
+                    margin-bottom: 3px;
+                ">
+                    Unlock this Home Project
+                </div>
+
+                <div style="
+                    font-size: 12px;
+                    line-height: 1.45;
+                    color: #475569;
+                ">
+                    Choose an access plan to use Contact Points
+                    and start your Professional Assessment.
+                    Access remains active for 14 days.
+                </div>
+            </div>
+        </div>
+
+        <!-- PLAN OPTIONS -->
+        <div>
+            <h3 style="
+                font-size: 15px;
+                font-weight: 700;
+                color: #1e293b;
+                margin: 0 0 10px;
+            ">
+                Choose an Access Plan
+            </h3>
+
+            <div id="homeProjectPlanOptions" style="
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 8px;
+            "></div>
+        </div>
+
+    </div>
+`;
+
+            // PROPERTY DETAILS
+            container.querySelector("#homeProjectLocation").textContent =
+                [project.city, project.country].filter(Boolean).join(", ");
+
+            container.querySelector("#homeProjectType").textContent =
+                project.property_type || "Unavailable";
+
+            container.querySelector("#homeProjectFloors").textContent =
+                `${Number(project.floors_count || 0)}`;
+
+            container.querySelector("#homeProjectWorkflow").textContent =
+                project.workflow_type || "Unavailable";
+
+            container.querySelector("#homeProjectFloorPlan").textContent =
+                project.floor_plan_available ? "Available" : "Not available";
+
+            const plansContainer = container.querySelector(
+                "#homeProjectPlanOptions"
+            );
+
+
+            planCards.forEach(plan => {
+                const item = businessPlans[plan.key];
+
+                if (!item) return;
+
+                const price = item.prices?.[pricingCurrency];
+                const credits = Number(item.credits || 0);
+                const isMonthly = item.type === "monthly";
+                const isRecommended = plan.key === "pro";
+
+                const styles = {
+                    single: {
+                        color: "#2563eb",
+                        background: "#eff6ff",
+                        icon: `
+                <svg viewBox="0 0 24 24" width="21" height="21"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <rect x="5" y="3" width="14" height="18" rx="2"/>
+                    <path d="M9 8h6M9 12h6M9 16h3"/>
+                </svg>
+            `
+                    },
+                    pro: {
+                        color: "#7c3aed",
+                        background: "#f5f3ff",
+                        icon: `
+                <svg viewBox="0 0 24 24" width="21" height="21"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="m12 3 2.4 5.1 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8z"/>
+                </svg>
+            `
+                    },
+                    professional: {
+                        color: "#059669",
+                        background: "#ecfdf5",
+                        icon: `
+                <svg viewBox="0 0 24 24" width="21" height="21"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>
+                    <path d="m8.5 12 2.3 2.3 4.7-5"/>
+                </svg>
+            `
+                    }
+                };
+
+                const style = styles[plan.key];
+                const row = document.createElement("div");
+
+                row.style.cssText = `
+        position: relative;
+        display: grid;
+        grid-template-columns: 38px minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 12px;
+        padding: ${isRecommended ? "15px 13px" : "11px 13px"};
+        margin-bottom: 8px;
+        border: ${isRecommended
+                        ? "2px solid #8b5cf6"
+                        : "1px solid #e2e8f0"};
+        border-radius: 12px;
+        background: ${isRecommended ? "#faf8ff" : "#ffffff"};
+        box-shadow: ${isRecommended
+                        ? "0 3px 12px rgba(124,58,237,.10)"
+                        : "none"};
+        transition: border-color .2s, box-shadow .2s;
+    `;
+
+                const icon = document.createElement("div");
+
+                icon.style.cssText = `
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        color: ${style.color};
+        background: ${style.background};
+    `;
+
+                icon.innerHTML = style.icon;
+
+                const details = document.createElement("div");
+
+                const name = document.createElement("div");
+
+                name.style.cssText = `
+        color: #1e293b;
+        font-size: 14px;
+        font-weight: 750;
+    `;
+
+                name.textContent = item.name || plan.label;
+
+                const creditInfo = document.createElement("div");
+
+                creditInfo.style.cssText = `
+        color: #64748b;
+        font-size: 11px;
+        margin-top: 4px;
+    `;
+
+                creditInfo.textContent = isMonthly
+                    ? `${credits} Contact Points / month`
+                    : `${credits} Contact Point`;
+
+                details.append(name, creditInfo);
+
+                if (isRecommended) {
+                    const recommended = document.createElement("div");
+
+                    recommended.textContent = "RECOMMENDED";
+
+                    recommended.style.cssText = `
+            display: inline-block;
+            margin-top: 5px;
+            padding: 3px 7px;
+            border-radius: 5px;
+            background: #ede9fe;
+            color: #6d28d9;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        `;
+
+                    details.appendChild(recommended);
+                }
+
+                const priceElement = document.createElement("div");
+
+                priceElement.style.cssText = `
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 750;
+        white-space: nowrap;
+    `;
+
+                priceElement.textContent =
+                    typeof price === "number"
+                        ? `${formatPrice(price)}${isMonthly ? "/month" : ""}`
+                        : "Price unavailable";
+
+                const chooseButton = document.createElement("button");
+
+                chooseButton.type = "button";
+                chooseButton.textContent = isRecommended
+                    ? "Choose Pro"
+                    : "Choose";
+
+                chooseButton.style.cssText = `
+        padding: 8px 13px;
+        border: 1px solid ${isRecommended ? "#7c3aed" : "#cbd5e1"};
+        border-radius: 8px;
+        background: ${isRecommended ? "#7c3aed" : "#ffffff"};
+        color: ${isRecommended ? "#ffffff" : "#334155"};
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+    `;
+
+
+                chooseButton.addEventListener("click", () => {
+
+                    console.log("CHOOSE BUTTON CLICK FIRED:", plan.key);
+                    window.selectedHomeProjectAccessPlan = plan.key;
+
+                    window.selectedHomeProjectAccessPlanDetails = {
+                        key: plan.key,
+                        name: item.name || plan.label,
+                        price: typeof price === "number" ? price : null,
+                        currency: pricingCurrency,
+                        credits: credits,
+                        billingType: item.type,
+                        isMonthly: isMonthly
+                    };
+
+                    // Render Review Unlock
+                    renderHomeProjectReviewUnlock(project);
+
+                    // Switch popup to STATE 2
+                    document.getElementById(
+                        "homeProjectNotUnlockedState"
+                    ).style.display = "none";
+
+                    document.getElementById(
+                        "homeProjectReviewUnlockState"
+                    ).style.display = "block";
+
+                    document.getElementById(
+                        "homeProjectActiveAccessState"
+                    ).style.display = "none";
+
+                    document.getElementById(
+                        "homeProjectAccessExpiredState"
+                    ).style.display = "none";
+
+                    // Back button: return to STATE 1
+                    const backButton = document.getElementById(
+                        "reviewUnlockBackButton"
+                    );
+
+                    if (backButton) {
+                        backButton.addEventListener("click", () => {
+                            document.getElementById(
+                                "homeProjectReviewUnlockState"
+                            ).style.display = "none";
+
+                            document.getElementById(
+                                "homeProjectNotUnlockedState"
+                            ).style.display = "block";
+                        });
+                    }
+
+                    console.log(
+                        "Review Unlock opened:",
+                        window.selectedHomeProjectAccessPlanDetails
+                    );
+                });
+
+
+                row.append(icon, details, priceElement, chooseButton);
+
+                plansContainer.appendChild(row);
+            });
+
+        }
+
+
+        function renderHomeProjectReviewUnlock(project) {
+            const container = document.getElementById(
+                "homeProjectReviewUnlockContent"
+            );
+
+            if (!container) return;
+
+            const plan = window.selectedHomeProjectAccessPlanDetails;
+
+            if (!plan) {
+                console.warn("No Home Project access plan selected.");
+                return;
+            }
+
+            const location = [
+                project.city,
+                project.country
+            ].filter(Boolean).join(", ");
+
+            const priceText = typeof plan.price === "number"
+                ? `${formatPrice(plan.price)}${plan.isMonthly ? "/month" : ""}`
+                : "Price unavailable";
+
+            container.innerHTML = `
+        <div style="padding: 6px;">
+
+            <!-- HEADER -->
+            <div style="
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                margin-bottom: 18px;
+            ">
+                <div style="
+                    width: 42px;
+                    height: 42px;
+                    flex-shrink: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border-radius: 11px;
+                    background: #f5f3ff;
+                    color: #7c3aed;
+                    font-size: 21px;
+                ">
+                    ✓
+                </div>
+
+                <div style="flex: 1; min-width: 0;">
+                    <div style="
+                        color: #64748b;
+                        font-size: 11px;
+                        font-weight: 700;
+                        letter-spacing: 1px;
+                        margin-bottom: 4px;
+                    ">
+                        HOME PROJECT ACCESS
+                    </div>
+
+                    <h2 style="
+                        margin: 0 0 5px;
+                        font-size: 21px;
+                        color: #0f172a;
+                    ">
+                        Review Unlock
+                    </h2>
+
+                    <p style="
+                        margin: 0;
+                        color: #64748b;
+                        font-size: 12px;
+                        line-height: 1.45;
+                    ">
+                        Review your selected access plan and the
+                        terms before confirming.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    onclick="closeProfessionalHomeProjectAccessModal()"
+                    aria-label="Close modal"
+                    style="
+                        width: 30px;
+                        height: 30px;
+                        flex-shrink: 0;
+                        border: 1px solid #e2e8f0;
+                        border-radius: 8px;
+                        background: #ffffff;
+                        color: #64748b;
+                        font-size: 19px;
+                        cursor: pointer;
+                    "
+                >&times;</button>
+            </div>
+
+            <!-- REQUEST DETAILS -->
+            <div style="
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 14px;
+                margin-bottom: 12px;
+            ">
+                <h3 style="
+                    margin: 0 0 12px;
+                    font-size: 14px;
+                    color: #1e293b;
+                ">Request Details</h3>
+
+                <div style="
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 12px;
+                ">
+                    <div>
+                        <div style="font-size:11px;color:#64748b;">Request ID</div>
+                        <div id="reviewUnlockRequestId"
+                            style="font-size:13px;font-weight:700;color:#1e293b;"></div>
+                    </div>
+
+                    <div>
+                        <div style="font-size:11px;color:#64748b;">Home Project</div>
+                        <div id="reviewUnlockProjectId"
+                            style="font-size:13px;font-weight:700;color:#1e293b;"></div>
+                    </div>
+
+                    <div>
+                        <div style="font-size:11px;color:#64748b;">Location</div>
+                        <div id="reviewUnlockLocation"
+                            style="font-size:13px;font-weight:600;color:#1e293b;"></div>
+                    </div>
+
+                    <div>
+                        <div style="font-size:11px;color:#64748b;">Requested Service</div>
+                        <div id="reviewUnlockService"
+                            style="font-size:13px;font-weight:600;color:#1e293b;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROPERTY DETAILS -->
+            <div style="
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 14px;
+                margin-bottom: 12px;
+            ">
+                <h3 style="
+                    margin: 0 0 12px;
+                    font-size: 14px;
+                    color: #1e293b;
+                ">Home Project Information</h3>
+
+                <div style="
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 12px;
+                ">
+                    <div>
+                        <div style="font-size:11px;color:#64748b;">Property Type</div>
+                        <div id="reviewUnlockPropertyType"
+                            style="font-size:13px;font-weight:600;color:#1e293b;"></div>
+                    </div>
+
+                    <div>
+                        <div style="font-size:11px;color:#64748b;">Floors</div>
+                        <div id="reviewUnlockFloors"
+                            style="font-size:13px;font-weight:600;color:#1e293b;"></div>
+                    </div>
+
+                    <div>
+                        <div style="font-size:11px;color:#64748b;">Workflow</div>
+                        <div id="reviewUnlockWorkflow"
+                            style="font-size:13px;font-weight:600;color:#1e293b;"></div>
+                    </div>
+
+                    <div>
+                        <div style="font-size:11px;color:#64748b;">Floor Plan</div>
+                        <div id="reviewUnlockFloorPlan"
+                            style="font-size:13px;font-weight:600;color:#1e293b;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SELECTED ACCESS PLAN -->
+            <div style="
+                border: 1px solid #c4b5fd;
+                border-radius: 12px;
+                padding: 14px;
+                margin-bottom: 12px;
+                background: #faf8ff;
+            ">
+                <h3 style="
+                    margin: 0 0 12px;
+                    font-size: 14px;
+                    color: #1e293b;
+                ">Selected Access Plan</h3>
+
+                <div style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 12px;
+                ">
+                    <div>
+                        <div id="reviewUnlockPlanName"
+                            style="font-size:15px;font-weight:750;color:#5b21b6;"></div>
+                        <div id="reviewUnlockPlanCredits"
+                            style="font-size:12px;color:#64748b;margin-top:4px;"></div>
+                    </div>
+
+                    <div id="reviewUnlockPlanPrice"
+                        style="font-size:17px;font-weight:800;color:#1e293b;white-space:nowrap;"></div>
+                </div>
+            </div>
+
+            <!-- CONTACT ACCESS TERMS -->
+            <div style="
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 14px;
+                margin-bottom: 12px;
+            ">
+                <h3 style="
+                    margin: 0 0 10px;
+                    font-size: 14px;
+                    color: #1e293b;
+                ">Contact Access Terms</h3>
+
+                <ul style="
+                    margin: 0;
+                    padding-left: 18px;
+                    color: #475569;
+                    font-size: 12px;
+                    line-height: 1.7;
+                ">
+                    <li>One Contact Point is used for this Home Project unlock.</li>
+                    <li>Contact access remains active for 14 days.</li>
+                    <li>After unlocking, the permitted Home User contact details become available.</li>
+                    <li>You can use the unlocked project to proceed with your Professional Assessment.</li>
+                </ul>
+            </div>
+
+            <!-- BEFORE CONFIRMING -->
+            <div style="
+                padding: 12px 14px;
+                border-radius: 10px;
+                background: #fff7ed;
+                border: 1px solid #fed7aa;
+                margin-bottom: 16px;
+            ">
+                <div style="
+                    font-size: 12px;
+                    font-weight: 750;
+                    color: #9a3412;
+                    margin-bottom: 5px;
+                ">Before You Confirm</div>
+
+                <div style="
+                    font-size: 12px;
+                    line-height: 1.5;
+                    color: #9a3412;
+                ">
+                    Please review the selected plan and access terms.
+                    Confirming will initiate the Home Project unlock process.
+                </div>
+            </div>
+
+            <!-- ACTIONS: UI ONLY FOR NOW -->
+            <div style="
+                display: flex;
+                justify-content: flex-end;
+                gap: 10px;
+            ">
+                <button
+                    type="button"
+                    id="reviewUnlockBackButton"
+                    style="
+                        padding: 10px 16px;
+                        border: 1px solid #cbd5e1;
+                        border-radius: 8px;
+                        background: #ffffff;
+                        color: #334155;
+                        font-size: 12px;
+                        font-weight: 700;
+                        cursor: pointer;
+                    "
+                >Back</button>
+
+                <button
+                    type="button"
+                    id="reviewUnlockConfirmButton"
+                    style="
+                        padding: 10px 16px;
+                        border: 1px solid #7c3aed;
+                        border-radius: 8px;
+                        background: #7c3aed;
+                        color: #ffffff;
+                        font-size: 12px;
+                        font-weight: 700;
+                        cursor: pointer;
+                    "
+                >Confirm Unlock</button>
+            </div>
+
+        </div>
+    `;
+
+            const setText = (selector, value) => {
+                const element = container.querySelector(selector);
+                if (element) element.textContent = value ?? "Unavailable";
+            };
+
+            setText("#reviewUnlockRequestId", `#${project.request_id}`);
+            setText("#reviewUnlockProjectId", `#${project.project_id}`);
+            setText("#reviewUnlockLocation", location || "Unavailable");
+            setText("#reviewUnlockService", project.requested_service);
+            setText("#reviewUnlockPropertyType", project.property_type);
+            setText("#reviewUnlockFloors", project.floors_count);
+            setText("#reviewUnlockWorkflow", project.workflow_type);
+            setText(
+                "#reviewUnlockFloorPlan",
+                project.floor_plan_available ? "Available" : "Not available"
+            );
+
+            setText("#reviewUnlockPlanName", plan.name);
+            setText(
+                "#reviewUnlockPlanCredits",
+                `${plan.credits} Contact Point${plan.credits === 1 ? "" : "s"}${plan.isMonthly ? " / month" : ""}`
+            );
+            setText("#reviewUnlockPlanPrice", priceText);
+        }
+
+
+        function viewDiscoveredHomeProject(projectId) {
+            const projects = window.professionalDiscoveredHomeProjects || [];
+
+            const project = projects.find(
+                item => Number(item.project_id) === Number(projectId)
+            );
+
+            if (!project) {
+                console.error("Discovered Home Project not found:", projectId);
+                return;
+            }
+
+            window.selectedDiscoveredHomeProject = project;
+
+            renderHomeProjectNotUnlocked(project);
+
+            const modal = document.getElementById(
+                "professionalHomeProjectAccessModal"
+            );
+
+            const notUnlockedState = document.getElementById(
+                "homeProjectNotUnlockedState"
+            );
+
+            const activeAccessState = document.getElementById(
+                "homeProjectActiveAccessState"
+            );
+
+            const expiredState = document.getElementById(
+                "homeProjectAccessExpiredState"
+            );
+
+            if (!modal || !notUnlockedState || !activeAccessState || !expiredState) {
+                console.error("Home Project Access Modal elements not found.");
+                return;
+            }
+
+            notUnlockedState.style.display = "block";
+            activeAccessState.style.display = "none";
+            expiredState.style.display = "none";
+
+            modal.style.display = "flex";
+            modal.setAttribute("aria-hidden", "false");
+
+            console.log("Selected Home Project:", project);
+        }
+
+        function closeProfessionalHomeProjectAccessModal() {
+            const modal = document.getElementById(
+                "professionalHomeProjectAccessModal"
+            );
+
+            if (!modal) return;
+
+            modal.style.display = "none";
+            modal.setAttribute("aria-hidden", "true");
+        }
+
+        // Close Home Project Access modal with Escape key
+        if (!window.homeProjectAccessEscapeHandlerAttached) {
+
+            document.addEventListener("keydown", function (event) {
+
+                if (event.key !== "Escape") return;
+
+                const modal = document.getElementById(
+                    "professionalHomeProjectAccessModal"
+                );
+
+                if (modal && modal.style.display !== "none") {
+                    closeProfessionalHomeProjectAccessModal();
+                }
+
+            });
+
+            window.homeProjectAccessEscapeHandlerAttached = true;
+        }
+
+
+        async function loadProfessionalHomeProjectDiscovery() {
+            const role = String(
+                window.currentUser?.role || ""
+            ).toLowerCase();
+
+            if (role !== "professional") return;
+
+            const container = document.getElementById(
+                "professionalHomeDiscoveryContainer"
+            );
+
+            if (!container) return;
+
+            const token = localStorage.getItem("token");
+
+            if (!token) return;
+
+            container.innerHTML = `
+        <div class="empty-state">
+            <div class="empty-title">Loading Home Projects</div>
+            <div class="empty-copy">
+                Finding projects within your professional service areas.
+            </div>
+        </div>
+    `;
+
+            try {
+                const response = await fetch(
+                    `${API}/professional/home-projects/discover`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail || "Unable to load Home Projects."
+                    );
+                }
+
+                const projects = Array.isArray(data) ? data : [];
+
+                window.professionalDiscoveredHomeProjects = projects;
+
+                if (!projects.length) {
+                    container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-title">No Home Projects found</div>
+                    <div class="empty-copy">
+                        No Home Projects currently match your professional service areas.
+                    </div>
+                </div>
+            `;
+                    return;
+                }
+
+                container.innerHTML = `
+            <div class="section-title" style="margin-bottom:16px;">
+                Available Home Projects
+            </div>
+
+            <div class="professional-home-projects-list">
+                ${projects.map(project => `
+                    <div class="workspace-card professional-home-project-card">
+                        <div class="content-body">
+                            <div class="section-title">
+                                Home Project #${project.project_id}
+                            </div>
+
+                            <div class="section-description">
+                                ${project.city || ""}
+                                ${project.country ? ` · ${project.country}` : ""}
+                            </div>
+
+                            <div class="section-description">
+                                Property type: ${project.property_type || "Not specified"}
+                            </div>
+
+                            <div class="section-description">
+                                Distance: ${Number(project.distance_km).toFixed(1)} km
+                            </div>
+
+                            <div class="section-description">
+    Floors: ${project.floors_count ?? 0}
+</div>
+
+<div class="section-description">
+    Workflow: ${project.workflow_type === "simple_report"
+                        ? "Simple Property Report"
+                        : "Not specified"
+                    }
+</div>
+
+<div class="section-description">
+    Floor plan: ${project.floor_plan_available
+                        ? "Available"
+                        : "Not uploaded"
+                    }
+</div>
+
+<div style="margin-top:16px;">
+    <button
+        type="button"
+        class="btn btn-secondary"
+        onclick="viewDiscoveredHomeProject(${project.project_id})"
+    >
+        View Project
+    </button>
+</div>
+                        </div>
+                    </div>
+                `).join("")}
+            </div>
+        `;
+
+            } catch (error) {
+                console.error(
+                    "Failed to load Home Project Discovery:",
+                    error
+                );
+
+                container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-title">Unable to load Home Projects</div>
+                <div class="empty-copy">
+                    Please try again later.
+                </div>
+            </div>
+        `;
+            }
+        }
+
 
         async function updateProfessionalHomeProjectsAccess() {
             const role =
@@ -23532,6 +25239,8 @@ ${request.has_active_unlock
                 const requests = Array.isArray(data.requests)
                     ? data.requests
                     : [];
+
+                window.professionalHomeRequests = requests;
 
                 const availableRequests = requests.filter(
                     request => !request.unlocked_by_me
@@ -24069,7 +25778,7 @@ ${request.contact_expires_at
                                     style="
                                         display:block;
                                         width:100%;
-                             const outdoorEl = planEl.querySelector("[data-pa-outdoor-markers]")           max-width:150px;
+                             max-width:150px;
                                         min-width:0;
                                         padding:9px 6px;
                                         font-size:12px;
@@ -24135,6 +25844,12 @@ ${request.contact_expires_at
 
         let professionalMyContactsData = [];
         let professionalMyContactsCurrentPage = 1;
+
+        populateProfessionalMyContactsCountries();
+        console.log("MY CONTACTS: countries populated");
+
+        renderProfessionalMyContacts();
+        console.log("MY CONTACTS: rendering completed");
 
         async function updateProfessionalMyContacts() {
             const role = String(
@@ -24350,6 +26065,8 @@ ${request.contact_expires_at
         `;
             }
         }
+
+
 
         async function openProfessionalHomeAssessment(requestId) {
 

@@ -6669,6 +6669,13 @@ async function openProjectMenu(propertyId = null, view = "properties") {
 
     const mode = window.AppMode?.current || "business";
 
+    console.log("PROJECT MENU CONTEXT CHECK", {
+        mode: window.AppMode?.current,
+        role: window.EMFProductContext?.account?.role,
+        workspaceMode: localStorage.getItem("workspaceMode"),
+        requestedWorkspace: sessionStorage.getItem("requestedWorkspace")
+    });
+
     const chooser = document.getElementById("openProjectChooser");
     const listView = document.getElementById("openProjectListView");
     const clientView = document.getElementById("openClientPropertiesView");

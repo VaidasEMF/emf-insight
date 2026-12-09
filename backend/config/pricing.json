@@ -6,66 +6,108 @@
     "EU": {
       "currency": "EUR",
       "products": {
-        "HOME_FULL_REPORT": {
-          "name": "Full EMF Insight Report",
-          "price": 9,
+        "HOME_SIMPLE_REPORT": {
+          "name": "Simple Property EMF Report",
+          "price": 15,
+          "billing": "one_time",
+          "credits": 0,
+          "available": true
+        },
+        "HOME_MEASURE_MONTHLY": {
+          "name": "Measure My Property",
+          "price": 19,
+          "billing": "monthly",
+          "credits": 0,
+          "available": true
+        },
+        "HOME_DEEPER_ANALYSIS_FIRST": {
+          "name": "Deeper Understanding",
+          "price": 49,
+          "billing": "one_time",
+          "credits": 0,
+          "available": true
+        },
+        "HOME_DEEPER_ANALYSIS_REPEAT": {
+          "name": "Deeper Understanding – Repeat Analysis",
+          "price": 29,
           "billing": "one_time",
           "credits": 0,
           "available": true
         },
         "BUSINESS_SINGLE": {
           "name": "Single Report",
-          "price": 9,
+          "price": 19,
           "billing": "one_time",
           "credits": 1,
           "available": true
         },
         "BUSINESS_PRO": {
           "name": "Pro",
-          "price": 19,
+          "price": 39,
           "billing": "monthly",
-          "credits": 5,
+          "credits": 3,
           "available": true
         },
         "BUSINESS_PREMIUM": {
-          "name": "Premium",
-          "price": null,
+          "name": "Professional",
+          "price": 79,
           "billing": "monthly",
-          "credits": null,
-          "available": false
+          "credits": 10,
+          "available": true
         }
       }
     },
     "US": {
       "currency": "USD",
       "products": {
-        "HOME_FULL_REPORT": {
-          "name": "Full EMF Insight Report",
-          "price": 9,
+        "HOME_SIMPLE_REPORT": {
+          "name": "Simple Property EMF Report",
+          "price": 15,
+          "billing": "one_time",
+          "credits": 0,
+          "available": true
+        },
+        "HOME_MEASURE_MONTHLY": {
+          "name": "Measure My Property",
+          "price": 19,
+          "billing": "monthly",
+          "credits": 0,
+          "available": true
+        },
+        "HOME_DEEPER_ANALYSIS_FIRST": {
+          "name": "Deeper Understanding",
+          "price": 49,
+          "billing": "one_time",
+          "credits": 0,
+          "available": true
+        },
+        "HOME_DEEPER_ANALYSIS_REPEAT": {
+          "name": "Deeper Understanding – Repeat Analysis",
+          "price": 29,
           "billing": "one_time",
           "credits": 0,
           "available": true
         },
         "BUSINESS_SINGLE": {
           "name": "Single Report",
-          "price": 9,
+          "price": 19,
           "billing": "one_time",
           "credits": 1,
           "available": true
         },
         "BUSINESS_PRO": {
           "name": "Pro",
-          "price": 19,
+          "price": 39,
           "billing": "monthly",
-          "credits": 5,
+          "credits": 3,
           "available": true
         },
         "BUSINESS_PREMIUM": {
-          "name": "Premium",
-          "price": null,
+          "name": "Professional",
+          "price": 79,
           "billing": "monthly",
-          "credits": null,
-          "available": false
+          "credits": 10,
+          "available": true
         }
       }
     }

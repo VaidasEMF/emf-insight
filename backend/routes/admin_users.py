@@ -162,7 +162,46 @@ def get_admin_user(
         },
     ).mappings().all()
 
-        # -----------------------------------------------------
+    # -----------------------------------------------------
+    # PROFESSIONAL CONTACT POINT LEDGER
+    # -----------------------------------------------------
+
+    contact_points_ledger = db.execute(
+        text("""
+            SELECT
+                id,
+                transaction_type,
+                amount,
+                balance_after,
+                reference_type,
+                reference_id,
+                created_at
+            FROM professional_contact_point_ledger
+            WHERE user_id = :user_id
+            ORDER BY created_at DESC
+            LIMIT 100
+        """),
+        {
+            "user_id": str(user_id),
+        },
+    ).mappings().all()
+
+    # -----------------------------------------------------
+    # PROFESSIONAL CONTACT POINTS BALANCE
+    # -----------------------------------------------------
+
+    additional_contact_points = db.execute(
+        text("""
+            SELECT COALESCE(balance, 0)
+            FROM professional_contact_points
+            WHERE user_id = :user_id
+        """),
+        {
+            "user_id": str(user_id),
+        },
+    ).scalar() or 0
+
+    # -----------------------------------------------------
     # PROFESSIONAL DEMO
     # -----------------------------------------------------
 
@@ -209,6 +248,7 @@ def get_admin_user(
             "plan": user.plan,
             "role": user.role,
             "credits": user.credits,
+            "additional_contact_points": int(additional_contact_points),
             "is_admin": user.is_admin,
             "account_status": user.account_status,
             "access_expires_at": (
@@ -238,6 +278,11 @@ def get_admin_user(
         "credit_ledger": [
             dict(row)
             for row in credit_ledger
+        ],
+
+                "contact_points_ledger": [
+            dict(item)
+            for item in contact_points_ledger
         ],
     }
 
@@ -678,6 +723,130 @@ def adjust_admin_user_credits(
     return {
         "status": "ok",
         "user_id": user.id,
+        "amount": amount,
+        "balance": new_balance,
+    }
+
+    # =========================================================
+# ADD / REMOVE PROFESSIONAL CONTACT POINTS
+# =========================================================
+
+@router.post("/users/{user_id}/professional-contact-points")
+def adjust_professional_contact_points(
+    user_id: int,
+    body: dict,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    user = (
+        db.query(User)
+        .filter(User.id == user_id)
+        .first()
+    )
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found",
+        )
+
+    if user.role != "professional":
+        raise HTTPException(
+            status_code=400,
+            detail="Professional account required",
+        )
+
+    try:
+        amount = int(body.get("amount"))
+    except (TypeError, ValueError):
+        raise HTTPException(
+            status_code=400,
+            detail="Contact Point amount must be an integer",
+        )
+
+    if amount == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Contact Point amount cannot be zero",
+        )
+
+    db.execute(
+        text("""
+            INSERT INTO professional_contact_points (
+                user_id,
+                balance
+            )
+            VALUES (:user_id, 0)
+            ON CONFLICT (user_id) DO NOTHING
+        """),
+        {"user_id": str(user_id)},
+    )
+
+    current_balance = db.execute(
+        text("""
+            SELECT balance
+            FROM professional_contact_points
+            WHERE user_id = :user_id
+            FOR UPDATE
+        """),
+        {"user_id": str(user_id)},
+    ).scalar()
+
+    new_balance = int(current_balance or 0) + amount
+
+    if new_balance < 0:
+        db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="Contact Point balance cannot become negative",
+        )
+
+    db.execute(
+        text("""
+            UPDATE professional_contact_points
+            SET
+                balance = :balance,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE user_id = :user_id
+        """),
+        {
+            "user_id": str(user_id),
+            "balance": new_balance,
+        },
+    )
+
+    db.execute(
+        text("""
+            INSERT INTO professional_contact_point_ledger (
+                user_id,
+                transaction_type,
+                amount,
+                balance_after,
+                reference_type,
+                reference_id
+            )
+            VALUES (
+                :user_id,
+                'ADMIN_ADJUSTMENT',
+                :amount,
+                :balance_after,
+                'admin',
+                :admin_id
+            )
+        """),
+        {
+            "user_id": str(user_id),
+            "amount": amount,
+            "balance_after": new_balance,
+            "admin_id": str(current_user.id),
+        },
+    )
+
+    db.commit()
+
+    return {
+        "status": "ok",
+        "user_id": user_id,
         "amount": amount,
         "balance": new_balance,
     }

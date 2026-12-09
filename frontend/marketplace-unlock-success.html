@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace Unlock - EMF Insight</title>
+</head>
+
+<body>
+    <main>
+        <h1>Verifying your payment</h1>
+
+        <p id="paymentStatus">
+            Please wait while we verify your Stripe payment.
+        </p>
+    </main>
+
+    <script>
+        // ==================================================
+        // API CONFIGURATION
+        // ==================================================
+
+        const API =
+            window.location.hostname === "localhost" ||
+                window.location.hostname === "127.0.0.1"
+                ? "http://127.0.0.1:8000"
+                : "https://emf-insight.onrender.com";
+
+
+        // ==================================================
+        // STRIPE SESSION
+        // ==================================================
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const sessionId = params.get("session_id");
+
+
+        // ==================================================
+        // AUTHENTICATION
+        // ==================================================
+
+        const token = localStorage.getItem("token");
+
+
+        // ==================================================
+        // INITIAL VALIDATION
+        // ==================================================
+
+        const statusElement = document.getElementById(
+            "paymentStatus"
+        );
+
+        if (!sessionId) {
+            statusElement.textContent =
+                "Stripe payment session information is missing.";
+
+        } else if (!token) {
+            statusElement.textContent =
+                "Please sign in again to continue.";
+
+
+        } else {
+            verifyMarketplacePayment();
+        }
+
+
+        // ==================================================
+        // VERIFY MARKETPLACE PAYMENT
+        // ==================================================
+
+        async function verifyMarketplacePayment(attempt = 0) {
+            statusElement.textContent =
+                "Verifying your Stripe payment...";
+
+            try {
+                const response = await fetch(
+                    `${API}/marketplace/verify-unlock-payment`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            session_id: sessionId
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail || "Payment verification failed."
+                    );
+                }
+
+                if (data.status === "pending") {
+                    if (attempt >= 30) {
+                        statusElement.textContent =
+                            "Payment confirmation is taking longer than expected. Please try again later.";
+                        return;
+                    }
+
+                    statusElement.textContent =
+                        "Payment received. Waiting for confirmation...";
+
+                    setTimeout(() => {
+                        verifyMarketplacePayment(attempt + 1);
+                    }, 2000);
+
+                    return;
+                }
+
+                if (data.status === "verified") {
+                    statusElement.textContent =
+                        "Payment verified. Unlocking contact...";
+
+                    const unlockResponse = await fetch(
+                        `${API}/professional-requests/${encodeURIComponent(data.request_id)}/unlock-contact`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Authorization": `Bearer ${token}`
+                            }
+                        }
+                    );
+
+                    const unlockData = await unlockResponse.json();
+
+                    if (!unlockResponse.ok) {
+                        throw new Error(
+                            unlockData.detail || "Unable to unlock contact."
+                        );
+                    }
+
+                    if (unlockData.status !== "contact_unlocked") {
+                        throw new Error(
+                            "Contact unlock could not be confirmed."
+                        );
+                    }
+
+                    statusElement.textContent =
+                        "Contact unlocked successfully. Returning to Marketplace...";
+
+                    const returnParams = new URLSearchParams({
+                        marketplace_unlock: "completed",
+                        request_id: String(unlockData.request_id),
+                        project_id: String(data.project_id)
+                    });
+
+                    window.location.href =
+                        `index.html?${returnParams.toString()}`;
+
+                    return;
+                }
+
+                throw new Error(
+                    "Unexpected payment verification response."
+                );
+
+            } catch (error) {
+                console.error(
+                    "Marketplace payment verification error:",
+                    error
+                );
+
+                statusElement.textContent =
+                    error.message || "Unable to verify payment.";
+            }
+        }
+
+    </script>
+</body>
+
+</html>

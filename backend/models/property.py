@@ -4,6 +4,7 @@ from datetime import datetime
 from sqlalchemy import (
     Integer,
     String,
+    Float,
     ForeignKey,
     DateTime,
     func,
@@ -66,6 +67,16 @@ class Property(Base):
 
     city: Mapped[str | None] = mapped_column(
         String(100),
+        nullable=True,
+    )
+
+    city_center_latitude: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
+    city_center_longitude: Mapped[float | None] = mapped_column(
+        Float,
         nullable=True,
     )
 

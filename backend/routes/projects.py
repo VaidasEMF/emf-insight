@@ -22,6 +22,8 @@ from services.professional_assessment_access import (
     require_active_edit,
 )
 
+from services.geocoding import geocode_city_center
+
 from models.project_version import ProjectVersion
 
 from datetime import datetime, timezone
@@ -55,6 +57,140 @@ from models.measurement_cycle_data import MeasurementCycleData
 from sqlalchemy.orm.attributes import flag_modified
 
 router = APIRouter()
+
+def calculate_distance_km(lat1, lon1, lat2, lon2):
+    earth_radius_km = 6371.0
+
+    lat1_rad = math.radians(lat1)
+    lat2_rad = math.radians(lat2)
+
+    delta_lat = math.radians(lat2 - lat1)
+    delta_lon = math.radians(lon2 - lon1)
+
+    a = (
+        math.sin(delta_lat / 2) ** 2
+        + math.cos(lat1_rad)
+        * math.cos(lat2_rad)
+        * math.sin(delta_lon / 2) ** 2
+    )
+
+    c = 2 * math.atan2(
+        math.sqrt(a),
+        math.sqrt(1 - a),
+    )
+
+    return earth_radius_km * c
+
+# ==================================================
+# PROFESSIONAL HOME PROJECT DISCOVERY
+# ==================================================
+
+@router.get("/professional/home-projects/discover")
+def discover_home_projects(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+
+    if current_user.role != "professional":
+        raise HTTPException(
+            status_code=403,
+            detail="Professional account required.",
+        )
+
+    profile = db.execute(
+        text("""
+            SELECT id
+            FROM professional_profiles
+            WHERE user_id = :user_id
+        """),
+        {"user_id": str(current_user.id)},
+    ).mappings().first()
+
+    if not profile:
+        raise HTTPException(
+            status_code=404,
+            detail="Professional profile not found.",
+        )
+
+    service_areas = db.execute(
+        text("""
+            SELECT
+                center_latitude,
+                center_longitude,
+                radius_km
+            FROM professional_service_areas
+            WHERE professional_profile_id = :profile_id
+              AND center_latitude IS NOT NULL
+              AND center_longitude IS NOT NULL
+        """),
+        {"profile_id": profile["id"]},
+    ).mappings().all()
+
+    if not service_areas:
+        return []
+
+    projects = (
+        db.query(Project, Property)
+        .join(Property, Project.property_id == Property.id)
+        .filter(
+            Project.data["type"].as_string() == "home",
+            Property.city_center_latitude.isnot(None),
+            Property.city_center_longitude.isnot(None),
+        )
+        .all()
+    )
+
+    results = []
+
+    for project, property_record in projects:
+
+        matching_areas = []
+
+        for area in service_areas:
+
+            distance = calculate_distance_km(
+                area["center_latitude"],
+                area["center_longitude"],
+                property_record.city_center_latitude,
+                property_record.city_center_longitude,
+            )
+
+            if distance <= area["radius_km"]:
+                matching_areas.append({
+                    "distance_km": round(distance, 1),
+                    "radius_km": area["radius_km"],
+                })
+
+        if not matching_areas:
+            continue
+
+        project_data = project.data or {}
+        floors = project_data.get("floors") or []
+
+        floor_plan_available = any(
+            floor.get("activePlanVersionId")
+            or floor.get("image")
+            or floor.get("imageData")
+            for floor in floors
+        )
+
+        results.append({
+            "project_id": project.id,
+            "project_name": project.name,
+            "property_type": property_record.property_type,
+            "city": property_record.city,
+            "country": property_record.country,
+            "distance_km": min(
+                area["distance_km"] for area in matching_areas
+            ),
+            "floors_count": len(floors),
+            "floor_plan_available": floor_plan_available,
+            "workflow_type": (
+                project_data.get("homeWorkflow") or {}
+            ).get("type"),
+        })
+
+    return results
 
 # ==================================================
 # PROFESSIONAL DASHBOARD — MY ASSESSMENTS
@@ -504,6 +640,36 @@ def create_project(
                     property_record.property_reference = (
                         f"PROP-{created_year}-{property_record.id:06d}"
                     )
+
+                                # ======================================
+            # PROPERTY CITY CENTER COORDINATES
+            # ======================================
+
+            if (
+                property_record.city_center_latitude is None
+                or property_record.city_center_longitude is None
+            ):
+                country = property_record.country
+                city = property_record.city
+
+                if country and city:
+                    try:
+                        coordinates = geocode_city_center(
+                            country,
+                            city,
+                        )
+
+                        if coordinates:
+                            property_record.city_center_latitude = (
+                                coordinates["latitude"]
+                            )
+                            property_record.city_center_longitude = (
+                                coordinates["longitude"]
+                            )
+
+                    except Exception:
+                        # Geocoding failure must not block project creation
+                        pass
 
             # Link Home Project to its canonical Property
             project.property_id = property_record.id

@@ -263,6 +263,13 @@ async function saveProfessionalProfile(data) {
     return await response.json();
 }
 
+async function saveProfessionalServiceAreas() {
+
+    return await saveProfessionalProfile({
+        service_areas: professionalServiceAreas
+    });
+
+}
 
 // =====================================================
 // OPEN PROFESSIONAL PROFILE
@@ -1795,8 +1802,6 @@ async function saveProfessionalProfileForm() {
                 "professionalProfilePostalCode"
             ).value.trim(),
 
-        service_areas:
-            professionalServiceAreas
 
     };
 
@@ -1848,7 +1853,40 @@ async function saveProfessionalProfileForm() {
     }
 }
 
+async function saveProfessionalServiceAreasForm() {
 
+    const status = document.getElementById(
+        "professionalServiceAreasStatus"
+    );
+
+    if (status) {
+        status.textContent = "Saving...";
+    }
+
+    try {
+
+        await saveProfessionalServiceAreas();
+
+        if (status) {
+            status.textContent = "Service Areas saved.";
+        }
+
+        closeProfessionalServiceAreas();
+
+    } catch (error) {
+
+        console.error(
+            "Service Areas save error:",
+            error
+        );
+
+        if (status) {
+            status.textContent =
+                "Unable to save Service Areas.";
+        }
+
+    }
+}
 
 // =====================================================
 // HOME PROFILE COMPLETION
@@ -2104,6 +2142,78 @@ function closeProfessionalProfile() {
     }
 }
 
+// =====================================================
+// SERVICE AREAS POPUP
+// =====================================================
+async function openProfessionalServiceAreas() {
+
+    const modal = document.getElementById(
+        "professionalServiceAreasModal"
+    );
+
+    const status = document.getElementById(
+        "professionalServiceAreasStatus"
+    );
+
+    if (!modal) {
+        console.error(
+            "Professional Service Areas modal not found"
+        );
+        return;
+    }
+
+    modal.style.display = "flex";
+
+    if (status) {
+        status.textContent = "Loading Service Areas...";
+    }
+
+    try {
+
+        const profile = await loadProfessionalProfile();
+
+        professionalServiceAreas =
+            Array.isArray(profile.service_areas)
+                ? profile.service_areas.map((area) => ({
+                    id: area.id,
+                    country: area.country || "",
+                    region: area.region || "",
+                    city: area.city || "",
+                    postal_code: area.postal_code || ""
+                }))
+                : [];
+
+        initializeProfessionalServiceAreas();
+
+        if (status) {
+            status.textContent = "";
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Service Areas load error:",
+            error
+        );
+
+        if (status) {
+            status.textContent =
+                "Unable to load Service Areas.";
+        }
+
+    }
+}
+
+function closeProfessionalServiceAreas() {
+
+    const modal = document.getElementById(
+        "professionalServiceAreasModal"
+    );
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+}
 
 // =====================================================
 // EXPOSE FUNCTIONS FOR INLINE HTML HANDLERS
@@ -2118,5 +2228,14 @@ window.closeProfessionalProfile =
 window.saveProfessionalProfileForm =
     saveProfessionalProfileForm;
 
+window.saveProfessionalServiceAreasForm =
+    saveProfessionalServiceAreasForm;
+
 window.startHomeProfileCompletion =
     startHomeProfileCompletion;
+
+window.openProfessionalServiceAreas =
+    openProfessionalServiceAreas;
+
+window.closeProfessionalServiceAreas =
+    closeProfessionalServiceAreas;

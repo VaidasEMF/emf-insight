@@ -367,11 +367,34 @@ async function setAppMode(
         return;
     }
 
+    const assessmentContext = (() => {
+        try {
+            return JSON.parse(
+                sessionStorage.getItem("professionalAssessmentContext") || "null"
+            );
+        } catch (error) {
+            return null;
+        }
+    })();
+
+    const assessmentCanvasProjectId =
+        window.professionalAssessmentCanvasProject?.project_id ??
+        window.professionalAssessmentCanvasProject?.projectId ??
+        null;
+
     const isProfessionalAssessment =
         mode === "business" &&
         sessionStorage.getItem("requestedWorkspace") ===
         "professional-assessment" &&
-        !!sessionStorage.getItem("professionalAssessmentContext");
+        !!assessmentContext &&
+        assessmentContext.assessmentId != null &&
+        assessmentCanvasProjectId != null &&
+        String(
+            window.professionalAssessmentCanvasProject?.assessmentDatabaseId ??
+            window.professionalAssessmentCanvasProject?.assessmentId ??
+            ""
+        ) === String(assessmentContext.assessmentId);
+
     // ==================================================
     // PREVIOUS STATE
     // ==================================================
@@ -438,6 +461,14 @@ async function setAppMode(
     // SET MODE
     // ==================================================
     window.AppMode.current = mode;
+
+    // Always close Professional Settings when switching workspace mode.
+    const professionalSettings =
+        document.getElementById("professionalSettings");
+
+    if (professionalSettings) {
+        professionalSettings.style.display = "none";
+    }
 
     // UPDATE CURRENT WORKSPACE LABEL
     const currentModeElement =
@@ -4908,11 +4939,29 @@ function updateWorkspaceUI(options = {}) {
     }
 
     // END MY_WELLNESS_DASHBOARD_LAYOUT_FIX
+    const activeProjectId =
+        activeProject?.project_id ??
+        activeProject?.projectId ??
+        activeProject?.id ??
+        null;
+
+    const assessmentCanvasProjectId =
+        window.professionalAssessmentCanvasProject?.project_id ??
+        window.professionalAssessmentCanvasProject?.projectId ??
+        window.professionalAssessmentCanvasProject?.id ??
+        null;
+
+    const isActiveAssessmentProject =
+        activeProjectId != null &&
+        assessmentCanvasProjectId != null &&
+        String(activeProjectId) === String(assessmentCanvasProjectId);
+
     const isProfessionalAssessmentView =
         mode === "business" &&
         sessionStorage.getItem("requestedWorkspace") ===
         "professional-assessment" &&
-        !!sessionStorage.getItem("professionalAssessmentContext");
+        !!sessionStorage.getItem("professionalAssessmentContext") &&
+        isActiveAssessmentProject;
 
     const isFrozenProfessionalProject =
         mode === "business" &&
@@ -4962,12 +5011,24 @@ function updateWorkspaceUI(options = {}) {
     // PROFESSIONAL ASSESSMENT SIDEBAR VISIBILITY
     const professionalAssessmentMenu =
         document.getElementById("professionalAssessmentSidebarMenu");
-    professionalAssessmentMenu.style.display =
-        (isProfessionalAssessmentView && isDemo)
-            ? "none"
-            : (isProfessionalAssessmentView || isFrozenProfessionalProject)
-                ? "block"
-                : "none";
+
+    const isProfessionalDashboard =
+        mode === "business" &&
+        role === "professional" &&
+        options.forceProfessionalDashboard === true &&
+        !isBusinessDemo &&
+        !isProfessionalAssessmentView;
+
+    if (professionalAssessmentMenu) {
+        professionalAssessmentMenu.style.display =
+            isProfessionalDashboard
+                ? "none"
+                : (isProfessionalAssessmentView && isDemo)
+                    ? "none"
+                    : (isProfessionalAssessmentView || isFrozenProfessionalProject)
+                        ? "block"
+                        : "none";
+    }
 
     // FROZEN PROFESSIONAL PROJECT — LIMIT SIDEBAR ACTIONS
     const professionalNewAssessmentBtn =

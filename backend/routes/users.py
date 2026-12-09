@@ -17,8 +17,9 @@ import uuid
 
 from fastapi import UploadFile
 from fastapi import File
-from sqlalchemy import text
+from sqlalchemy import text, func
 from sqlalchemy.orm import Session
+from models.report import Report
 from models.user import User
 from auth.passwords import (
     hash_password,
@@ -32,6 +33,7 @@ from services.user_deletion import delete_user_data
 from models.notification import Notification
 from services.notification_service import create_notification
 
+from models.project import Project
 
 # =====================
 # ME
@@ -79,6 +81,7 @@ def me(
     assessments_used = 0
     contact_opportunity_limit = 0
     contact_opportunities_used = 0
+    contact_points_balance = 0
 
     # -----------------------------------------------
     # PROFESSIONAL ENTITLEMENTS
@@ -116,6 +119,19 @@ def me(
             contact_opportunities_used = int(
                 entitlement["contact_opportunities_used"] or 0
             )
+
+        contact_points_balance = db.execute(
+            text("""
+                SELECT balance
+                FROM professional_contact_points
+                WHERE user_id = :user_id
+            """),
+            {
+                "user_id": str(current_user.id)
+            },
+        ).scalar() or 0
+
+        contact_points_balance = int(contact_points_balance)
 
     except Exception as e:
         print("Failed to load professional entitlements:", e)
@@ -502,11 +518,46 @@ LIMIT 1
     # Do NOT fall back to the old `home_entitlements` table.
     # The entitlement is project-scoped.
 
+    # -----------------------------------------------
+    # PROFESSIONAL DASHBOARD — REPORTS & PROJECTS
+    # -----------------------------------------------
 
+    from sqlalchemy import func
+    from datetime import datetime
+
+    current_month_start = datetime.utcnow().replace(
+        day=1,
+        hour=0,
+        minute=0,
+        second=0,
+        microsecond=0,
+    )
+
+    reports_used = (
+        db.query(func.count(Report.id))
+        .join(Project, Report.project_id == Project.id)
+        .filter(
+            Project.user_id == current_user.id,
+            Report.workspace == "business",
+            Report.preview == 0,
+            Report.created_at >= current_month_start,
+        )
+        .scalar()
+        or 0
+    )
+
+    total_business_projects = (
+        db.query(func.count(Project.id))
+        .filter(
+            Project.user_id == current_user.id,
+        )
+        .scalar()
+        or 0
+    )
     return {
         "id": current_user.id,
         "email": current_user.email,
-
+        "account_status": current_user.account_status,
         "first_name": current_user.first_name,
         "last_name": current_user.last_name,
         "phone": current_user.phone,
@@ -544,7 +595,10 @@ LIMIT 1
         "assessment_limit": assessment_limit,
         "assessments_used": assessments_used,
         "contact_opportunity_limit": contact_opportunity_limit,
+        "contact_points_balance": contact_points_balance,
         "contact_opportunities_used": contact_opportunities_used,
+        "reports_used": reports_used,
+        "total_business_projects": total_business_projects,
         "plan": current_user.plan,
         "role": current_user.role,
         "is_admin": current_user.is_admin,

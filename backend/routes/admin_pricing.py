@@ -36,6 +36,15 @@ def require_admin(
 
     return current_user
 
+def reject_pricing_database_write():
+    raise HTTPException(
+        status_code=409,
+        detail=(
+            "Pricing is managed through backend/config/pricing.json. "
+            "Direct database changes are disabled."
+        ),
+    )
+
 
 # ============================================================
 # SCHEMAS
@@ -92,6 +101,8 @@ def create_admin_pricing(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin),
 ):
+
+    reject_pricing_database_write()
 
     # Normalize identifiers
     region = data.region.strip().upper()
@@ -177,6 +188,7 @@ def update_admin_pricing(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin),
 ):
+    reject_pricing_database_write()
 
     pricing = (
         db.query(Pricing)
@@ -247,6 +259,7 @@ def delete_admin_pricing(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin),
 ):
+    reject_pricing_database_write()
     pricing = (
         db.query(Pricing)
         .filter(Pricing.id == pricing_id)

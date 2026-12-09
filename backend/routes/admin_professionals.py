@@ -513,6 +513,40 @@ def set_user_role(
 
     user.role = role
 
+    if role == "professional":
+        profile_exists = db.execute(
+            text("""
+                SELECT id
+                FROM professional_profiles
+                WHERE user_id = :user_id
+            """),
+            {"user_id": str(user.id)},
+        ).first()
+
+        if not profile_exists:
+            db.execute(
+                text("""
+                    INSERT INTO professional_profiles (
+                        user_id,
+                        first_name,
+                        last_name,
+                        professional_email
+                    )
+                    VALUES (
+                        :user_id,
+                        :first_name,
+                        :last_name,
+                        :professional_email
+                    )
+                """),
+                {
+                    "user_id": str(user.id),
+                    "first_name": user.first_name,
+                    "last_name": user.last_name,
+                    "professional_email": user.email,
+                },
+            )
+
     db.commit()
     db.refresh(user)
 

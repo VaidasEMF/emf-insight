@@ -1,5 +1,6 @@
 import os
-
+import json
+from pathlib import Path
 from sqlalchemy import text
 
 from .database import engine
@@ -21,6 +22,130 @@ from models.home_deeper_analysis import HomeDeeperAnalysis
 from models.measurement_cycle import MeasurementCycle
 from models.measurement_cycle_floor import MeasurementCycleFloor
 from models.measurement_cycle_data import MeasurementCycleData
+
+def sync_pricing_from_config(connection):
+    """
+    Synchronize the pricing database table from pricing.json.
+    The JSON file is the single source of truth.
+    """
+
+    config_path = (
+        Path(__file__).resolve().parent.parent
+        / "config"
+        / "pricing.json"
+    )
+
+    with config_path.open("r", encoding="utf-8") as file:
+        config = json.load(file)
+
+    regions = config.get("regions")
+
+    if not isinstance(regions, dict) or not regions:
+        raise ValueError("Invalid pricing.json: missing regions")
+
+    # Deactivate all existing products.
+    # Products present in JSON will be reactivated below.
+    connection.execute(
+        text("""
+            UPDATE pricing
+            SET available = FALSE
+        """)
+    )
+
+    for region, region_data in regions.items():
+
+        currency = region_data.get("currency")
+        products = region_data.get("products")
+
+        if not currency or not isinstance(products, dict):
+            raise ValueError(
+                f"Invalid pricing configuration for region: {region}"
+            )
+
+        for product_key, product in products.items():
+
+            required_fields = (
+                "name",
+                "price",
+                "billing",
+                "credits",
+                "available",
+            )
+
+            if not all(field in product for field in required_fields):
+                raise ValueError(
+                    f"Invalid pricing product: {region}/{product_key}"
+                )
+
+            params = {
+                "region": region,
+                "currency": currency,
+                "product_key": product_key,
+                "name": product["name"],
+                "price": product["price"],
+                "billing": product["billing"],
+                "credits": product["credits"],
+                "available": product["available"],
+            }
+
+            existing = connection.execute(
+                text("""
+                    SELECT id
+                    FROM pricing
+                    WHERE region = :region
+                      AND currency = :currency
+                      AND product_key = :product_key
+                    ORDER BY id
+                    LIMIT 1
+                """),
+                params,
+            ).first()
+
+            if existing:
+
+                connection.execute(
+                    text("""
+                        UPDATE pricing
+                        SET
+                            name = :name,
+                            price = :price,
+                            billing = :billing,
+                            credits = :credits,
+                            available = :available
+                        WHERE region = :region
+                          AND currency = :currency
+                          AND product_key = :product_key
+                    """),
+                    params,
+                )
+
+            else:
+
+                connection.execute(
+                    text("""
+                        INSERT INTO pricing (
+                            region,
+                            currency,
+                            product_key,
+                            name,
+                            price,
+                            billing,
+                            credits,
+                            available
+                        )
+                        VALUES (
+                            :region,
+                            :currency,
+                            :product_key,
+                            :name,
+                            :price,
+                            :billing,
+                            :credits,
+                            :available
+                        )
+                    """),
+                    params,
+                )
 
 def init_db():
 
@@ -62,6 +187,16 @@ def init_db():
             connection.execute(text("""
                 ALTER TABLE properties
                 ADD COLUMN IF NOT EXISTS unit VARCHAR(100)
+            """))
+
+            connection.execute(text("""
+                ALTER TABLE properties
+                ADD COLUMN IF NOT EXISTS city_center_latitude DOUBLE PRECISION
+            """))
+
+            connection.execute(text("""
+                ALTER TABLE properties
+                ADD COLUMN IF NOT EXISTS city_center_longitude DOUBLE PRECISION
             """))
 
     if engine.dialect.name == "postgresql":
@@ -428,6 +563,11 @@ def init_db():
                 ADD COLUMN IF NOT EXISTS requested_service VARCHAR(100)
             """))
 
+            connection.execute(text("""
+                ALTER TABLE professional_requests
+                ADD COLUMN IF NOT EXISTS property_id INTEGER
+            """))
+
             connection.execute(
                 text(
                     """
@@ -463,10 +603,37 @@ def init_db():
                         region VARCHAR(100),
                         city VARCHAR(100),
                         postal_code VARCHAR(30),
+                        center_latitude DOUBLE PRECISION,
+                        center_longitude DOUBLE PRECISION,
+                        radius_km DOUBLE PRECISION NOT NULL DEFAULT 100,
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                     )
                     """
                 )
+            )
+
+            # PROFESSIONAL SERVICE AREAS — GEOGRAPHIC FIELDS
+
+            connection.execute(
+                text("""
+                    ALTER TABLE professional_service_areas
+                    ADD COLUMN IF NOT EXISTS center_latitude DOUBLE PRECISION
+                """)
+            )
+
+            connection.execute(
+                text("""
+                    ALTER TABLE professional_service_areas
+                    ADD COLUMN IF NOT EXISTS center_longitude DOUBLE PRECISION
+                """)
+            )
+
+            connection.execute(
+                text("""
+                    ALTER TABLE professional_service_areas
+                    ADD COLUMN IF NOT EXISTS radius_km DOUBLE PRECISION
+                    NOT NULL DEFAULT 100
+                """)
             )
 
             # =====================
@@ -536,6 +703,15 @@ def init_db():
                 )
             )
 
+            connection.execute(
+                text(
+                    """
+                    ALTER TABLE professional_profiles
+                    ADD COLUMN IF NOT EXISTS distance_unit VARCHAR(5)
+                    NOT NULL DEFAULT 'km'
+                    """
+                )
+            )
             connection.execute(
                 text(
                     """
@@ -909,360 +1085,11 @@ def init_db():
                     """
                 )
             )
+            # ==========================================
+            # SYNC PRICING FROM JSON CONFIGURATION
+            # ==========================================
 
-            pricing_count = connection.execute(
-                text(
-                    """
-                    SELECT COUNT(*)
-                    FROM pricing
-                    """
-                )
-            ).scalar()
-
-            if pricing_count == 0:
-
-                connection.execute(
-                    text(
-                        """
-                        INSERT INTO pricing
-                            (
-                                region,
-                                currency,
-                                product_key,
-                                name,
-                                price,
-                                billing,
-                                credits,
-                                available
-                            )
-                        VALUES
-                            (
-                                'EU',
-                                'EUR',
-                                'HOME_FULL_REPORT',
-                                'Full EMF Insight Report',
-                                9,
-                                'one_time',
-                                0,
-                                TRUE
-                            ),
-                            (
-                                'EU',
-                                'EUR',
-                                'BUSINESS_SINGLE',
-                                'Single Report',
-                                9,
-                                'one_time',
-                                1,
-                                TRUE
-                            ),
-                            (
-                                'EU',
-                                'EUR',
-                                'BUSINESS_PRO',
-                                'Pro',
-                                39,
-                                'monthly',
-                                5,
-                                TRUE
-                            ),
-
-                            (
-                                'EU',
-                                'EUR',
-                                'PROFESSIONAL',
-                                'Professional',
-                                79,
-                                'monthly',
-                                25,
-                                TRUE
-                            ),
-                            (
-                                'US',
-                                'USD',
-                                'HOME_FULL_REPORT',
-                                'Full EMF Insight Report',
-                                9,
-                                'one_time',
-                                0,
-                                TRUE
-                            ),
-                            (
-                                'US',
-                                'USD',
-                                'BUSINESS_SINGLE',
-                                'Single Report',
-                                9,
-                                'one_time',
-                                1,
-                                TRUE
-                            ),
-                            (
-                                'US',
-                                'USD',
-                                'BUSINESS_PRO',
-                                'Pro',
-                                39,
-                                'monthly',
-                                5,
-                                TRUE
-                            ),
-
-                            (
-                                'US',
-                                'USD',
-                                'PROFESSIONAL',
-                                'Professional',
-                                79,
-                                'monthly',
-                                25,
-                                TRUE
-                            )
-                        """
-                    )
-                )
-
-            # Ensure Home Simple Report pricing exists for both regions.
-            connection.execute(
-                text(
-                    """
-                    INSERT INTO pricing
-                        (
-                            region,
-                            currency,
-                            product_key,
-                            name,
-                            price,
-                            billing,
-                            credits,
-                            available
-                        )
-                    SELECT
-                        'EU',
-                        'EUR',
-                        'HOME_SIMPLE_REPORT',
-                        'Simple Property EMF Report',
-                        15,
-                        'one_time',
-                        0,
-                        TRUE
-                    WHERE NOT EXISTS (
-                        SELECT 1
-                        FROM pricing
-                        WHERE region = 'EU'
-                          AND currency = 'EUR'
-                          AND product_key = 'HOME_SIMPLE_REPORT'
-                    )
-                    """
-                )
-            )
-
-            connection.execute(
-                text(
-                    """
-                    INSERT INTO pricing
-                        (
-                            region,
-                            currency,
-                            product_key,
-                            name,
-                            price,
-                            billing,
-                            credits,
-                            available
-                        )
-                    SELECT
-                        'US',
-                        'USD',
-                        'HOME_SIMPLE_REPORT',
-                        'Simple Property EMF Report',
-                        15,
-                        'one_time',
-                        0,
-                        TRUE
-                    WHERE NOT EXISTS (
-                        SELECT 1
-                        FROM pricing
-                        WHERE region = 'US'
-                          AND currency = 'USD'
-                          AND product_key = 'HOME_SIMPLE_REPORT'
-                    )
-                    """
-                )
-            )
-
-            # Ensure Home Measure Monthly pricing exists for both regions.
-            connection.execute(
-                text(
-                    """
-                    INSERT INTO pricing
-                        (
-                            region,
-                            currency,
-                            product_key,
-                            name,
-                            price,
-                            billing,
-                            credits,
-                            available
-                        )
-                    SELECT
-                        'EU',
-                        'EUR',
-                        'HOME_MEASURE_MONTHLY',
-                        'Measure My Property',
-                        19,
-                        'monthly',
-                        0,
-                        TRUE
-                    WHERE NOT EXISTS (
-                        SELECT 1
-                        FROM pricing
-                        WHERE region = 'EU'
-                          AND currency = 'EUR'
-                          AND product_key = 'HOME_MEASURE_MONTHLY'
-                    )
-                    """
-                )
-            )
-
-            connection.execute(
-                text(
-                    """
-                    INSERT INTO pricing
-                        (
-                            region,
-                            currency,
-                            product_key,
-                            name,
-                            price,
-                            billing,
-                            credits,
-                            available
-                        )
-                    SELECT
-                        'US',
-                        'USD',
-                        'HOME_MEASURE_MONTHLY',
-                        'Measure My Property',
-                        19,
-                        'monthly',
-                        0,
-                        TRUE
-                    WHERE NOT EXISTS (
-                        SELECT 1
-                        FROM pricing
-                        WHERE region = 'US'
-                          AND currency = 'USD'
-                          AND product_key = 'HOME_MEASURE_MONTHLY'
-                    )
-                    """
-                )
-            )
-
-            connection.execute(
-                text(
-                    """
-                    INSERT INTO pricing
-                        (
-                            region,
-                            currency,
-                            product_key,
-                            name,
-                            price,
-                            billing,
-                            credits,
-                            available
-                        )
-                    SELECT
-                        'US',
-                        'USD',
-                        'HOME_DEEPER_ANALYSIS_FIRST',
-                        'Deeper Understanding',
-                        49,
-                        'one_time',
-                        0,
-                        TRUE
-                    WHERE NOT EXISTS (
-                        SELECT 1
-                        FROM pricing
-                        WHERE region = 'US'
-                          AND currency = 'USD'
-                          AND product_key = 'HOME_DEEPER_ANALYSIS_FIRST'
-                    )
-                    """
-                )
-            )
-
-            connection.execute(
-                text(
-                    """
-                    INSERT INTO pricing
-                        (
-                            region,
-                            currency,
-                            product_key,
-                            name,
-                            price,
-                            billing,
-                            credits,
-                            available
-                        )
-                    SELECT
-                        'EU',
-                        'EUR',
-                        'HOME_DEEPER_ANALYSIS_FIRST',
-                        'Deeper Understanding',
-                        49,
-                        'one_time',
-                        0,
-                        TRUE
-                    WHERE NOT EXISTS (
-                        SELECT 1
-                        FROM pricing
-                        WHERE region = 'EU'
-                          AND currency = 'EUR'
-                          AND product_key = 'HOME_DEEPER_ANALYSIS_FIRST'
-                    )
-                    """
-                )
-            )
-
-
-            connection.execute(
-                text(
-                    """
-                    INSERT INTO pricing
-                        (
-                            region,
-                            currency,
-                            product_key,
-                            name,
-                            price,
-                            billing,
-                            credits,
-                            available
-                        )
-                    SELECT
-                        'EU',
-                        'EUR',
-                        'HOME_DEEPER_ANALYSIS_REPEAT',
-                        'Deeper Understanding – Repeat Analysis',
-                        29,
-                        'one_time',
-                        0,
-                        TRUE
-                    WHERE NOT EXISTS (
-                        SELECT 1
-                        FROM pricing
-                        WHERE region = 'EU'
-                          AND currency = 'EUR'
-                          AND product_key = 'HOME_DEEPER_ANALYSIS_REPEAT'
-                    )
-                    """
-                )
-            )
-
+            sync_pricing_from_config(connection)
 
             # ==========================================
             # BACKFILL PROPERTY REFERENCE NUMBERS

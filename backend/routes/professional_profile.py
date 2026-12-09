@@ -1,11 +1,16 @@
 from fastapi import APIRouter, Depends, HTTPException
+
+from typing import Literal
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+import httpx
 
 from db.database import SessionLocal
 from models.user import User
 from routes.auth import get_current_user
+
+from services.geocoding import geocode_city_center
 
 
 router = APIRouter(
@@ -33,6 +38,7 @@ class ProfessionalProfileUpdate(BaseModel):
     country: str | None = None
     city: str | None = None
     postal_code: str | None = None
+    distance_unit: Literal["km", "mi"] | None = None
     service_areas: list[dict] | None = None
 
 
@@ -60,6 +66,7 @@ def get_professional_profile(
                 professional_phone,
                 phone_country_code,
                 country_code,
+                distance_unit,
                 country,
                 city,
                 postal_code,
@@ -87,7 +94,10 @@ def get_professional_profile(
                 country,
                 region,
                 city,
-                postal_code
+                postal_code,
+                center_latitude,
+                center_longitude,
+                radius_km
             FROM professional_service_areas
             WHERE professional_profile_id = :profile_id
             ORDER BY id
@@ -182,6 +192,7 @@ def update_professional_profile(
         "country",
         "city",
         "postal_code",
+        "distance_unit",
     }
 
     fields = {
@@ -238,6 +249,32 @@ def update_professional_profile(
                     detail="Service area must include region, city, or postal code",
                 )
 
+            print(
+                "SERVICE AREA GEOCODING:",
+                country,
+                city,
+                flush=True,
+            )
+            coordinates = None
+
+            if city:
+                try:
+                    coordinates = geocode_city_center(
+                        country,
+                        city,
+                    )
+                except httpx.HTTPError:
+                    raise HTTPException(
+                        status_code=502,
+                        detail=f"Could not geocode service area city: {city}",
+                    )
+
+                if not coordinates:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Could not find coordinates for city: {city}",
+                    )
+
             db.execute(
                 text(
                     """
@@ -246,14 +283,20 @@ def update_professional_profile(
                         country,
                         region,
                         city,
-                        postal_code
+                        postal_code,
+                        center_latitude,
+                        center_longitude,
+                        radius_km
                     )
                     VALUES (
                         :profile_id,
                         :country,
                         :region,
                         :city,
-                        :postal_code
+                        :postal_code,
+                        :latitude,
+                        :longitude,
+                        100
                     )
                     """
                 ),
@@ -263,6 +306,8 @@ def update_professional_profile(
                     "region": region,
                     "city": city,
                     "postal_code": postal_code,
+                    "latitude": coordinates["latitude"] if coordinates else None,
+                    "longitude": coordinates["longitude"] if coordinates else None,
                 },
             )
 
@@ -297,6 +342,7 @@ def request_professional_verification(
                 country,
                 city,
                 postal_code,
+                distance_unit,
                 verification_status
             FROM professional_profiles
             WHERE user_id = :user_id

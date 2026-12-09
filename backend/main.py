@@ -1,7 +1,8 @@
-# =====================
+﻿# =====================
 # IMPORTS
 # =====================
 
+from importlib.metadata import metadata
 import os
 import uuid
 import traceback
@@ -276,8 +277,8 @@ STRIPE_ALLOWED_PLANS = {
 
     "home_simple_report": "Simple Property EMF Report",
     "home_measure_monthly": "EMF Self-Assessment",
-    "home_deeper_first": "Deeper EMF Analysis – First Assessment",
-    "home_deeper_repeat": "Deeper EMF Analysis – Follow-up Assessment",
+    "home_deeper_first": "Deeper EMF Analysis â€“ First Assessment",
+    "home_deeper_repeat": "Deeper EMF Analysis â€“ Follow-up Assessment",
 }
 
 STRIPE_APP_URL = os.getenv("APP_BASE_URL", "https://app.emfinsight.com").rstrip("/")
@@ -473,6 +474,44 @@ def _ensure_professional_contact_points_tables(db):
         )
     """))
 
+    db.execute(text("""
+        ALTER TABLE professional_contact_point_ledger
+        ADD COLUMN IF NOT EXISTS request_id INTEGER
+    """))
+
+    db.execute(text("""
+        ALTER TABLE professional_contact_point_ledger
+        ADD COLUMN IF NOT EXISTS project_id VARCHAR(255)
+    """))
+
+    db.execute(text("""
+        CREATE TABLE IF NOT EXISTS marketplace_checkout_reservations (
+            id SERIAL PRIMARY KEY,
+            user_id VARCHAR(255) NOT NULL,
+            request_id INTEGER NOT NULL,
+            project_id VARCHAR(255) NOT NULL,
+            stripe_session_id VARCHAR(255),
+            status VARCHAR(30) NOT NULL DEFAULT 'pending',
+            expires_at TIMESTAMP NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """))
+
+    db.execute(text("""
+        CREATE UNIQUE INDEX IF NOT EXISTS
+        uq_marketplace_pending_checkout_request
+        ON marketplace_checkout_reservations (user_id, request_id)
+        WHERE status = 'pending'
+    """))
+
+    db.execute(text("""
+        CREATE UNIQUE INDEX IF NOT EXISTS
+        uq_marketplace_contact_purchase_session
+        ON professional_contact_point_ledger (reference_id)
+        WHERE reference_type = 'marketplace_checkout'
+          AND transaction_type = 'PURCHASE'
+    """))
+
     db.execute(
         text("""
             CREATE TABLE IF NOT EXISTS professional_request_contact_feedback (
@@ -517,6 +556,39 @@ def _ensure_professional_contact_points_tables(db):
         )
         ON CONFLICT (setting_key) DO NOTHING
     """))
+
+
+def _ensure_professional_home_project_access_table(db):
+    db.execute(text("""
+        CREATE TABLE IF NOT EXISTS professional_home_project_access (
+            id SERIAL PRIMARY KEY,
+
+            project_id INTEGER NOT NULL
+                REFERENCES projects(id),
+
+            professional_user_id VARCHAR(255) NOT NULL,
+
+            assessment_id INTEGER UNIQUE
+                REFERENCES assessments(id),
+
+            unlocked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            expires_at TIMESTAMP NOT NULL,
+            duration_days INTEGER NOT NULL,
+
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """))
+
+    db.execute(text("""
+        CREATE INDEX IF NOT EXISTS
+        idx_prof_home_project_access_lookup
+        ON professional_home_project_access (
+            project_id,
+            professional_user_id,
+            expires_at
+        )
+    """))
+
 
 
 def _ensure_professional_entitlements_table(db):
@@ -648,6 +720,7 @@ db = SessionLocal()
 try:
     _ensure_user_admin_fields(db)
     _ensure_professional_contact_points_tables(db)
+    _ensure_professional_home_project_access_table(db)
     _ensure_professional_entitlements_table(db)
     db.commit()
 finally:
@@ -666,7 +739,17 @@ def create_checkout(
         currency = str(body.get("currency") or "EUR").upper()
         project_id = body.get("project_id")
 
-        if plan not in STRIPE_ALLOWED_PLANS:
+        marketplace_unlock = body.get("marketplace_unlock")
+        marketplace_request_id = (
+            body.get("request_id")
+            if marketplace_unlock
+            else None
+        )
+
+        if (
+            plan not in STRIPE_ALLOWED_PLANS
+            or plan == "home_full_report"
+        ):
             raise HTTPException(
                 400,
                 "Invalid or unavailable plan",
@@ -892,7 +975,105 @@ def create_checkout(
                 )
 
         repeat_reservation_id = None
+        simple_report_reservation_id = None
+
+        repeat_reservation_id = None
         repeat_measurement_cycle_id = None
+
+        if plan == "home_simple_report":
+
+            # --------------------------------------------------
+            # 1. Prevent duplicate successful purchases.
+            # --------------------------------------------------
+
+            completed_purchase_exists = db.execute(
+                text("""
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM home_wellness_transactions
+                        WHERE user_id = :user_id
+                          AND project_id = :project_id
+                          AND product_key = 'home_simple_report'
+                          AND status = 'completed'
+                    )
+                """),
+                {
+                    "user_id": str(current_user.id),
+                    "project_id": str(project_id),
+                },
+            ).scalar()
+
+            if completed_purchase_exists:
+                raise HTTPException(
+                    409,
+                    "Simple Property EMF Report has already been purchased for this project.",
+                )
+
+            # --------------------------------------------------
+            # 2. Expire old pending reservations.
+            # --------------------------------------------------
+
+            db.execute(
+                text("""
+                    UPDATE home_simple_report_checkout_reservations
+                    SET status = 'expired'
+                    WHERE user_id = :user_id
+                      AND project_id = :project_id
+                      AND status = 'pending'
+                      AND expires_at <= CURRENT_TIMESTAMP
+                """),
+                {
+                    "user_id": str(current_user.id),
+                    "project_id": int(project_id),
+                },
+            )
+
+            # --------------------------------------------------
+            # 3. Create a new 30-minute reservation.
+            # --------------------------------------------------
+
+            reservation_expires_at = (
+                datetime.now(timezone.utc)
+                + timedelta(minutes=30)
+            )
+
+            reservation_result = db.execute(
+                text("""
+                    INSERT INTO home_simple_report_checkout_reservations (
+                        user_id,
+                        project_id,
+                        status,
+                        expires_at
+                    )
+                    VALUES (
+                        :user_id,
+                        :project_id,
+                        'pending',
+                        :expires_at
+                    )
+                    ON CONFLICT (user_id, project_id)
+                    WHERE status = 'pending'
+                    DO NOTHING
+                    RETURNING id
+                """),
+                {
+                    "user_id": str(current_user.id),
+                    "project_id": int(project_id),
+                    "expires_at": reservation_expires_at,
+                },
+            ).scalar()
+
+            if not reservation_result:
+                db.rollback()
+                raise HTTPException(
+                    409,
+                    "A Simple Property EMF Report checkout is already pending for this project.",
+                )
+
+            simple_report_reservation_id = reservation_result
+
+            # Commit reservation before contacting Stripe.
+            db.commit()
 
         if plan == "home_deeper_repeat":
 
@@ -1219,6 +1400,277 @@ def create_checkout(
 
             # Commit the reservation before contacting Stripe.
             db.commit()
+
+        # Marketplace contact unlock checkout validation.
+        if marketplace_unlock:
+            if plan != "single":
+                raise HTTPException(
+                    400,
+                    "Marketplace unlock requires the Single plan",
+                )
+
+            if getattr(current_user, "role", None) != "professional":
+                raise HTTPException(
+                    403,
+                    "Professional account required.",
+                )
+
+            marketplace_profile = db.execute(
+                text("""
+                    SELECT
+                        id,
+                        country,
+                        city,
+                        postal_code,
+                        verification_status,
+                        availability_status
+                    FROM professional_profiles
+                    WHERE user_id = :user_id
+                    LIMIT 1
+                """),
+                {"user_id": str(current_user.id)},
+            ).mappings().first()
+
+            if not marketplace_profile:
+                raise HTTPException(
+                    404,
+                    "Professional profile not found.",
+                )
+
+            if marketplace_profile["verification_status"] != "verified":
+                raise HTTPException(
+                    403,
+                    "Professional verification required.",
+                )
+
+            if marketplace_profile["availability_status"] != "available":
+                raise HTTPException(
+                    403,
+                    "Professional must be available to unlock contacts.",
+                )
+
+            service_area_match = db.execute(
+                text("""
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM professional_requests pr
+                        WHERE pr.id = :request_id
+                        AND (
+                            (
+                                pr.country IS NOT NULL
+                                AND :profile_country IS NOT NULL
+                                AND LOWER(pr.country) = LOWER(:profile_country)
+                                AND (
+                                    (
+                                        pr.city IS NOT NULL
+                                        AND :profile_city IS NOT NULL
+                                        AND LOWER(pr.city) = LOWER(:profile_city)
+                                    )
+                                    OR
+                                    (
+                                        pr.postal_code IS NOT NULL
+                                        AND :profile_postal_code IS NOT NULL
+                                        AND LOWER(pr.postal_code) = LOWER(:profile_postal_code)
+                                    )
+                                )
+                            )
+                            OR EXISTS (
+                                SELECT 1
+                                FROM professional_service_areas psa
+                                WHERE psa.professional_profile_id = :profile_id
+                                AND psa.country IS NOT NULL
+                                AND pr.country IS NOT NULL
+                                AND LOWER(psa.country) = LOWER(pr.country)
+                                AND (
+                                    (
+                                        psa.city IS NOT NULL
+                                        AND pr.city IS NOT NULL
+                                        AND LOWER(psa.city) = LOWER(pr.city)
+                                    )
+                                    OR
+                                    (
+                                        psa.region IS NOT NULL
+                                        AND pr.region IS NOT NULL
+                                        AND LOWER(psa.region) = LOWER(pr.region)
+                                    )
+                                    OR
+                                    (
+                                        psa.postal_code IS NOT NULL
+                                        AND pr.postal_code IS NOT NULL
+                                        AND LOWER(psa.postal_code) = LOWER(pr.postal_code)
+                                    )
+                                )
+                            )
+                        )
+                    )
+                """),
+                {
+                    "request_id": marketplace_request_id,
+                    "profile_id": marketplace_profile["id"],
+                    "profile_country": marketplace_profile["country"],
+                    "profile_city": marketplace_profile["city"],
+                    "profile_postal_code": marketplace_profile["postal_code"],
+                },
+            ).scalar()
+
+            if not service_area_match:
+                raise HTTPException(
+                    403,
+                    "This request is outside your professional service area.",
+                )
+
+            if not marketplace_request_id or not project_id:
+                raise HTTPException(
+                    400,
+                    "Marketplace request ID and project ID are required",
+                )
+
+            marketplace_request = db.execute(
+                text("""
+                    SELECT
+                        id,
+                        user_id,
+                        project_id,
+                        status
+                    FROM professional_requests
+                    WHERE id = :request_id
+                    LIMIT 1
+                """),
+                {
+                    "request_id": marketplace_request_id,
+                },
+            ).mappings().first()
+
+            if not marketplace_request:
+                raise HTTPException(
+                    404,
+                    "Professional assessment request not found",
+                )
+
+            if str(marketplace_request["project_id"]) != str(project_id):
+                raise HTTPException(
+                    400,
+                    "Marketplace request and project do not match",
+                )
+
+            if str(marketplace_request["user_id"]) == str(current_user.id):
+                raise HTTPException(
+                    400,
+                    "You cannot unlock your own request",
+                )
+
+            if marketplace_request["status"] not in (
+                "available",
+                "contact_unlocked",
+            ):
+                raise HTTPException(
+                    400,
+                    "This professional request is not available.",
+                )
+
+            previous_purchase = db.execute(
+                text("""
+                    SELECT id
+                    FROM professional_contact_point_ledger
+                    WHERE user_id = :user_id
+                      AND request_id = :request_id
+                      AND reference_type = 'marketplace_checkout'
+                      AND transaction_type = 'PURCHASE'
+                    LIMIT 1
+                """),
+                {
+                    "user_id": str(current_user.id),
+                    "request_id": marketplace_request_id,
+                },
+            ).mappings().first()
+
+            if previous_purchase:
+                raise HTTPException(
+                    409,
+                    "You have already purchased Marketplace access for this request.",
+                )
+
+            active_unlock = db.execute(
+                text("""
+                    SELECT professional_user_id
+                    FROM professional_request_contacts
+                    WHERE request_id = :request_id
+                      AND expires_at > CURRENT_TIMESTAMP
+                    ORDER BY expires_at DESC
+                    LIMIT 1
+                """),
+                {
+                    "request_id": marketplace_request_id,
+                },
+            ).mappings().first()
+
+            if active_unlock:
+                if str(active_unlock["professional_user_id"]) == str(current_user.id):
+                    raise HTTPException(
+                        409,
+                        "You already have an active unlock for this contact.",
+                    )
+
+                raise HTTPException(
+                    409,
+                    "This request is currently unlocked by another professional.",
+                )
+
+        marketplace_reservation_id = None
+
+        if marketplace_unlock:
+
+            db.execute(
+    text("""
+        UPDATE marketplace_checkout_reservations
+        SET status = 'expired'
+        WHERE user_id = :user_id
+          AND request_id = :request_id
+          AND status = 'pending'
+          AND expires_at <= CURRENT_TIMESTAMP
+    """),
+    {
+        "user_id": str(current_user.id),
+        "request_id": marketplace_request_id,
+    },
+)
+            reservation_result = db.execute(
+                text("""
+                    INSERT INTO marketplace_checkout_reservations (
+                        user_id,
+                        request_id,
+                        project_id,
+                        status,
+                        expires_at
+                    )
+                    VALUES (
+                        :user_id,
+                        :request_id,
+                        :project_id,
+                        'pending',
+                        CURRENT_TIMESTAMP + INTERVAL '30 minutes'
+                    )
+                    ON CONFLICT (user_id, request_id)
+                    WHERE status = 'pending'
+                    DO NOTHING
+                    RETURNING id
+                """),
+                {
+                    "user_id": str(current_user.id),
+                    "request_id": marketplace_request_id,
+                    "project_id": str(project_id),
+                },
+            ).scalar()
+
+            if not reservation_result:
+                raise HTTPException(
+                    409,
+                    "A Marketplace checkout is already pending for this request.",
+                )
+
+            marketplace_reservation_id = reservation_result
+            db.commit()
+
         # Business Pro and Professional are recurring subscriptions.
         # Business Single and Home Full Report are one-time payments.
         mode = "subscription" if plan in {
@@ -1235,7 +1687,10 @@ def create_checkout(
                     + timedelta(minutes=30)
                 ).timestamp()
             )
-            if plan == "home_deeper_repeat"
+            if (
+                plan in {"home_deeper_repeat", "home_simple_report"}
+                or marketplace_unlock
+            )
             else None
         )
 
@@ -1253,12 +1708,26 @@ def create_checkout(
                     if plan in {"single", "pro", "professional"}
                     else None
                 ),
-                success_url=f"{STRIPE_APP_URL}/success.html",
+                success_url=(
+                    f"{STRIPE_APP_URL}/marketplace-unlock-success.html"
+                    f"?session_id={{CHECKOUT_SESSION_ID}}"
+                    if marketplace_unlock
+                    else f"{STRIPE_APP_URL}/success.html"
+                ),
                 cancel_url=f"{STRIPE_APP_URL}/dashboard.html#billing",
                 metadata={
                     "user_id": str(current_user.id),
                     "plan": plan,
                     "currency": currency,
+                                        **(
+                        {
+                            "marketplace_unlock": "true",
+                            "request_id": str(marketplace_request_id),
+                            "project_id": str(project_id),
+                        }
+                        if marketplace_unlock
+                        else {}
+                    ),
                     **(
                         {"project_id": str(project_id)}
                         if plan in {
@@ -1280,10 +1749,23 @@ def create_checkout(
                         if plan == "home_deeper_repeat"
                         else {}
                     ),
+
+                    **(
+                        {
+                            "simple_report_reservation_id": str(
+                                simple_report_reservation_id
+                            ),
+                        }
+                        if plan == "home_simple_report"
+                        else {}
+                    ),
                 },
                 **(
                     {"expires_at": stripe_checkout_expires_at}
-                    if plan == "home_deeper_repeat"
+                    if (
+                        plan in {"home_deeper_repeat", "home_simple_report"}
+                        or marketplace_unlock
+                    )
                     else {}
                 ),
                 subscription_data={
@@ -1316,6 +1798,40 @@ def create_checkout(
                     """),
                     {
                         "reservation_id": repeat_reservation_id,
+                    },
+                )
+                db.commit()
+
+            if (
+                marketplace_unlock
+                and marketplace_reservation_id
+            ):
+                db.execute(
+                    text("""
+                        UPDATE marketplace_checkout_reservations
+                        SET status = 'expired'
+                        WHERE id = :reservation_id
+                          AND status = 'pending'
+                    """),
+                    {
+                        "reservation_id": marketplace_reservation_id,
+                    },
+                )
+                db.commit()
+
+            if (
+                plan == "home_simple_report"
+                and simple_report_reservation_id
+            ):
+                db.execute(
+                    text("""
+                        UPDATE home_simple_report_checkout_reservations
+                        SET status = 'expired'
+                        WHERE id = :reservation_id
+                          AND status = 'pending'
+                    """),
+                    {
+                        "reservation_id": simple_report_reservation_id,
                     },
                 )
                 db.commit()
@@ -1367,11 +1883,222 @@ def create_checkout(
 
             db.commit()
 
+        if (
+            plan == "home_simple_report"
+            and simple_report_reservation_id
+        ):
+            simple_report_session_update = db.execute(
+                text("""
+                    UPDATE home_simple_report_checkout_reservations
+                    SET stripe_session_id = :session_id,
+                        expires_at = :expires_at
+                    WHERE id = :reservation_id
+                      AND status = 'pending'
+                """),
+                {
+                    "session_id": session.id,
+                    "expires_at": datetime.fromtimestamp(
+                        session.expires_at,
+                        tz=timezone.utc,
+                    ),
+                    "reservation_id": simple_report_reservation_id,
+                },
+            )
+
+            if simple_report_session_update.rowcount != 1:
+                db.rollback()
+
+                try:
+                    stripe.checkout.Session.expire(session.id)
+                except Exception as expire_exc:
+                    print(
+                        "WARNING: Could not expire orphaned Simple Report Stripe session:",
+                        session.id,
+                        repr(expire_exc),
+                    )
+
+                raise HTTPException(
+                    409,
+                    "Simple Property EMF Report reservation is no longer active. Please try again.",
+                )
+
+            db.commit()
+
+        if marketplace_unlock and marketplace_reservation_id:
+            marketplace_session_update = db.execute(
+                text("""
+                    UPDATE marketplace_checkout_reservations
+                    SET stripe_session_id = :session_id
+                    WHERE id = :reservation_id
+                      AND status = 'pending'
+                """),
+                {
+                    "session_id": session.id,
+                    "reservation_id": marketplace_reservation_id,
+                },
+            )
+
+            if marketplace_session_update.rowcount != 1:
+                db.rollback()
+
+                try:
+                    stripe.checkout.Session.expire(session.id)
+                except Exception as expire_exc:
+                    print(
+                        "WARNING: Could not expire Marketplace Stripe session:",
+                        session.id,
+                        repr(expire_exc),
+                    )
+
+                raise HTTPException(
+                    409,
+                    "Marketplace checkout reservation is no longer active. Please try again.",
+                )
+
+            db.commit()
+
         return {"url": session.url}
 
 
     finally:
         db.close()
+
+
+@app.post("/marketplace/verify-unlock-payment")
+def verify_marketplace_unlock_payment(
+    body: dict,
+    current_user=Depends(get_current_user),
+):
+    session_id = body.get("session_id")
+
+    if not session_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Stripe session ID is required.",
+        )
+
+    if getattr(current_user, "role", None) != "professional":
+        raise HTTPException(
+            status_code=403,
+            detail="Professional account required.",
+        )
+
+    db = SessionLocal()
+
+    try:
+        # Retrieve the Checkout Session directly from Stripe.
+        try:
+            session = stripe.checkout.Session.retrieve(
+                str(session_id)
+            )
+        except Exception:
+            print("MARKETPLACE STRIPE SESSION RETRIEVAL FAILED")
+            raise HTTPException(
+                status_code=502,
+                detail="Unable to verify Stripe payment.",
+            )
+
+        metadata = session["metadata"] or {}
+
+        # Verify that this is a Marketplace unlock purchase.
+        if (
+            metadata["marketplace_unlock"] != "true"
+            or metadata["plan"] != "single"
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid Marketplace checkout session.",
+            )
+
+        # Verify session ownership.
+        if str(metadata["user_id"]) != str(current_user.id):
+            raise HTTPException(
+                status_code=403,
+                detail="This payment does not belong to this user.",
+            )
+
+        request_id = metadata["request_id"]
+        project_id = metadata["project_id"]
+
+        if not request_id or not project_id:
+            raise HTTPException(
+                status_code=400,
+                detail="Marketplace request information is missing.",
+            )
+
+        # Stripe success redirect is not proof of completed payment.
+        if session["payment_status"] != "paid":
+            return {
+                "status": "pending",
+                "message": "Payment has not yet been confirmed.",
+            }
+
+        # Verify that the webhook has recorded the Contact Opportunity.
+        purchase = db.execute(
+            text("""
+                SELECT id
+                FROM professional_contact_point_ledger
+                WHERE user_id = :user_id
+                  AND transaction_type = 'PURCHASE'
+                  AND reference_type = 'marketplace_checkout'
+                  AND reference_id = :session_id
+                LIMIT 1
+            """),
+            {
+                "user_id": str(current_user.id),
+                "session_id": str(session.id),
+            },
+        ).mappings().first()
+
+        if not purchase:
+            return {
+                "status": "pending",
+                "message": "Waiting for payment entitlement confirmation.",
+            }
+
+        # Verify the request and project relationship.
+        marketplace_request = db.execute(
+            text("""
+                SELECT id, project_id
+                FROM professional_requests
+                WHERE id = :request_id
+                LIMIT 1
+            """),
+            {
+                "request_id": request_id,
+            },
+        ).mappings().first()
+
+        if (
+            not marketplace_request
+            or str(marketplace_request["project_id"]) != str(project_id)
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail="Marketplace request and project do not match.",
+            )
+
+        return {
+            "status": "verified",
+            "request_id": str(request_id),
+            "project_id": str(project_id),
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        db.rollback()
+        print("MARKETPLACE PAYMENT VERIFICATION ERROR:")
+        print(traceback.format_exc())
+        raise HTTPException(
+            status_code=500,
+            detail="Marketplace payment verification failed.",
+        )
+
+    finally:
+        db.close()
+
 
 
 @app.post("/business/upgrade-to-professional")
@@ -1718,6 +2445,19 @@ async def stripe_webhook(request: Request):
             user_id = metadata.get("user_id")
             plan = metadata.get("plan")
 
+            # Marketplace unlock must be granted only after confirmed payment.
+            if (
+                metadata.get("marketplace_unlock") == "true"
+                and session.get("payment_status") != "paid"
+            ):
+                print(
+                    "MARKETPLACE UNLOCK PAYMENT NOT YET PAID:",
+                    session.get("id"),
+                    session.get("payment_status"),
+                )
+                db.commit()
+                return {"status": "ok"}
+
             # One-time Home products must be paid before granting access.
             home_one_time_plans = {
                 "home_simple_report",
@@ -1856,7 +2596,127 @@ async def stripe_webhook(request: Request):
 
                 return {"status": "ok"}
 
-            if plan == "single":
+            if (
+                plan == "single"
+                and metadata.get("marketplace_unlock") == "true"
+            ):
+
+                # Marketplace Single = one additional Contact Opportunity.
+                # Existing subscription entitlements remain unchanged.
+
+                db.execute(
+                    text("""
+                        INSERT INTO professional_contact_points (
+                            user_id,
+                            balance
+                        )
+                        VALUES (:user_id, 0)
+                        ON CONFLICT (user_id) DO NOTHING
+                    """),
+                    {"user_id": str(user.id)},
+                )
+
+                current_balance = db.execute(
+                    text("""
+                        SELECT balance
+                        FROM professional_contact_points
+                        WHERE user_id = :user_id
+                        FOR UPDATE
+                    """),
+                    {"user_id": str(user.id)},
+                ).scalar()
+
+                new_balance = int(current_balance or 0) + 1
+
+                purchase_result = db.execute(
+                    text("""
+                        INSERT INTO professional_contact_point_ledger (
+    user_id,
+    transaction_type,
+    amount,
+    balance_after,
+    reference_type,
+    reference_id,
+    request_id,
+    project_id
+)
+VALUES (
+    :user_id,
+    'PURCHASE',
+    1,
+    :balance_after,
+    'marketplace_checkout',
+    :session_id,
+    :request_id,
+    :project_id
+)
+                        ON CONFLICT (reference_id)
+                        WHERE reference_type = 'marketplace_checkout'
+                          AND transaction_type = 'PURCHASE'
+                        DO NOTHING
+                        RETURNING id
+                    """),
+                    {
+    "user_id": str(user.id),
+    "balance_after": new_balance,
+    "session_id": session.get("id"),
+    "request_id": metadata.get("request_id"),
+    "project_id": metadata.get("project_id"),
+}
+                ).scalar()
+
+                if purchase_result:
+                    db.execute(
+                        text("""
+                            UPDATE professional_contact_points
+                            SET
+                                balance = :balance,
+                                updated_at = CURRENT_TIMESTAMP
+                            WHERE user_id = :user_id
+                        """),
+                        {
+                            "user_id": str(user.id),
+                            "balance": new_balance,
+                        },
+                    )
+
+                    print(
+                        "MARKETPLACE CONTACT OPPORTUNITY PURCHASED:",
+                        user.id,
+                        session.get("id"),
+                        new_balance,
+                    )
+                else:
+                    print(
+                        "MARKETPLACE PURCHASE ALREADY RECORDED:",
+                        session.get("id"),
+                    )
+
+                reservation_update = db.execute(
+                    text("""
+                        UPDATE marketplace_checkout_reservations
+                        SET status = 'paid'
+                        WHERE user_id = :user_id
+                          AND request_id = :request_id
+                          AND project_id = :project_id
+                          AND stripe_session_id = :session_id
+                          AND status = 'pending'
+                    """),
+                    {
+                        "user_id": str(user.id),
+                        "request_id": metadata.get("request_id"),
+                        "project_id": metadata.get("project_id"),
+                        "session_id": session.get("id"),
+                    },
+                )
+
+                if reservation_update.rowcount != 1:
+                    print(
+                        "WARNING: Marketplace reservation was not updated:",
+                        session.get("id"),
+                    )
+
+            elif plan == "single":
                 # One successful Business Single purchase = one Business credit.
                 user.credits = (user.credits or 0) + 1
 
@@ -2205,6 +3065,56 @@ async def stripe_webhook(request: Request):
                         f"Project: {project_id}, User: {user.id}"
                     )
 
+                # Verify the exact checkout reservation.
+                reservation_id = metadata.get(
+                    "simple_report_reservation_id"
+                )
+
+                if not reservation_id:
+                    raise RuntimeError(
+                        "Simple Report webhook missing reservation ID. "
+                        f"Stripe session: {stripe_session_id}"
+                    )
+
+                try:
+                    reservation_id = int(reservation_id)
+                    project_id_int = int(project_id)
+                except (TypeError, ValueError):
+                    raise RuntimeError(
+                        "Simple Report webhook contains invalid reservation "
+                        "or project ID."
+                    )
+
+                reservation = db.execute(
+                    text("""
+                        SELECT
+                            id,
+                            status,
+                            stripe_session_id
+                        FROM home_simple_report_checkout_reservations
+                        WHERE id = :reservation_id
+                          AND user_id = :user_id
+                          AND project_id = :project_id
+                        FOR UPDATE
+                    """),
+                    {
+                        "reservation_id": reservation_id,
+                        "user_id": str(user.id),
+                        "project_id": project_id_int,
+                    },
+                ).mappings().first()
+
+                if (
+                    not reservation
+                    or reservation["status"] != "pending"
+                    or reservation["stripe_session_id"] != stripe_session_id
+                ):
+                    raise RuntimeError(
+                        "Simple Report checkout reservation validation failed. "
+                        f"Reservation: {reservation_id}, "
+                        f"Stripe session: {stripe_session_id}"
+                    )
+
                 # Read the current Admin-configured access duration.
                 setting = db.execute(
                     text("""
@@ -2285,6 +3195,33 @@ async def stripe_webhook(request: Request):
                         "currency": session.get("currency"),
                     },
                 )
+
+                # Mark the checkout reservation as completed.
+                reservation_completion = db.execute(
+                    text("""
+                        UPDATE home_simple_report_checkout_reservations
+                        SET status = 'completed',
+                            completed_at = CURRENT_TIMESTAMP
+                        WHERE id = :reservation_id
+                          AND user_id = :user_id
+                          AND project_id = :project_id
+                          AND stripe_session_id = :session_id
+                          AND status = 'pending'
+                    """),
+                    {
+                        "reservation_id": reservation_id,
+                        "user_id": str(user.id),
+                        "project_id": project_id_int,
+                        "session_id": stripe_session_id,
+                    },
+                )
+
+                if reservation_completion.rowcount != 1:
+                    raise RuntimeError(
+                        "Simple Report reservation could not be completed. "
+                        f"Reservation: {reservation_id}, "
+                        f"Stripe session: {stripe_session_id}"
+                    )
 
                 print(
                     "HOME SIMPLE REPORT ACTIVATED",
@@ -3704,17 +4641,143 @@ async def stripe_webhook(request: Request):
 
             db.commit()
 
+        elif event_type == "checkout.session.expired":
+            session = event["data"]["object"]
+            metadata = session.get("metadata") or {}
+
+            # Home Simple Report reservation expiration.
+            if metadata.get("plan") == "home_simple_report":
+                reservation_id = metadata.get(
+                    "simple_report_reservation_id"
+                )
+                project_id = metadata.get("project_id")
+
+                if reservation_id and project_id:
+                    reservation_update = db.execute(
+                        text("""
+                            UPDATE home_simple_report_checkout_reservations
+                            SET status = 'expired'
+                            WHERE id = :reservation_id
+                              AND user_id = :user_id
+                              AND project_id = :project_id
+                              AND stripe_session_id = :session_id
+                              AND status = 'pending'
+                        """),
+                        {
+                            "reservation_id": int(reservation_id),
+                            "user_id": str(metadata.get("user_id")),
+                            "project_id": int(project_id),
+                            "session_id": session.get("id"),
+                        },
+                    )
+
+                    print(
+                        "HOME SIMPLE REPORT CHECKOUT EXPIRED:",
+                        session.get("id"),
+                        "reservation updated:",
+                        reservation_update.rowcount,
+                    )
+
+            # Marketplace reservation expiration.
+            if metadata.get("marketplace_unlock") == "true":
+                reservation_update = db.execute(
+                    text("""
+                        UPDATE marketplace_checkout_reservations
+                        SET status = 'expired'
+                        WHERE user_id = :user_id
+                          AND request_id = :request_id
+                          AND project_id = :project_id
+                          AND stripe_session_id = :session_id
+                          AND status = 'pending'
+                    """),
+                    {
+                        "user_id": str(metadata.get("user_id")),
+                        "request_id": metadata.get("request_id"),
+                        "project_id": metadata.get("project_id"),
+                        "session_id": session.get("id"),
+                    },
+                )
+
+                print(
+                    "MARKETPLACE CHECKOUT EXPIRED:",
+                    session.get("id"),
+                    "reservation updated:",
+                    reservation_update.rowcount,
+                )
+
+            db.commit()
+
         elif event_type == "checkout.session.async_payment_failed":
             session = event["data"]["object"]
+            metadata = session.get("metadata") or {}
+
+            # Home Simple Report reservation expiration.
+            if metadata.get("plan") == "home_simple_report":
+                reservation_id = metadata.get(
+                    "simple_report_reservation_id"
+                )
+                project_id = metadata.get("project_id")
+
+                if reservation_id and project_id:
+                    reservation_update = db.execute(
+                        text("""
+                            UPDATE home_simple_report_checkout_reservations
+                            SET status = 'expired'
+                            WHERE id = :reservation_id
+                              AND user_id = :user_id
+                              AND project_id = :project_id
+                              AND stripe_session_id = :session_id
+                              AND status = 'pending'
+                        """),
+                        {
+                            "reservation_id": int(reservation_id),
+                            "user_id": str(metadata.get("user_id")),
+                            "project_id": int(project_id),
+                            "session_id": session.get("id"),
+                        },
+                    )
+
+                    print(
+                        "HOME SIMPLE REPORT PAYMENT FAILED:",
+                        session.get("id"),
+                        "reservation updated:",
+                        reservation_update.rowcount,
+                    )
 
             print(
                 "HOME CHECKOUT ASYNC PAYMENT FAILED:",
                 {
                     "session_id": session.get("id"),
                     "payment_status": session.get("payment_status"),
-                    "metadata": session.get("metadata") or {},
+                    "metadata": metadata,
                 },
             )
+
+            if metadata.get("marketplace_unlock") == "true":
+                reservation_update = db.execute(
+                    text("""
+                        UPDATE marketplace_checkout_reservations
+                        SET status = 'expired'
+                        WHERE user_id = :user_id
+                        AND request_id = :request_id
+                        AND project_id = :project_id
+                        AND stripe_session_id = :session_id
+                        AND status = 'pending'
+                    """),
+                    {
+                        "user_id": str(metadata.get("user_id")),
+                        "request_id": metadata.get("request_id"),
+                        "project_id": metadata.get("project_id"),
+                        "session_id": session.get("id"),
+                    },
+                )
+
+                print(
+                    "MARKETPLACE CHECKOUT PAYMENT FAILED:",
+                    session.get("id"),
+                    "reservation updated:",
+                    reservation_update.rowcount,
+                )
 
             # No entitlement is created for an unsuccessful payment.
             db.commit()
@@ -3748,7 +4811,7 @@ def save_project(
     project_id = body.get("project_id")
 
     print(
-        "\n🔥🔥🔥 PROJECT SAVE",
+        "\nðŸ”¥ðŸ”¥ðŸ”¥ PROJECT SAVE",
         "| REQUEST PROJECT ID:",
         project_id,
         "| USER ID:",
@@ -3821,7 +4884,7 @@ def save_project(
             continue
 
         print(
-            "\n🔥 FLOOR:",
+            "\nðŸ”¥ FLOOR:",
             floor_index,
             "| NAME:",
             floor.get(
@@ -3840,7 +4903,7 @@ def save_project(
         )
 
         print(
-            "🔥 ZONE COUNT:",
+            "ðŸ”¥ ZONE COUNT:",
             len(zones)
             if isinstance(
                 zones,
@@ -3868,7 +4931,7 @@ def save_project(
                 )
 
                 print(
-                    "🔥 ZONE:",
+                    "ðŸ”¥ ZONE:",
                     "| ID:",
                     zone.get("id"),
                     "| TYPE:",
@@ -3894,7 +4957,7 @@ def save_project(
         )
 
         print(
-            "🔥 SOURCE COUNT:",
+            "ðŸ”¥ SOURCE COUNT:",
             len(sources)
             if isinstance(
                 sources,
@@ -3917,7 +4980,7 @@ def save_project(
                     continue
 
                 print(
-                    "🔥 SOURCE:",
+                    "ðŸ”¥ SOURCE:",
                     "| ID:",
                     source.get("id"),
                     "| TYPE:",
@@ -3961,7 +5024,7 @@ def save_project(
         if project is None:
 
             print(
-                "❌ PROJECT SAVE FAILED:",
+                "âŒ PROJECT SAVE FAILED:",
                 "PROJECT NOT FOUND",
                 project_id,
             )
@@ -3980,7 +5043,7 @@ def save_project(
         if project.user_id != current_user.id:
 
             print(
-                "❌ PROJECT SAVE FORBIDDEN",
+                "âŒ PROJECT SAVE FORBIDDEN",
                 "| PROJECT USER:",
                 project.user_id,
                 "| CURRENT USER:",
@@ -4006,16 +5069,16 @@ def save_project(
             require_active_edit(professional_access)
 
         print(
-            "🔥 PROJECT MODE: UPDATE"
+            "ðŸ”¥ PROJECT MODE: UPDATE"
         )
 
         print(
-            "🔥 EXISTING PROJECT ID:",
+            "ðŸ”¥ EXISTING PROJECT ID:",
             project.id,
         )
 
         print(
-            "🔥 PROJECT OWNER:",
+            "ðŸ”¥ PROJECT OWNER:",
             project.user_id,
         )
 
@@ -4138,7 +5201,7 @@ def save_project(
             )
 
             print(
-                "🔥 SAVED FLOOR:",
+                "ðŸ”¥ SAVED FLOOR:",
                 floor_index,
                 "| NAME:",
                 floor.get("name"),
@@ -4183,7 +5246,7 @@ def save_project(
         db.rollback()
 
         print(
-            "🔥🔥🔥 PROJECT SAVE ERROR:",
+            "ðŸ”¥ðŸ”¥ðŸ”¥ PROJECT SAVE ERROR:",
             err,
         )
 
@@ -4249,7 +5312,7 @@ def generate_pdf(
     try:
 
         # =====================
-        # 🔥 INPUTS
+        # ðŸ”¥ INPUTS
         # =====================
 
         pid = data.get("project_id")
@@ -4265,7 +5328,7 @@ def generate_pdf(
         plan = "premium"
 
         # =====================
-        # 🔥 VALIDATION
+        # ðŸ”¥ VALIDATION
         # =====================
 
         if not pid:
@@ -4273,7 +5336,7 @@ def generate_pdf(
             raise HTTPException(400, "Missing project_id")
 
         # =====================
-        # 🔥 LOAD PROJECT
+        # ðŸ”¥ LOAD PROJECT
         # =====================
 
 
@@ -4308,7 +5371,7 @@ def generate_pdf(
         user = current_user
 
         # =====================
-        # 🔥 PROJECT DATA
+        # ðŸ”¥ PROJECT DATA
         # =====================
 
         print("\n==========  RAW PROJECT ==========")
@@ -4467,7 +5530,7 @@ def generate_pdf(
 
 
         # ==================================================
-        # 🔥 PROJECT SOURCE DEBUG
+        # ðŸ”¥ PROJECT SOURCE DEBUG
         # ==================================================
 
         project_indoor_sources = project.get(
@@ -4533,7 +5596,7 @@ def generate_pdf(
             )
 
         # =====================
-        # 🔥 VALIDATE DATA
+        # ðŸ”¥ VALIDATE DATA
         # =====================
 
         if workspace != "home":
@@ -4561,7 +5624,7 @@ def generate_pdf(
                 )
 
         # =====================
-        # 🔥 CREDIT CHECK
+        # ðŸ”¥ CREDIT CHECK
         # =====================
 
         is_preview = False
@@ -4663,7 +5726,7 @@ def generate_pdf(
             is_preview = True
 
                     # ==================================================
-        # HOME SIMPLE REPORT — REUSE EXISTING PDF
+        # HOME SIMPLE REPORT â€” REUSE EXISTING PDF
         # ==================================================
 
         if workspace == "home" and report_type == "simple" and not is_preview:
@@ -4754,7 +5817,7 @@ def generate_pdf(
             )
 
         # =====================
-        # 🔥 SAVE REPORT
+        # ðŸ”¥ SAVE REPORT
         # =====================
 
                 # =====================
@@ -4871,7 +5934,7 @@ def generate_pdf(
             db.commit()
 
         # =====================
-        # 🔥 RESPONSE
+        # ðŸ”¥ RESPONSE
         # =====================
 
         filename = os.path.basename(pdf_path)

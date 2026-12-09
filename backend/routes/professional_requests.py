@@ -40,6 +40,8 @@ from pathlib import Path
 
 from storage import supabase
 
+import traceback
+
 router = APIRouter()
 
 
@@ -50,20 +52,11 @@ router = APIRouter()
 @router.post("/professional-requests")
 def create_professional_request(
     body: dict,
-    current_user=Depends(
-        get_current_user,
-    ),
-    db: Session = Depends(
-        get_db,
-    ),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-
     # ---------------------------------
-    # PROFESSIONAL ASSESSMENT ELIGIBILITY
-    # ---------------------------------
-    # A Home professional assessment can be requested only when
-    # the Full EMF Insight Report has been purchased for THIS
-    # Home Project.
+    # VALIDATE HOME PROJECT
     # ---------------------------------
 
     project_id = body.get("project_id")
@@ -74,12 +67,13 @@ def create_professional_request(
             detail="Home project ID is required.",
         )
 
-    # Load the user's Home project
+    # Load only the current user's Home Project
     project = db.execute(
         text("""
             SELECT
                 id,
                 user_id,
+                property_id,
                 data
             FROM projects
             WHERE id = :project_id
@@ -97,42 +91,24 @@ def create_professional_request(
             detail="Home project not found.",
         )
 
-    # Check Premium Report entitlement for THIS Home Project.
-    entitlement = db.execute(
-        text("""
-            SELECT full_report_unlocked
-            FROM home_project_entitlements
-            WHERE project_id = :project_id
-              AND user_id = :user_id
-        """),
-        {
-            "project_id": project_id,
-            "user_id": str(current_user.id),
-        },
-    ).scalar()
+    # A Professional Request must belong to a canonical Property.
+    property_id = project["property_id"]
 
-    if entitlement is not True:
+    if not property_id:
         raise HTTPException(
-            status_code=403,
-            detail="Please purchase the Full EMF Insight Report for this Home Project before requesting a professional assessment.",
+            status_code=409,
+            detail="This Home Project is not linked to a Property.",
         )
 
     # ---------------------------------
     # REQUEST DATA
     # ---------------------------------
 
-    project_id = body.get("project_id")
     country = body.get("country")
     region = body.get("region")
     city = body.get("city")
     postal_code = body.get("postal_code")
     requested_service = body.get("requested_service")
-
-    if not project_id:
-        raise HTTPException(
-            status_code=400,
-            detail="Home project ID is required.",
-        )
 
     # ---------------------------------
     # CHECK EXISTING ACTIVE REQUEST
@@ -140,25 +116,26 @@ def create_professional_request(
 
     existing_request = db.execute(
         text("""
-          SELECT
-            id,
-            user_id,
-            project_id,
-            country,
-            region,
-            city,
-            postal_code,
-            requested_service,
-            status,
-            created_at
+            SELECT
+                id,
+                user_id,
+                property_id,
+                project_id,
+                country,
+                region,
+                city,
+                postal_code,
+                requested_service,
+                status,
+                created_at
             FROM professional_requests
             WHERE user_id = :user_id
-            AND project_id = :project_id
-            AND status IN (
-                'submitted',
-                'available',
-                'contact_unlocked'
-            )
+              AND project_id = :project_id
+              AND status IN (
+                  'submitted',
+                  'available',
+                  'contact_unlocked'
+              )
             ORDER BY created_at DESC
             LIMIT 1
         """),
@@ -172,6 +149,7 @@ def create_professional_request(
         return {
             "id": existing_request["id"],
             "user_id": existing_request["user_id"],
+            "property_id": existing_request["property_id"],
             "project_id": existing_request["project_id"],
             "country": existing_request["country"],
             "region": existing_request["region"],
@@ -191,6 +169,7 @@ def create_professional_request(
         text("""
             INSERT INTO professional_requests (
                 user_id,
+                property_id,
                 project_id,
                 country,
                 region,
@@ -201,6 +180,7 @@ def create_professional_request(
             )
             VALUES (
                 :user_id,
+                :property_id,
                 :project_id,
                 :country,
                 :region,
@@ -212,6 +192,7 @@ def create_professional_request(
             RETURNING
                 id,
                 user_id,
+                property_id,
                 project_id,
                 country,
                 region,
@@ -223,6 +204,7 @@ def create_professional_request(
         """),
         {
             "user_id": str(current_user.id),
+            "property_id": property_id,
             "project_id": project_id,
             "country": country,
             "region": region,
@@ -248,6 +230,7 @@ def create_professional_request(
     return {
         "id": result["id"],
         "user_id": result["user_id"],
+        "property_id": result["property_id"],
         "project_id": result["project_id"],
         "country": result["country"],
         "region": result["region"],
@@ -423,14 +406,6 @@ def get_available_home_projects(
         FROM professional_requests pr
         WHERE pr.user_id != :user_id
 
-        AND EXISTS (
-            SELECT 1
-            FROM home_project_entitlements hpe
-            WHERE hpe.project_id = pr.project_id
-                AND hpe.user_id = pr.user_id
-                AND hpe.full_report_unlocked = TRUE
-        )
-
         AND (
             (
                 pr.country IS NOT NULL
@@ -563,6 +538,567 @@ def get_available_home_projects(
         "locked": False,
     }
 
+@router.get("/professional-requests/{request_id}/unlock-preview")
+def preview_professional_request_contact(
+    request_id: int,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    # ---------------------------------------------------------
+    # PROFESSIONAL ELIGIBILITY
+    # ---------------------------------------------------------
+
+    if getattr(current_user, "role", None) != "professional":
+        raise HTTPException(
+            status_code=403,
+            detail="Professional account required.",
+        )
+
+    profile = db.execute(
+        text("""
+            SELECT
+                id,
+                country,
+                city,
+                postal_code,
+                verification_status,
+                availability_status
+            FROM professional_profiles
+            WHERE user_id = :user_id
+            LIMIT 1
+        """),
+        {"user_id": str(current_user.id)},
+    ).mappings().first()
+
+    if not profile:
+        raise HTTPException(
+            status_code=404,
+            detail="Professional profile not found.",
+        )
+
+    if profile["verification_status"] != "verified":
+        raise HTTPException(
+            status_code=403,
+            detail="Professional verification required.",
+        )
+
+    if profile["availability_status"] != "available":
+        raise HTTPException(
+            status_code=403,
+            detail="Professional availability is not active.",
+        )
+
+    # ---------------------------------------------------------
+    # LOAD REQUEST
+    # ---------------------------------------------------------
+
+    request = db.execute(
+        text("""
+            SELECT
+                id,
+                user_id,
+                project_id,
+                country,
+                region,
+                city,
+                postal_code,
+                requested_service,
+                status
+            FROM professional_requests
+            WHERE id = :request_id
+            LIMIT 1
+        """),
+        {"request_id": request_id},
+    ).mappings().first()
+
+    if not request:
+        raise HTTPException(
+            status_code=404,
+            detail="Professional assessment request not found.",
+        )
+
+    if str(request["user_id"]) == str(current_user.id):
+        raise HTTPException(
+            status_code=400,
+            detail="You cannot preview your own request.",
+        )
+
+    if request["status"] not in ("available", "contact_unlocked"):
+        raise HTTPException(
+            status_code=400,
+            detail="This professional request is not available.",
+        )
+
+    # ---------------------------------------------------------
+    # CHECK EXISTING UNLOCK BY THIS PROFESSIONAL
+    # ---------------------------------------------------------
+
+    existing_unlock = db.execute(
+        text("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM professional_request_contacts
+                WHERE request_id = :request_id
+                  AND professional_user_id = :professional_user_id
+                  AND expires_at > CURRENT_TIMESTAMP
+            )
+        """),
+        {
+            "request_id": request_id,
+            "professional_user_id": str(current_user.id),
+        },
+    ).scalar()
+
+    if existing_unlock:
+        raise HTTPException(
+            status_code=409,
+            detail="You already have an active unlock for this request.",
+        )
+
+    # ---------------------------------------------------------
+    # CHECK OTHER PROFESSIONAL'S ACTIVE UNLOCK
+    # ---------------------------------------------------------
+
+    other_active_unlock = db.execute(
+        text("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM professional_request_contacts
+                WHERE request_id = :request_id
+                  AND professional_user_id != :professional_user_id
+                  AND expires_at > CURRENT_TIMESTAMP
+            )
+        """),
+        {
+            "request_id": request_id,
+            "professional_user_id": str(current_user.id),
+        },
+    ).scalar()
+
+    if other_active_unlock:
+        raise HTTPException(
+            status_code=409,
+            detail="This request is currently unlocked by another professional.",
+        )
+
+    # ---------------------------------------------------------
+    # SERVICE AREA VALIDATION
+    # ---------------------------------------------------------
+
+    service_area_match = db.execute(
+        text("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM professional_requests pr
+                WHERE pr.id = :request_id
+                AND (
+                    (
+                        pr.country IS NOT NULL
+                        AND :profile_country IS NOT NULL
+                        AND LOWER(pr.country) = LOWER(:profile_country)
+                        AND (
+                            (
+                                pr.city IS NOT NULL
+                                AND :profile_city IS NOT NULL
+                                AND LOWER(pr.city) = LOWER(:profile_city)
+                            )
+                            OR
+                            (
+                                pr.postal_code IS NOT NULL
+                                AND :profile_postal_code IS NOT NULL
+                                AND LOWER(pr.postal_code) = LOWER(:profile_postal_code)
+                            )
+                        )
+                    )
+                    OR EXISTS (
+                        SELECT 1
+                        FROM professional_service_areas psa
+                        WHERE psa.professional_profile_id = :profile_id
+                          AND psa.country IS NOT NULL
+                          AND pr.country IS NOT NULL
+                          AND LOWER(psa.country) = LOWER(pr.country)
+                          AND (
+                              (
+                                  psa.city IS NOT NULL
+                                  AND pr.city IS NOT NULL
+                                  AND LOWER(psa.city) = LOWER(pr.city)
+                              )
+                              OR
+                              (
+                                  psa.region IS NOT NULL
+                                  AND pr.region IS NOT NULL
+                                  AND LOWER(psa.region) = LOWER(pr.region)
+                              )
+                              OR
+                              (
+                                  psa.postal_code IS NOT NULL
+                                  AND pr.postal_code IS NOT NULL
+                                  AND LOWER(psa.postal_code) = LOWER(pr.postal_code)
+                              )
+                          )
+                    )
+                )
+            )
+        """),
+        {
+            "request_id": request_id,
+            "profile_id": profile["id"],
+            "profile_country": profile["country"],
+            "profile_city": profile["city"],
+            "profile_postal_code": profile["postal_code"],
+        },
+    ).scalar()
+
+    if not service_area_match:
+        raise HTTPException(
+            status_code=403,
+            detail="This request is outside your professional service area.",
+        )
+
+    # ---------------------------------------------------------
+    # LOAD HOME USER NAME (NO EMAIL)
+    # ---------------------------------------------------------
+
+    home_user = db.execute(
+        text("""
+            SELECT
+                first_name,
+                last_name
+            FROM users
+            WHERE id = :user_id
+            LIMIT 1
+        """),
+        {"user_id": str(request["user_id"])},
+    ).mappings().first()
+
+    if not home_user:
+        raise HTTPException(
+            status_code=404,
+            detail="Home user account not found.",
+        )
+
+    return {
+        "request_id": request["id"],
+        "project_id": request["project_id"],
+        "country": request["country"],
+        "region": request["region"],
+        "city": request["city"],
+        "postal_code": request["postal_code"],
+        "requested_service": request["requested_service"],
+        "home_user": {
+            "first_name": home_user["first_name"],
+            "last_name": home_user["last_name"],
+        },
+        "unlock_duration_days": 14,
+        "contact_opportunity_cost": 1,
+    }
+
+
+
+@router.get("/professional-requests/{request_id}/preview")
+def preview_professional_home_project(
+    request_id: int,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    # ---------------------------------------------------------
+    # PROFESSIONAL ELIGIBILITY
+    # ---------------------------------------------------------
+
+    if getattr(current_user, "role", None) != "professional":
+        raise HTTPException(
+            status_code=403,
+            detail="Professional account required.",
+        )
+
+    profile = db.execute(
+        text("""
+            SELECT
+                id,
+                country,
+                city,
+                postal_code,
+                verification_status,
+                availability_status
+            FROM professional_profiles
+            WHERE user_id = :user_id
+            LIMIT 1
+        """),
+        {"user_id": str(current_user.id)},
+    ).mappings().first()
+
+    if not profile:
+        raise HTTPException(
+            status_code=404,
+            detail="Professional profile not found.",
+        )
+
+    if profile["verification_status"] != "verified":
+        raise HTTPException(
+            status_code=403,
+            detail="Professional verification required.",
+        )
+
+    if profile["availability_status"] != "available":
+        raise HTTPException(
+            status_code=403,
+            detail="Professional availability is not active.",
+        )
+
+    # ---------------------------------------------------------
+    # LOAD REQUEST
+    # ---------------------------------------------------------
+
+    request = db.execute(
+        text("""
+            SELECT
+                id,
+                user_id,
+                project_id,
+                country,
+                region,
+                city,
+                postal_code,
+                requested_service,
+                status
+            FROM professional_requests
+            WHERE id = :request_id
+            LIMIT 1
+        """),
+        {"request_id": request_id},
+    ).mappings().first()
+
+    if not request:
+        raise HTTPException(
+            status_code=404,
+            detail="Professional assessment request not found.",
+        )
+
+    if str(request["user_id"]) == str(current_user.id):
+        raise HTTPException(
+            status_code=400,
+            detail="You cannot preview your own request.",
+        )
+
+    if request["status"] not in ("available", "contact_unlocked"):
+        raise HTTPException(
+            status_code=400,
+            detail="This professional request is not available.",
+        )
+    # ---------------------------------------------------------
+    # CHECK ACTIVE UNLOCK FOR CURRENT PROFESSIONAL
+    # ---------------------------------------------------------
+    active_unlock = db.execute(
+        text("""
+            SELECT
+                id,
+                unlocked_at,
+                expires_at,
+                duration_days
+            FROM professional_request_contacts
+            WHERE request_id = :request_id
+              AND professional_user_id = :professional_user_id
+              AND expires_at > CURRENT_TIMESTAMP
+            ORDER BY expires_at DESC
+            LIMIT 1
+        """),
+        {
+            "request_id": request_id,
+            "professional_user_id": str(current_user.id),
+        },
+    ).mappings().first()
+
+    # ---------------------------------------------------------
+    # PREVENT UNLOCK BY ANOTHER PROFESSIONAL
+    # ---------------------------------------------------------
+
+    other_active_unlock = db.execute(
+        text("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM professional_request_contacts
+                WHERE request_id = :request_id
+                  AND professional_user_id != :professional_user_id
+                  AND expires_at > CURRENT_TIMESTAMP
+            )
+        """),
+        {
+            "request_id": request_id,
+            "professional_user_id": str(current_user.id),
+        },
+    ).scalar()
+
+    if other_active_unlock:
+        raise HTTPException(
+            status_code=409,
+            detail="This request is currently unlocked by another professional.",
+        )
+
+    # ---------------------------------------------------------
+    # FIND PREVIOUS UNLOCK FOR CURRENT PROFESSIONAL
+    # ---------------------------------------------------------
+
+    expired_unlock = None
+
+    if not active_unlock:
+        expired_unlock = db.execute(
+            text("""
+                SELECT
+                    id,
+                    unlocked_at,
+                    expires_at,
+                    duration_days
+                FROM professional_request_contacts
+                WHERE request_id = :request_id
+                  AND professional_user_id = :professional_user_id
+                ORDER BY expires_at DESC
+                LIMIT 1
+            """),
+            {
+                "request_id": request_id,
+                "professional_user_id": str(current_user.id),
+            },
+        ).mappings().first()
+
+
+    # ---------------------------------------------------------
+    # SERVICE AREA VALIDATION
+    # ---------------------------------------------------------
+
+    service_area_match = db.execute(
+        text("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM professional_requests pr
+                WHERE pr.id = :request_id
+                AND (
+                    (
+                        pr.country IS NOT NULL
+                        AND :profile_country IS NOT NULL
+                        AND LOWER(pr.country) = LOWER(:profile_country)
+                        AND (
+                            (
+                                pr.city IS NOT NULL
+                                AND :profile_city IS NOT NULL
+                                AND LOWER(pr.city) = LOWER(:profile_city)
+                            )
+                            OR
+                            (
+                                pr.postal_code IS NOT NULL
+                                AND :profile_postal_code IS NOT NULL
+                                AND LOWER(pr.postal_code) = LOWER(:profile_postal_code)
+                            )
+                        )
+                    )
+                    OR EXISTS (
+                        SELECT 1
+                        FROM professional_service_areas psa
+                        WHERE psa.professional_profile_id = :profile_id
+                          AND psa.country IS NOT NULL
+                          AND pr.country IS NOT NULL
+                          AND LOWER(psa.country) = LOWER(pr.country)
+                          AND (
+                              (
+                                  psa.city IS NOT NULL
+                                  AND pr.city IS NOT NULL
+                                  AND LOWER(psa.city) = LOWER(pr.city)
+                              )
+                              OR
+                              (
+                                  psa.region IS NOT NULL
+                                  AND pr.region IS NOT NULL
+                                  AND LOWER(psa.region) = LOWER(pr.region)
+                              )
+                              OR
+                              (
+                                  psa.postal_code IS NOT NULL
+                                  AND pr.postal_code IS NOT NULL
+                                  AND LOWER(psa.postal_code) = LOWER(pr.postal_code)
+                              )
+                          )
+                    )
+                )
+            )
+        """),
+        {
+            "request_id": request_id,
+            "profile_id": profile["id"],
+            "profile_country": profile["country"],
+            "profile_city": profile["city"],
+            "profile_postal_code": profile["postal_code"],
+        },
+    ).scalar()
+
+    if not service_area_match:
+        raise HTTPException(
+            status_code=403,
+            detail="This request is outside your professional service area.",
+        )
+
+    # ---------------------------------------------------------
+    # LOAD HOME PROJECT AND PROPERTY
+    # ---------------------------------------------------------
+
+    project_result = (
+        db.query(Project, Property)
+        .join(Property, Project.property_id == Property.id)
+        .filter(
+            Project.id == request["project_id"],
+            Project.user_id == request["user_id"],
+            Property.owner_user_id == request["user_id"],
+            Project.data["type"].as_string() == "home",
+        )
+        .first()
+    )
+
+    if not project_result:
+        raise HTTPException(
+            status_code=404,
+            detail="Home project or property not found.",
+        )
+
+    project_record, property_record = project_result
+
+    project_data = project_record.data or {}
+    floors = project_data.get("floors") or []
+
+    floor_plan_available = any(
+        floor.get("activePlanVersionId")
+        or floor.get("image")
+        or floor.get("imageData")
+        for floor in floors
+    )
+    # ---------------------------------------------------------
+    # PREVIEW RESPONSE WITH ACCESS STATUS
+    # ---------------------------------------------------------
+    access_status = (
+        "active" if active_unlock
+        else "expired" if expired_unlock
+        else "locked"
+    )
+
+    unlock_record = active_unlock or expired_unlock
+
+    return {
+        "request_id": request["id"],
+        "project_id": project_record.id,
+        "requested_service": request["requested_service"],
+        "city": property_record.city or request["city"],
+        "country": property_record.country or request["country"],
+        "property_type": property_record.property_type,
+        "floors_count": len(floors),
+        "workflow_type": (
+            project_data.get("homeWorkflow") or {}
+        ).get("type"),
+        "floor_plan_available": floor_plan_available,
+        "access_status": access_status,
+        "unlock": {
+            "unlocked_at": unlock_record["unlocked_at"],
+            "expires_at": unlock_record["expires_at"],
+            "duration_days": unlock_record["duration_days"],
+        } if unlock_record else None,
+    }
+
 
 @router.post("/professional-requests/{request_id}/unlock-contact")
 def unlock_professional_request_contact(
@@ -579,10 +1115,13 @@ def unlock_professional_request_contact(
     profile = db.execute(
         text("""
             SELECT
-                id,
-                verification_status,
-                availability_status
-            FROM professional_profiles
+            id,
+            country,
+            city,
+            postal_code,
+            verification_status,
+            availability_status
+        FROM professional_profiles
             WHERE user_id = :user_id
             LIMIT 1
         """),
@@ -698,6 +1237,106 @@ def unlock_professional_request_contact(
             },
         }
 
+        # ---------------------------------------------------------
+    # SERVICE AREA VALIDATION FOR NEW UNLOCK
+    # ---------------------------------------------------------
+
+    service_area_match = db.execute(
+        text("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM professional_requests pr
+                WHERE pr.id = :request_id
+                AND (
+                    (
+                        pr.country IS NOT NULL
+                        AND :profile_country IS NOT NULL
+                        AND LOWER(pr.country) = LOWER(:profile_country)
+                        AND (
+                            (
+                                pr.city IS NOT NULL
+                                AND :profile_city IS NOT NULL
+                                AND LOWER(pr.city) = LOWER(:profile_city)
+                            )
+                            OR
+                            (
+                                pr.postal_code IS NOT NULL
+                                AND :profile_postal_code IS NOT NULL
+                                AND LOWER(pr.postal_code) = LOWER(:profile_postal_code)
+                            )
+                        )
+                    )
+                    OR EXISTS (
+                        SELECT 1
+                        FROM professional_service_areas psa
+                        WHERE psa.professional_profile_id = :profile_id
+                        AND psa.country IS NOT NULL
+                        AND pr.country IS NOT NULL
+                        AND LOWER(psa.country) = LOWER(pr.country)
+                        AND (
+                            (
+                                psa.city IS NOT NULL
+                                AND pr.city IS NOT NULL
+                                AND LOWER(psa.city) = LOWER(pr.city)
+                            )
+                            OR
+                            (
+                                psa.region IS NOT NULL
+                                AND pr.region IS NOT NULL
+                                AND LOWER(psa.region) = LOWER(pr.region)
+                            )
+                            OR
+                            (
+                                psa.postal_code IS NOT NULL
+                                AND pr.postal_code IS NOT NULL
+                                AND LOWER(psa.postal_code) = LOWER(pr.postal_code)
+                            )
+                        )
+                    )
+                )
+            )
+        """),
+        {
+            "request_id": request_id,
+            "profile_id": profile["id"],
+            "profile_country": profile["country"],
+            "profile_city": profile["city"],
+            "profile_postal_code": profile["postal_code"],
+        },
+    ).scalar()
+
+    if not service_area_match:
+        raise HTTPException(
+            status_code=403,
+            detail="This request is outside your professional service area.",
+        )
+
+        # ---------------------------------------------------------
+    # PREVENT UNLOCK BY ANOTHER PROFESSIONAL
+    # ---------------------------------------------------------
+
+    other_active_unlock = db.execute(
+        text("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM professional_request_contacts
+                WHERE request_id = :request_id
+                  AND professional_user_id != :professional_user_id
+                  AND expires_at > CURRENT_TIMESTAMP
+            )
+        """),
+        {
+            "request_id": request_id,
+            "professional_user_id": str(current_user.id),
+        },
+    ).scalar()
+
+    if other_active_unlock:
+        raise HTTPException(
+            status_code=409,
+            detail="This request is currently unlocked by another professional.",
+        )
+
     # ---------------------------------------------------------
     # Request must be available for a NEW unlock
     # ---------------------------------------------------------
@@ -728,9 +1367,11 @@ def unlock_professional_request_contact(
         duration_days = 14
 
 
+        # ---------------------------------------------------------
+    # Spend 1 Contact Opportunity
+    # Plan allowance first, additional points second
     # ---------------------------------------------------------
-    # Atomically spend 1 Contact Opportunity
-    # ---------------------------------------------------------
+
     opportunity_result = db.execute(
         text("""
             UPDATE professional_entitlements
@@ -739,7 +1380,7 @@ def unlock_professional_request_contact(
                     contact_opportunities_used + 1,
                 updated_at = CURRENT_TIMESTAMP
             WHERE user_id = :user_id
-              AND plan_code = 'professional'
+              AND plan_code IN ('professional', 'single')
               AND status = 'active'
               AND contact_opportunities_used < contact_opportunity_limit
             RETURNING
@@ -749,18 +1390,72 @@ def unlock_professional_request_contact(
         {"user_id": str(current_user.id)},
     ).mappings().first()
 
-
-    if opportunity_result is None:
-        db.rollback()
-
-        raise HTTPException(
-            status_code=402,
-            detail="You need at least 1 Contact Opportunity to unlock this contact.",
+    if opportunity_result:
+        # Plan opportunity was consumed
+        plan_remaining = max(
+            0,
+            int(opportunity_result["contact_opportunity_limit"])
+            - int(opportunity_result["contact_opportunities_used"])
         )
+
+        additional_balance = db.execute(
+            text("""
+                SELECT COALESCE(balance, 0)
+                FROM professional_contact_points
+                WHERE user_id = :user_id
+            """),
+            {"user_id": str(current_user.id)},
+        ).scalar() or 0
+
+        additional_balance = int(additional_balance)
+        total_remaining = plan_remaining + additional_balance
+
+    else:
+        # Plan allowance exhausted - consume an additional point
+        additional_result = db.execute(
+            text("""
+                UPDATE professional_contact_points
+                SET
+                    balance = balance - 1,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE user_id = :user_id
+                  AND balance > 0
+                RETURNING balance
+            """),
+            {"user_id": str(current_user.id)},
+        ).scalar()
+
+        if additional_result is None:
+            db.rollback()
+            raise HTTPException(
+                status_code=402,
+                detail="You need at least 1 Contact Opportunity to unlock this contact.",
+            )
+
+        additional_balance = int(additional_result)
+
+        plan_remaining = db.execute(
+            text("""
+                SELECT GREATEST(
+                    COALESCE(contact_opportunity_limit, 0)
+                    - COALESCE(contact_opportunities_used, 0),
+                    0
+                )
+                FROM professional_entitlements
+                WHERE user_id = :user_id
+                 AND plan_code IN ('professional', 'single')
+                  AND status = 'active'
+                LIMIT 1
+            """),
+            {"user_id": str(current_user.id)},
+        ).scalar() or 0
+
+        total_remaining = int(plan_remaining) + additional_balance
 
     # ---------------------------------------------------------
     # Create a new historical unlock
     # ---------------------------------------------------------
+
     unlock_result = db.execute(
         text("""
             INSERT INTO professional_request_contacts (
@@ -791,20 +1486,7 @@ def unlock_professional_request_contact(
     ).mappings().first()
 
     if not unlock_result:
-        db.execute(
-            text("""
-                UPDATE professional_entitlements
-                SET
-                    contact_opportunities_used =
-                        GREATEST(contact_opportunities_used - 1, 0),
-                    updated_at = CURRENT_TIMESTAMP
-                WHERE user_id = :user_id
-            """),
-            {"user_id": str(current_user.id)},
-        )
-
-        db.commit()
-
+        db.rollback()
         raise HTTPException(
             status_code=500,
             detail="Unable to unlock professional contact.",
@@ -813,6 +1495,7 @@ def unlock_professional_request_contact(
     # ---------------------------------------------------------
     # Mark request as temporarily contact_unlocked
     # ---------------------------------------------------------
+
     db.execute(
         text("""
             UPDATE professional_requests
@@ -825,6 +1508,7 @@ def unlock_professional_request_contact(
     # ---------------------------------------------------------
     # Record Contact Opportunity transaction
     # ---------------------------------------------------------
+
     db.execute(
         text("""
             INSERT INTO professional_contact_point_ledger (
@@ -846,10 +1530,7 @@ def unlock_professional_request_contact(
         """),
         {
             "user_id": str(current_user.id),
-            "balance_after": int(
-                opportunity_result["contact_opportunity_limit"]
-                - opportunity_result["contact_opportunities_used"]
-            ),
+            "balance_after": total_remaining,
             "request_id": str(request_id),
         },
     )
@@ -888,11 +1569,9 @@ def unlock_professional_request_contact(
         "unlocked_at": unlock_result["unlocked_at"],
         "expires_at": unlock_result["expires_at"],
         "duration_days": unlock_result["duration_days"],
-        "contact_opportunities_spent": 1,
-        "contact_opportunities_remaining": int(
-            opportunity_result["contact_opportunity_limit"]
-            - opportunity_result["contact_opportunities_used"]
-        ),
+        "contact_opportunities_remaining": total_remaining,
+        "plan_remaining": int(plan_remaining),
+        "additional_points": int(additional_balance),
         "contact": {
             "first_name": contact_user["first_name"],
             "last_name": contact_user["last_name"],
@@ -1966,8 +2645,10 @@ def download_professional_floor_plan_version(
     except Exception as err:
         print(
             "[PROFESSIONAL FLOOR PLAN DOWNLOAD ERROR]",
-            str(err),
+            type(err).__name__,
+            repr(err),
         )
+        traceback.print_exc()
 
         raise HTTPException(
             status_code=502,
@@ -2237,24 +2918,37 @@ def get_professional_contact_opportunities(
                 contact_opportunities_used
             FROM professional_entitlements
             WHERE user_id = :user_id
-              AND plan_code = 'professional'
+              AND plan_code IN ('professional', 'single')
               AND status = 'active'
             LIMIT 1
         """),
         {"user_id": str(current_user.id)},
     ).mappings().first()
 
-    remaining = 0
+    plan_remaining = 0
 
     if result:
-        remaining = max(
+        plan_remaining = max(
             0,
             int(result["contact_opportunity_limit"] or 0)
             - int(result["contact_opportunities_used"] or 0)
         )
 
+    additional_points = db.execute(
+        text("""
+            SELECT COALESCE(balance, 0)
+            FROM professional_contact_points
+            WHERE user_id = :user_id
+        """),
+        {"user_id": str(current_user.id)},
+    ).scalar() or 0
+
+    remaining = plan_remaining + int(additional_points)
+
     return {
-        "contact_opportunities": remaining
+        "contact_opportunities": remaining,
+        "plan_remaining": plan_remaining,
+        "additional_points": int(additional_points),
     }
 
 @router.get("/professional-requests/mine")
@@ -2465,11 +3159,175 @@ def update_home_contact_feedback(
         "contact_status": contact_status,
     }
 
+
+# =====================================================
+# PROFESSIONAL ACCESS HISTORY
+# =====================================================
+
+@router.get("/professional-requests/access-history")
+def get_professional_access_history(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+
+    if current_user.role != "professional":
+        raise HTTPException(
+            status_code=403,
+            detail="Professional account required.",
+        )
+
+    user_id = str(current_user.id)
+
+    history = db.execute(
+        text("""
+            SELECT
+                prc.id AS unlock_id,
+                prc.request_id,
+                prc.unlocked_at,
+                prc.expires_at,
+                prc.duration_days,
+
+                CASE
+                    WHEN prc.expires_at > CURRENT_TIMESTAMP
+                    THEN 'active'
+                    ELSE 'expired'
+                END AS access_status,
+
+                pr.user_id AS home_user_id,
+                u.first_name AS home_user_first_name,
+                u.last_name AS home_user_last_name,
+
+                pr.requested_service,
+
+                pr.project_id,
+                p.name AS project_name,
+
+                COALESCE(prop.city, pr.city) AS city,
+                COALESCE(prop.country, pr.country) AS country,
+                prop.property_type,
+
+                feedback.contact_preference,
+                COALESCE(
+                    feedback.contact_status,
+                    'unknown'
+                ) AS contact_status,
+
+                a.id AS assessment_id,
+                a.display_reference AS assessment_reference,
+                a.status AS assessment_status,
+                a.assessment_data,
+
+                CASE
+                    WHEN a.id IS NULL
+                    THEN 'not_started'
+
+                    WHEN a.status = 'completed'
+                    THEN 'completed'
+
+                    WHEN prc.expires_at <= CURRENT_TIMESTAMP
+                    THEN 'frozen_draft'
+
+                    WHEN a.assessment_data IS NOT NULL
+                        AND a.assessment_data::jsonb <> '{}'::jsonb
+                    THEN 'in_progress'
+
+                    ELSE 'not_started'
+                END AS assessment_state
+
+            FROM professional_request_contacts prc
+
+            JOIN professional_requests pr
+                ON pr.id = prc.request_id
+
+            LEFT JOIN users u
+                ON u.id::text = pr.user_id::text
+
+            LEFT JOIN projects p
+                ON p.id::text = pr.project_id::text
+                AND p.user_id::text = pr.user_id::text
+                AND p.data->>'type' = 'home'
+
+            LEFT JOIN properties prop
+                ON prop.id = p.property_id
+                AND prop.owner_user_id::text = pr.user_id::text
+
+            LEFT JOIN professional_request_contact_feedback feedback
+                ON feedback.request_id = pr.id
+
+            LEFT JOIN LATERAL (
+                SELECT
+                    assessment.id,
+                    assessment.display_reference,
+                    assessment.status,
+                    assessment.assessment_data
+
+                FROM assessments assessment
+
+                WHERE assessment.professional_request_contact_id = prc.id
+                  AND assessment.professional_user_id = :user_id
+                  AND assessment.assessment_type = 'professional'
+
+                ORDER BY assessment.created_at DESC, assessment.id DESC
+                LIMIT 1
+            ) a ON TRUE
+
+            WHERE prc.professional_user_id = :user_id
+
+            ORDER BY prc.unlocked_at DESC, prc.id DESC
+        """),
+        {
+            "user_id": user_id,
+        },
+    ).mappings().all()
+
+    return {
+        "success": True,
+        "total": len(history),
+        "items": [
+            {
+                "unlock_id": row["unlock_id"],
+                "request_id": row["request_id"],
+                "unlocked_at": row["unlocked_at"],
+                "expires_at": row["expires_at"],
+                "duration_days": row["duration_days"],
+                "access_status": row["access_status"],
+
+                "home_user": {
+                    "id": row["home_user_id"],
+                    "first_name": row["home_user_first_name"],
+                    "last_name": row["home_user_last_name"],
+                },
+
+                "requested_service": row["requested_service"],
+
+                "project": {
+                    "id": row["project_id"],
+                    "name": row["project_name"],
+                    "property_type": row["property_type"],
+                    "city": row["city"],
+                    "country": row["country"],
+                },
+
+                "contact": {
+                    "preference": row["contact_preference"],
+                    "status": row["contact_status"],
+                },
+
+                "assessment": {
+                    "id": row["assessment_id"],
+                    "reference": row["assessment_reference"],
+                    "status": row["assessment_status"],
+                    "display_status": row["assessment_state"],
+                },
+            }
+            for row in history
+        ],
+    }
+
+
 # =====================
 # GET CURRENT PROFESSIONAL REQUEST
 # =====================
-
-
 @router.get("/professional-requests")
 def get_professional_request(
     project_id: str | None = None,
