@@ -442,6 +442,28 @@
             background: var(--surface-soft);
         }
 
+
+        .btn-danger {
+            border: 1px solid #dc2626;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 750;
+            background: #dc2626;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+        }
+
+        .btn-danger:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .professional-home-projects-billing-button {
             display: inline-block;
             margin-top: 12px;
@@ -2584,6 +2606,34 @@
             overflow-y: auto;
         }
 
+
+        /* Professional Profile Edit / Review Modal */
+        #adminProfessionalModal .admin-modal {
+            width: min(760px, calc(100vw - 32px));
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #adminProfessionalModal .admin-modal-header {
+            flex: 0 0 auto;
+        }
+
+        #adminProfessionalModal .admin-modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        #adminProfessionalModal .admin-modal-actions {
+            flex: 0 0 auto;
+            margin-top: 0;
+            background: #fff;
+        }
+
+
         .admin-modal-header {
             padding: 18px 20px;
             border-bottom: 1px solid var(--line);
@@ -3260,6 +3310,46 @@
             color: #1d4ed8;
         }
 
+        /* =========================================
+   ADMIN PROFESSIONAL SUBMISSION HISTORY
+========================================= */
+
+        .admin-professional-submission-card {
+            margin-top: 14px;
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        .admin-professional-submission-card h5 {
+            margin: 0 0 12px;
+            color: #17324d;
+            font-size: 15px;
+            font-weight: 750;
+        }
+
+        .admin-professional-submission-card h6 {
+            margin: 18px 0 10px;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .admin-professional-submission-card p {
+            margin: 7px 0;
+            color: #475569;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .admin-professional-submission-card h5+p {
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 11px;
+        }
 
 
         /* TABLE AREA */
@@ -4856,6 +4946,158 @@
             font-size: 12px;
             line-height: 1.4;
         }
+
+
+        /* ==========================================
+   ACCOUNT NOTIFICATIONS MODAL
+   ========================================== */
+
+        #accountNotificationsModal {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 200000 !important;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.42) !important;
+        }
+
+        #accountNotificationsModal .modal-content.user-profile-modal {
+            width: min(500px, calc(100vw - 40px)) !important;
+            max-width: 500px !important;
+            max-height: calc(100vh - 40px) !important;
+            background: #ffffff !important;
+            border-radius: 16px !important;
+            box-sizing: border-box;
+            padding: 28px 32px !important;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        #accountNotificationsModal .modal-close-btn {
+            position: absolute !important;
+            top: 20px !important;
+            right: 20px !important;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        #accountNotificationsList {
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .account-notifications-summary {
+            margin: 0 0 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .account-notifications-history {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .account-notification-item {
+            cursor: pointer;
+            position: relative;
+            padding: 15px 16px !important;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #ffffff;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .account-notification-item.is-unread {
+            background: #f0f7ff;
+            border-color: #93c5fd;
+            border-left: 4px solid #2563eb;
+        }
+
+        .account-notification-item.is-read {
+            background: #ffffff;
+            border-color: #e2e8f0;
+            border-left: 4px solid #cbd5e1;
+        }
+
+        .account-notification-item:hover {
+            background: #f8fafc;
+        }
+
+        .account-notification-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 7px;
+        }
+
+        .account-notification-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .account-notification-dot {
+            font-size: 10px;
+            color: #2563eb;
+        }
+
+        .account-notification-new {
+            flex: 0 0 auto;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .account-notification-item p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #64748b;
+        }
+
+        .account-notification-date {
+            margin-top: 8px;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .account-notification-status {
+            margin-top: 9px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .account-notification-item.is-unread .account-notification-status {
+            color: #2563eb;
+        }
+
+        .account-notification-item.is-read .account-notification-status {
+            color: #94a3b8;
+        }
+
+        .account-notification-action {
+            display: inline-block;
+            margin-top: 10px;
+        }
     </style>
 </head>
 
@@ -5140,6 +5382,13 @@
                         </div>
 
                     </div>
+
+                    <button id="headerNotificationsButton" class="emf-topbar-icon-btn" type="button"
+                        onclick="openAccountNotifications()" title="Notifications" aria-label="Notifications">
+                        🔔
+                        <span id="headerNotificationsBadge" class="emf-topbar-notification-dot" style="display:none;">
+                        </span>
+                    </button>
 
                     <div class="user-pill">
                         <div class="avatar" id="avatar">EM</div>
@@ -6692,7 +6941,6 @@ ADMIN PROFESSIONALS
                                         <option value="unavailable">Unavailable</option>
                                     </select>
                                 </div>
-
                                 <div class="admin-professional-filter-field">
                                     <label for="adminProfessionalsVerification">
                                         Verification
@@ -6704,6 +6952,17 @@ ADMIN PROFESSIONALS
                                         <option value="not_requested">Not requested</option>
                                         <option value="pending">Pending</option>
                                         <option value="rejected">Rejected</option>
+                                    </select>
+                                </div>
+
+                                <div class="admin-professional-filter-field">
+                                    <label for="adminProfessionalsSort">
+                                        Sort
+                                    </label>
+
+                                    <select id="adminProfessionalsSort" onchange="filterAdminProfessionals();">
+                                        <option value="newest" selected>Newest</option>
+                                        <option value="oldest">Oldest</option>
                                     </select>
                                 </div>
 
@@ -12345,6 +12604,10 @@ ADMIN PAYMENTS
                                 Pending
                             </option>
 
+                            <option value="needs_information">
+                                Needs Information
+                            </option>
+
                             <option value="verified">
                                 Verified
                             </option>
@@ -12361,6 +12624,29 @@ ADMIN PAYMENTS
 
                 </div>
 
+                <div class="admin-modal-field" id="adminProfessionalVerificationCommentField" style="display:none;">
+
+                    <label for="adminProfessionalVerificationComment">
+                        Verification Comment / Reason
+                    </label>
+
+                    <textarea id="adminProfessionalVerificationComment" rows="4"
+                        placeholder="Explain what information is missing or why the application is rejected.">
+    </textarea>
+
+                </div>
+
+                <div class="admin-professional-submission-history" id="adminProfessionalSubmissionHistory">
+
+                    <h4>Submission History</h4>
+
+                    <div id="adminProfessionalSubmissionHistoryContent">
+                        Loading submission history...
+                    </div>
+
+                </div>
+
+
                 <div class="admin-modal-actions">
 
                     <button type="button" class="btn-secondary" onclick="closeAdminProfessionalModal();">
@@ -12372,6 +12658,11 @@ ADMIN PAYMENTS
                         <button type="button" class="btn-secondary" id="adminProfessionalRejectButton"
                             onclick="reviewAdminProfessional('rejected');">
                             Reject
+                        </button>
+
+                        <button type="button" class="btn-secondary" id="adminProfessionalRequestInformationButton"
+                            onclick="reviewAdminProfessional('needs_information');">
+                            Request More Information
                         </button>
 
                         <button type="button" class="btn-primary" id="adminProfessionalApproveButton"
@@ -12393,6 +12684,116 @@ ADMIN PAYMENTS
         </div>
     </div>
 
+
+    <!-- =========================
+ ADMIN PROFESSIONAL VERIFICATION CONFIRMATION
+ ========================= -->
+
+    <div class="admin-modal-backdrop" id="adminProfessionalVerificationConfirmModal" role="dialog" aria-modal="true"
+        aria-labelledby="adminProfessionalVerificationConfirmTitle">
+
+        <div class="admin-modal">
+
+            <div class="admin-modal-header">
+                <h3 id="adminProfessionalVerificationConfirmTitle">
+                    Request More Information?
+                </h3>
+
+                <p>
+                    The professional will be notified and asked to provide
+                    the additional information you specify.
+                </p>
+            </div>
+
+            <div class="admin-modal-body">
+
+                <div class="admin-modal-field">
+                    <label>
+                        Your comment will be sent to the professional
+                    </label>
+
+                    <div id="adminProfessionalVerificationConfirmComment" class="admin-verification-confirm-comment">
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="admin-modal-actions">
+
+                <button type="button" class="btn-secondary" onclick="closeAdminProfessionalVerificationConfirm();">
+                    Cancel
+                </button>
+
+                <button type="button" class="btn-primary" id="adminProfessionalVerificationSendButton"
+                    onclick="confirmAdminProfessionalInformationRequest();">
+                    Send Request
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- =========================
+ ADMIN PROFESSIONAL REJECT CONFIRMATION
+ ========================= -->
+
+    <div class="admin-modal-backdrop" id="adminProfessionalRejectConfirmModal" role="dialog" aria-modal="true"
+        aria-labelledby="adminProfessionalRejectConfirmTitle">
+
+        <div class="admin-modal">
+
+            <div class="admin-modal-header">
+                <h3 id="adminProfessionalRejectConfirmTitle">
+                    Reject Professional?
+                </h3>
+
+                <p>
+                    This professional verification request will be rejected.
+                    The professional will be able to see the reason below.
+                </p>
+            </div>
+
+            <div class="admin-modal-body">
+
+                <div class="admin-modal-field">
+                    <label>
+                        Rejection reason
+                    </label>
+
+                    <textarea id="adminProfessionalRejectConfirmComment" class="admin-verification-confirm-comment"
+                        rows="4" style="
+        width:100%;
+        box-sizing:border-box;
+        padding:10px 12px;
+        border:1px solid #cbd5e1;
+        border-radius:8px;
+        font:inherit;
+        font-size:14px;
+        line-height:1.5;
+        resize:vertical;
+        background:#fff;
+        color:#1e293b;
+    "></textarea>
+                </div>
+
+            </div>
+
+            <div class="admin-modal-actions">
+
+                <button type="button" class="btn-secondary" onclick="closeAdminProfessionalRejectConfirm();">
+                    Cancel
+                </button>
+
+                <button type="button" class="btn-danger" id="adminProfessionalRejectConfirmButton"
+                    onclick="confirmAdminProfessionalRejection();">
+                    Reject Professional
+                </button>
+
+            </div>
+
+        </div>
+    </div>
 
     <!-- =========================
  ADMIN PROFESSIONAL DEMO MODAL
@@ -19090,6 +19491,24 @@ ${!isTbd && !isSimpleReportPurchased
                 }
             }
 
+            const sortOrder =
+                document.getElementById(
+                    "adminProfessionalsSort"
+                )?.value || "newest";
+
+            filteredEntries.sort((a, b) => {
+
+                const dateA =
+                    new Date(a.created_at || 0).getTime();
+
+                const dateB =
+                    new Date(b.created_at || 0).getTime();
+
+                return sortOrder === "oldest"
+                    ? dateA - dateB
+                    : dateB - dateA;
+            });
+
             const total =
                 filteredEntries.length;
 
@@ -19226,10 +19645,27 @@ ${!isTbd && !isSimpleReportPurchased
                     return `
                             <tr>
 
-                                <td>
-                                    <div class="admin-professional-name">
-                                        ${escapeHtml(fullName)}
-                                    </div>
+                               <td>
+    <div class="admin-professional-name">
+        ${escapeHtml(fullName)}
+    </div>
+
+    ${professional.has_unreviewed_submission
+                            ? `
+            <span style="
+                display: inline-block;
+                margin-top: 5px;
+                padding: 2px 7px;
+                border-radius: 4px;
+                background: #fee2e2;
+                color: #b91c1c;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.4px;
+            ">NEW</span>
+        `
+                            : ""
+                        }
 
                                     ${professional.company_name
                             ? `
@@ -19303,10 +19739,12 @@ ${!isTbd && !isSimpleReportPurchased
                                 </td>
 
                                 <td>
-                                    <button
-                                        type="button"
-                                        class="admin-edit-button"
-                                        onclick="${verification === "pending"
+    <button
+        type="button"
+        class="admin-edit-button"
+       onclick="${professional.has_unreviewed_submission ||
+                            verification === "pending" ||
+                            verification === "needs_information"
                             ? "openAdminProfessionalReview(" +
                             professional.id +
                             ")"
@@ -19314,13 +19752,19 @@ ${!isTbd && !isSimpleReportPurchased
                             professional.id +
                             ")"
                         }"
-                                    >
-                                        ${verification === "pending"
+>
+    ${verification === "pending"
                             ? "Review"
-                            : "Edit"
+                            : (
+                                verification === "needs_information" ||
+                                professional.has_unreviewed_submission
+                            )
+                                ? "Review Request"
+                                : "Edit"
                         }
-                                    </button>
-                                </td>
+</button>
+    </button>
+</td>
 
                             </tr>
                         `;
@@ -19816,22 +20260,67 @@ ${!isTbd && !isSimpleReportPurchased
         }
 
 
-        function openAdminProfessionalEdit(
+        async function openAdminProfessionalEdit(
             professionalId
         ) {
 
             window.adminProfessionalEditFromUserId = null;
 
-            const professional =
+            const listEntry =
                 adminProfessionalEntries.find(
                     item =>
                         Number(item.id) ===
                         Number(professionalId)
                 );
 
-            if (!professional) {
+            if (!listEntry) {
                 return;
             }
+
+            let professional = listEntry;
+
+            try {
+                const response = await fetch(
+                    `${API}/admin/professionals/${professionalId}?mark_reviewed=false`,
+                    {
+                        headers: authHeaders()
+                    }
+                );
+
+                if (!response.ok) {
+                    console.error(
+                        "Failed to load professional details for Edit:",
+                        response.status
+                    );
+                } else {
+                    professional = await response.json();
+                }
+
+            } catch (error) {
+                console.error(
+                    "Error loading professional details for Edit:",
+                    error
+                );
+            }
+
+            // Reset Submission History when opening Edit mode
+            const historySection = document.getElementById(
+                "adminProfessionalSubmissionHistory"
+            );
+
+            const historyContainer = document.getElementById(
+                "adminProfessionalSubmissionHistoryContent"
+            );
+
+            if (historySection) {
+                historySection.style.display = "block";
+            }
+
+            if (historyContainer) {
+                historyContainer.textContent = "Loading verification history...";
+            }
+
+            renderAdminProfessionalSubmissionHistory(professional);
 
             adminProfessionalEditingId =
                 professional.id;
@@ -19913,11 +20402,34 @@ ${!isTbd && !isSimpleReportPurchased
 
             const reviewActions = document.getElementById("adminProfessionalReviewActions");
 
+            const commentContainer = document.getElementById(
+                "adminProfessionalVerificationCommentField"
+            );
+
+            const commentField = document.getElementById(
+                "adminProfessionalVerificationComment"
+            );
+
+            if (commentContainer) {
+                commentContainer.style.display = "none";
+            }
+
+            if (commentField) {
+                commentField.value = "";
+            }
 
             if (reviewActions) {
 
                 reviewActions.style.display = "none";
 
+            }
+
+            const saveButton = document.getElementById(
+                "adminProfessionalSaveButton"
+            );
+
+            if (saveButton) {
+                saveButton.style.display = "inline-flex";
             }
 
 
@@ -19932,19 +20444,600 @@ ${!isTbd && !isSimpleReportPurchased
             }
         }
 
+        function renderAdminProfessionalSubmissionHistory(professional) {
+            // =====================================
+            // PROFESSIONAL SUBMISSION HISTORY
+            // =====================================
 
-        function openAdminProfessionalReview(
+            const historyContainer = document.getElementById(
+                "adminProfessionalSubmissionHistoryContent"
+            );
+
+            if (historyContainer) {
+
+                historyContainer.replaceChildren();
+
+                const submissions =
+                    professional.verification_submissions || [];
+
+                if (submissions.length === 0) {
+
+                    historyContainer.textContent =
+                        "No submission history available.";
+
+                } else {
+
+                    submissions.forEach((submission, submissionIndex) => {
+
+                        const snapshot =
+                            submission.profile_snapshot || {};
+
+                        const submissionCard =
+                            document.createElement("div");
+
+                        submissionCard.className =
+                            "admin-professional-submission-card";
+
+                        const heading =
+                            document.createElement("h5");
+
+                        heading.textContent =
+                            `${submission.submission_type === "initial"
+                                ? "Initial Submission"
+                                : "Resubmission"} #${submission.submission_number}`;
+
+                        submissionCard.appendChild(heading);
+
+                        const date =
+                            document.createElement("p");
+
+                        date.textContent =
+                            "Submitted: " +
+                            (submission.submitted_at
+                                ? new Date(
+                                    submission.submitted_at
+                                ).toLocaleString()
+                                : "Unknown");
+
+                        submissionCard.appendChild(date);
+
+                        // Profile information: full snapshot for initial submission,
+                        // only changed fields for subsequent submissions.
+
+                        const profileHeading = document.createElement("h6");
+
+                        const profileFields = [
+                            ["First Name", "first_name"],
+                            ["Last Name", "last_name"],
+                            ["Company", "company_name"],
+                            ["Email", "professional_email"],
+                            ["Phone", "professional_phone"],
+                            ["Country", "country"],
+                            ["City", "city"],
+                            ["Postal Code", "postal_code"]
+                        ];
+
+                        const previousSnapshot =
+                            submissionIndex > 0
+                                ? (submissions[submissionIndex - 1].profile_snapshot || {})
+                                : null;
+
+                        const fieldsToDisplay = previousSnapshot
+                            ? profileFields.filter(([label, key]) => {
+                                const previousValue =
+                                    String(previousSnapshot[key] ?? "").trim();
+
+                                const currentValue =
+                                    String(snapshot[key] ?? "").trim();
+
+                                return previousValue !== currentValue;
+                            })
+                            : profileFields;
+
+                        profileHeading.textContent = previousSnapshot
+                            ? "Profile Changes"
+                            : "Submitted Profile";
+
+                        submissionCard.appendChild(profileHeading);
+
+                        if (previousSnapshot && fieldsToDisplay.length === 0) {
+
+                            const noChanges = document.createElement("p");
+                            noChanges.textContent = "No profile changes.";
+                            submissionCard.appendChild(noChanges);
+
+                        } else {
+
+                            const profileGrid = document.createElement("div");
+
+                            profileGrid.style.display = "grid";
+                            profileGrid.style.gridTemplateColumns =
+                                "repeat(2, minmax(0, 1fr))";
+                            profileGrid.style.gap = "10px 24px";
+                            profileGrid.style.marginBottom = "16px";
+
+                            fieldsToDisplay.forEach(([label, key]) => {
+
+                                const field = document.createElement("div");
+
+                                field.style.display = "flex";
+                                field.style.alignItems = "baseline";
+                                field.style.gap = "8px";
+                                field.style.minWidth = "0";
+
+                                const fieldLabel = document.createElement("span");
+                                fieldLabel.textContent = label + ":";
+                                fieldLabel.style.color = "#64748b";
+                                fieldLabel.style.flex = "0 0 auto";
+
+                                const fieldValue = document.createElement("span");
+
+                                const currentValue =
+                                    snapshot[key] || "—";
+
+                                if (previousSnapshot) {
+
+                                    const previousValue =
+                                        previousSnapshot[key] || "—";
+
+                                    fieldValue.textContent =
+                                        `${previousValue} → ${currentValue}`;
+
+                                } else {
+
+                                    fieldValue.textContent = currentValue;
+                                }
+
+                                fieldValue.style.fontWeight = "500";
+                                fieldValue.style.overflowWrap = "anywhere";
+
+                                field.appendChild(fieldLabel);
+                                field.appendChild(fieldValue);
+
+                                profileGrid.appendChild(field);
+                            });
+
+                            submissionCard.appendChild(profileGrid);
+                        }
+
+                        // Business & Services Changes
+
+                        const businessHeading = document.createElement("h6");
+
+                        businessHeading.textContent =
+                            submissionIndex === 0
+                                ? "Submitted Business & Services"
+                                : "Business & Services Changes";
+
+                        submissionCard.appendChild(businessHeading);
+
+                        const businessFields = [
+                            ["Business Type", "business_type"],
+                            ["Services", "services_provided"],
+                            ["Other Services", "other_services"]
+                        ];
+
+                        const formatBusinessValue = (value) => {
+                            if (Array.isArray(value)) {
+                                return value.length ? value.join(", ") : "—";
+                            }
+
+                            if (value === null || value === undefined || value === "") {
+                                return "—";
+                            }
+
+                            return String(value);
+                        };
+
+                        const changedBusinessFields = businessFields.filter(
+                            ([label, key]) => {
+                                if (!previousSnapshot) return true;
+
+                                return JSON.stringify(snapshot[key] ?? null) !==
+                                    JSON.stringify(previousSnapshot[key] ?? null);
+                            }
+                        );
+
+                        if (previousSnapshot && changedBusinessFields.length === 0) {
+
+                            const noChanges = document.createElement("p");
+                            noChanges.textContent = "No Business & Services changes.";
+                            submissionCard.appendChild(noChanges);
+
+                        } else {
+
+                            changedBusinessFields.forEach(([label, key]) => {
+
+                                const item = document.createElement("p");
+
+                                const currentValue =
+                                    formatBusinessValue(snapshot[key]);
+
+                                if (previousSnapshot) {
+                                    item.textContent =
+                                        `${label}: ${formatBusinessValue(previousSnapshot[key])} → ${currentValue}`;
+                                } else {
+                                    item.textContent =
+                                        `${label}: ${currentValue}`;
+                                }
+
+                                submissionCard.appendChild(item);
+                            });
+                        }
+
+                        // Service Area Changes
+
+                        const serviceAreasHeading = document.createElement("h6");
+
+                        serviceAreasHeading.textContent =
+                            submissionIndex === 0
+                                ? "Submitted Service Areas"
+                                : "Service Area Changes";
+
+                        submissionCard.appendChild(serviceAreasHeading);
+
+                        const currentAreas = snapshot.service_areas || [];
+
+                        const previousAreas = previousSnapshot
+                            ? (previousSnapshot.service_areas || [])
+                            : [];
+
+                        const getAreaKey = (area) =>
+                            [
+                                area.country || "",
+                                area.city || "",
+                                area.region || "",
+                                area.postal_code || ""
+                            ]
+                                .map(value => String(value).trim().toLowerCase())
+                                .join("|");
+
+                        const formatArea = (area) =>
+                            `${area.city || "—"}, ${area.country || "—"}`
+                            + ` | Radius: ${area.radius_km ?? "—"} km`
+                            + ` | Primary: ${area.is_primary ? "Yes" : "No"}`;
+
+                        if (submissionIndex === 0) {
+
+                            if (currentAreas.length === 0) {
+                                const empty = document.createElement("p");
+                                empty.textContent = "No Service Areas recorded.";
+                                submissionCard.appendChild(empty);
+                            } else {
+                                currentAreas.forEach(area => {
+                                    const item = document.createElement("p");
+                                    item.textContent = formatArea(area);
+                                    submissionCard.appendChild(item);
+                                });
+                            }
+
+                        } else {
+
+                            const addedAreas = currentAreas.filter(current =>
+                                !previousAreas.some(previous =>
+                                    getAreaKey(previous) === getAreaKey(current)
+                                )
+                            );
+
+                            const removedAreas = previousAreas.filter(previous =>
+                                !currentAreas.some(current =>
+                                    getAreaKey(current) === getAreaKey(previous)
+                                )
+                            );
+
+                            const changedAreas = currentAreas.filter(current => {
+                                const previous = previousAreas.find(area =>
+                                    getAreaKey(area) === getAreaKey(current)
+                                );
+
+                                if (!previous) return false;
+
+                                return (
+                                    Number(previous.radius_km ?? 100) !==
+                                    Number(current.radius_km ?? 100) ||
+                                    Boolean(previous.is_primary) !==
+                                    Boolean(current.is_primary)
+                                );
+                            });
+
+                            if (
+                                addedAreas.length === 0 &&
+                                removedAreas.length === 0 &&
+                                changedAreas.length === 0
+                            ) {
+                                const noChanges = document.createElement("p");
+                                noChanges.textContent = "No Service Area changes.";
+                                submissionCard.appendChild(noChanges);
+                            }
+
+                            addedAreas.forEach(area => {
+                                const item = document.createElement("p");
+                                item.textContent = `Added: ${formatArea(area)}`;
+                                item.style.color = "#15803d";
+                                submissionCard.appendChild(item);
+                            });
+
+                            removedAreas.forEach(area => {
+                                const item = document.createElement("p");
+                                item.textContent = `Removed: ${formatArea(area)}`;
+                                item.style.color = "#dc2626";
+                                submissionCard.appendChild(item);
+                            });
+
+                            changedAreas.forEach(area => {
+                                const previous = previousAreas.find(item =>
+                                    getAreaKey(item) === getAreaKey(area)
+                                );
+
+                                const item = document.createElement("p");
+                                item.textContent =
+                                    `Changed: ${area.city || "—"}, ${area.country || "—"}`
+                                    + ` | Radius: ${previous.radius_km ?? 100} → ${area.radius_km ?? 100} km`
+                                    + ` | Primary: ${previous.is_primary ? "Yes" : "No"} → ${area.is_primary ? "Yes" : "No"}`;
+
+                                item.style.color = "#1d4ed8";
+                                submissionCard.appendChild(item);
+                            });
+                        }
+
+
+                        // =====================================
+                        // SUBMITTED / NEW VERIFICATION DOCUMENTS
+                        // =====================================
+
+                        const documentsHeading = document.createElement("h6");
+
+                        documentsHeading.textContent =
+                            submissionIndex === 0
+                                ? "Submitted Documents"
+                                : "New Documents";
+
+                        submissionCard.appendChild(documentsHeading);
+
+                        const documents = submission.documents || [];
+
+                        if (documents.length === 0) {
+
+                            const emptyDocuments = document.createElement("p");
+
+                            emptyDocuments.textContent =
+                                submissionIndex === 0
+                                    ? "No documents attached to the initial submission."
+                                    : "No new documents attached to this submission.";
+
+                            submissionCard.appendChild(emptyDocuments);
+
+                        } else {
+
+                            documents.forEach(doc => {
+
+                                const documentItem = document.createElement("div");
+
+                                documentItem.style.marginBottom = "12px";
+                                documentItem.style.padding = "10px";
+                                documentItem.style.border = "1px solid #e2e8f0";
+                                documentItem.style.borderRadius = "8px";
+                                documentItem.style.background = "#ffffff";
+
+                                const fileName = document.createElement("div");
+
+                                fileName.style.fontWeight = "600";
+                                fileName.style.marginBottom = "5px";
+                                fileName.textContent =
+                                    doc.original_filename || "Unnamed document";
+
+                                if (submissionIndex > 0) {
+
+                                    const newBadge = document.createElement("span");
+
+                                    newBadge.textContent = " NEW";
+                                    newBadge.style.color = "#15803d";
+                                    newBadge.style.fontWeight = "700";
+                                    newBadge.style.fontSize = "11px";
+                                    newBadge.style.marginLeft = "6px";
+
+                                    fileName.appendChild(newBadge);
+                                }
+
+                                documentItem.appendChild(fileName);
+
+                                const fileSize = doc.file_size
+                                    ? `${(doc.file_size / 1024).toFixed(1)} KB`
+                                    : "Unknown size";
+
+                                const fileInfo = document.createElement("p");
+
+                                fileInfo.textContent =
+                                    `${doc.content_type || "Unknown type"} | ${fileSize}`;
+
+                                documentItem.appendChild(fileInfo);
+
+                                if (doc.uploaded_at) {
+
+                                    const uploadedDate = document.createElement("p");
+
+                                    uploadedDate.textContent =
+                                        "Uploaded: " +
+                                        new Date(doc.uploaded_at).toLocaleString();
+
+                                    documentItem.appendChild(uploadedDate);
+                                }
+
+                                if (doc.signed_url) {
+
+                                    const openLink = document.createElement("a");
+
+                                    openLink.href = doc.signed_url;
+                                    openLink.textContent = "Open document";
+                                    openLink.target = "_blank";
+                                    openLink.rel = "noopener noreferrer";
+
+                                    documentItem.appendChild(openLink);
+
+                                } else {
+
+                                    const unavailable = document.createElement("p");
+
+                                    unavailable.textContent =
+                                        "Document preview is currently unavailable.";
+
+                                    documentItem.appendChild(unavailable);
+                                }
+
+                                submissionCard.appendChild(documentItem);
+                            });
+                        }
+
+
+                        // Verification Event History
+                        const historyHeading =
+                            document.createElement("h6");
+
+                        historyHeading.textContent =
+                            "Verification History";
+
+                        submissionCard.appendChild(historyHeading);
+
+                        const events =
+                            submission.events || [];
+
+                        const eventLabels = {
+                            submitted: "Submission Received",
+                            needs_information: "Admin – Additional information requested",
+                            information_response: "Professional – Response",
+                            rejected: "Verification Rejected",
+                            verified: "Professional Approved"
+                        };
+
+                        if (events.length === 0) {
+
+                            const emptyHistory =
+                                document.createElement("p");
+
+                            emptyHistory.textContent =
+                                "No additional verification events recorded.";
+
+                            submissionCard.appendChild(emptyHistory);
+
+                        } else {
+
+                            events.forEach(event => {
+
+                                const eventItem =
+                                    document.createElement("div");
+
+                                const isAdminMessage =
+                                    event.event_type === "needs_information";
+
+                                const isProfessionalResponse =
+                                    event.event_type === "information_response";
+
+                                eventItem.style.marginBottom = "14px";
+                                eventItem.style.padding = "10px";
+                                eventItem.style.borderLeft = isAdminMessage
+                                    ? "3px solid #2563eb"
+                                    : isProfessionalResponse
+                                        ? "3px solid #16a34a"
+                                        : "3px solid #94a3b8";
+
+                                eventItem.style.background = isAdminMessage
+                                    ? "#eff6ff"
+                                    : isProfessionalResponse
+                                        ? "#f0fdf4"
+                                        : "#f8fafc";
+
+                                eventItem.style.borderRadius = "8px";
+
+                                const eventTitle =
+                                    document.createElement("strong");
+
+                                eventTitle.textContent =
+                                    event.event_type === "submitted"
+                                        ? (
+                                            submission.submission_type === "initial"
+                                                ? "Submission Received"
+                                                : "Resubmission Received"
+                                        )
+                                        : (
+                                            eventLabels[event.event_type]
+                                            || event.event_type
+                                        );
+
+                                eventItem.appendChild(eventTitle);
+
+                                const eventDate =
+                                    document.createElement("p");
+
+                                eventDate.textContent =
+                                    event.created_at
+                                        ? new Date(event.created_at).toLocaleString()
+                                        : "Date unavailable";
+
+                                eventItem.appendChild(eventDate);
+
+                                if (event.comment) {
+
+                                    const eventComment =
+                                        document.createElement("p");
+
+                                    eventComment.textContent =
+                                        event.comment;
+
+                                    eventItem.appendChild(eventComment);
+                                }
+
+                                submissionCard.appendChild(eventItem);
+                            });
+                        }
+
+                        historyContainer.appendChild(submissionCard);
+                    });
+                }
+            }
+        }
+
+        async function openAdminProfessionalReview(
             professionalId
         ) {
 
-            const professional =
+            window.adminProfessionalReviewOpened = true;
+
+            const listEntry =
                 adminProfessionalEntries.find(
                     item =>
                         Number(item.id) ===
                         Number(professionalId)
                 );
 
-            if (!professional) {
+            if (!listEntry) {
+                return;
+            }
+
+            let professional;
+
+            try {
+                const response = await fetch(
+                    `${API}/admin/professionals/${professionalId}`,
+                    {
+                        headers: authHeaders()
+                    }
+                );
+
+                if (!response.ok) {
+                    console.error(
+                        "Failed to load professional details:",
+                        response.status
+                    );
+                    return;
+                }
+
+                professional = await response.json();
+
+            } catch (error) {
+                console.error(
+                    "Error loading professional details:",
+                    error
+                );
                 return;
             }
 
@@ -20030,17 +21123,50 @@ ${!isTbd && !isSimpleReportPurchased
                 reviewActions.style.display = "flex";
             }
 
+            const saveButton = document.getElementById(
+                "adminProfessionalSaveButton"
+            );
+
+            if (saveButton) {
+                saveButton.style.display = "none";
+            }
+
+            const commentContainer = document.getElementById(
+                "adminProfessionalVerificationCommentField"
+            );
+
+            const commentField = document.getElementById(
+                "adminProfessionalVerificationComment"
+            );
+
+            if (commentContainer) {
+                commentContainer.style.display = "block";
+            }
+
+            if (commentField) {
+                commentField.value = professional.verification_comment || "";
+            }
+
+            const historySection = document.getElementById(
+                "adminProfessionalSubmissionHistory"
+            );
+
+            if (historySection) {
+                historySection.style.display = "block";
+            }
+
+            renderAdminProfessionalSubmissionHistory(professional);
+
             document.getElementById("adminProfessionalModal").style.display = "flex";
         }
 
 
 
-        async function reviewAdminProfessional(
-            decision
-        ) {
+        async function reviewAdminProfessional(decision, confirmed = false) {
 
             if (
                 decision !== "verified" &&
+                decision !== "needs_information" &&
                 decision !== "rejected"
             ) {
                 return;
@@ -20053,45 +21179,109 @@ ${!isTbd && !isSimpleReportPurchased
                 return;
             }
 
-            const action =
-                decision === "verified"
-                    ? "Approve"
-                    : "Reject";
-
-            const confirmed = window.confirm(
-                `${action} this professional verification request ? `
+            const commentField = document.getElementById(
+                "adminProfessionalVerificationComment"
             );
 
-            if (!confirmed) {
+            const comment = commentField
+                ? commentField.value.trim()
+                : "";
+
+            if (
+                (decision === "needs_information" || decision === "rejected") &&
+                !comment
+            ) {
+                alert(
+                    "Please provide a comment explaining what information is required or why the application is rejected."
+                );
+
+                if (commentField) {
+                    commentField.focus();
+                }
+
                 return;
             }
 
-            const status =
-                document.getElementById(
-                    "adminProfessionalModalStatus"
+            // Open custom Reject confirmation modal.
+            if (decision === "rejected" && !confirmed) {
+
+                const rejectModal = document.getElementById(
+                    "adminProfessionalRejectConfirmModal"
                 );
 
-            const approveButton =
-                document.getElementById(
-                    "adminProfessionalApproveButton"
+                const rejectComment = document.getElementById(
+                    "adminProfessionalRejectConfirmComment"
                 );
 
-            const rejectButton =
-                document.getElementById(
-                    "adminProfessionalRejectButton"
+                if (rejectComment) {
+                    rejectComment.value = comment;
+                }
+
+                if (rejectModal) {
+                    rejectModal.style.display = "flex";
+                }
+
+                return;
+            }
+
+            // Open confirmation modal before sending Request More Information.
+            if (decision === "needs_information" && !confirmed) {
+
+                const confirmModal = document.getElementById(
+                    "adminProfessionalVerificationConfirmModal"
                 );
+
+                const confirmComment = document.getElementById(
+                    "adminProfessionalVerificationConfirmComment"
+                );
+
+                if (confirmComment) {
+                    confirmComment.textContent = comment;
+                }
+
+                if (confirmModal) {
+                    confirmModal.style.display = "flex";
+                }
+
+                return;
+            }
+
+            // Keep the existing browser confirmation for Approve only.
+            if (decision === "verified") {
+
+                const accepted = window.confirm(
+                    "Approve this professional verification request?"
+                );
+
+                if (!accepted) {
+                    return;
+                }
+            }
+
+            const status = document.getElementById(
+                "adminProfessionalModalStatus"
+            );
+
+            const reviewButtons = [
+                document.getElementById("adminProfessionalApproveButton"),
+                document.getElementById("adminProfessionalRejectButton"),
+                document.getElementById("adminProfessionalRequestInformationButton")
+            ];
+
+            const sendButton = document.getElementById(
+                "adminProfessionalVerificationSendButton"
+            );
 
             if (status) {
-                status.textContent =
-                    `${action}ing verification request...`;
+                status.textContent = "Processing verification request...";
             }
 
-            if (approveButton) {
-                approveButton.disabled = true;
-            }
+            reviewButtons.forEach(button => {
+                if (button) button.disabled = true;
+            });
 
-            if (rejectButton) {
-                rejectButton.disabled = true;
+            if (sendButton) {
+                sendButton.disabled = true;
             }
 
             try {
@@ -20105,13 +21295,13 @@ ${!isTbd && !isSimpleReportPurchased
                             "Content-Type": "application/json"
                         },
                         body: JSON.stringify({
-                            decision: decision
+                            decision: decision,
+                            comment: comment || null
                         })
                     }
                 );
 
-                const result =
-                    await response.json();
+                const result = await response.json();
 
                 if (!response.ok) {
                     throw new Error(
@@ -20119,6 +21309,9 @@ ${!isTbd && !isSimpleReportPurchased
                         "Unable to update verification status."
                     );
                 }
+
+                closeAdminProfessionalVerificationConfirm();
+                closeAdminProfessionalRejectConfirm();
 
                 await loadAdminProfessionals();
 
@@ -20137,25 +21330,109 @@ ${!isTbd && !isSimpleReportPurchased
                         "Unable to update verification status.";
                 }
 
-                if (approveButton) {
-                    approveButton.disabled = false;
-                }
+                reviewButtons.forEach(button => {
+                    if (button) button.disabled = false;
+                });
 
-                if (rejectButton) {
-                    rejectButton.disabled = false;
+                if (sendButton) {
+                    sendButton.disabled = false;
                 }
             }
         }
 
-        function closeAdminProfessionalModal() {
 
-            const modal =
-                document.getElementById(
-                    "adminProfessionalModal"
-                );
+        function confirmAdminProfessionalInformationRequest() {
+            reviewAdminProfessional("needs_information", true);
+        }
+
+
+        function closeAdminProfessionalVerificationConfirm() {
+
+            const modal = document.getElementById(
+                "adminProfessionalVerificationConfirmModal"
+            );
+
+            const sendButton = document.getElementById(
+                "adminProfessionalVerificationSendButton"
+            );
 
             if (modal) {
                 modal.style.display = "none";
+            }
+
+            if (sendButton) {
+                sendButton.disabled = false;
+            }
+        }
+
+        function confirmAdminProfessionalRejection() {
+
+            const rejectComment = document.getElementById(
+                "adminProfessionalRejectConfirmComment"
+            );
+
+            const originalComment = document.getElementById(
+                "adminProfessionalVerificationComment"
+            );
+
+            const comment = rejectComment
+                ? rejectComment.value.trim()
+                : "";
+
+            if (!comment) {
+                alert("Please provide a rejection reason.");
+
+                if (rejectComment) {
+                    rejectComment.focus();
+                }
+
+                return;
+            }
+
+            // Pass the edited rejection reason to the review function.
+            if (originalComment) {
+                originalComment.value = comment;
+            }
+
+            reviewAdminProfessional("rejected", true);
+        }
+
+
+        function closeAdminProfessionalRejectConfirm() {
+
+            const modal = document.getElementById(
+                "adminProfessionalRejectConfirmModal"
+            );
+
+            const button = document.getElementById(
+                "adminProfessionalRejectConfirmButton"
+            );
+
+            if (modal) {
+                modal.style.display = "none";
+            }
+
+            if (button) {
+                button.disabled = false;
+                button.textContent = "Reject Professional";
+            }
+        }
+
+        async function closeAdminProfessionalModal() {
+
+            const modal = document.getElementById(
+                "adminProfessionalModal"
+            );
+
+            if (modal) {
+                modal.style.display = "none";
+            }
+
+            if (window.adminProfessionalReviewOpened) {
+
+                window.adminProfessionalReviewOpened = false;
+
+                await loadAdminProfessionals();
             }
         }
 
@@ -21449,9 +22726,11 @@ ${request.has_active_unlock
                 }
 
 
-                console.time("loadProfessionalDashboardStatus");
-                await loadProfessionalDashboardStatus();
-                console.timeEnd("loadProfessionalDashboardStatus");
+                if (data.role === "professional") {
+                    console.time("loadProfessionalDashboardStatus");
+                    await loadProfessionalDashboardStatus();
+                    console.timeEnd("loadProfessionalDashboardStatus");
+                }
 
                 if (typeof updateProfessionalMyContacts === "function") {
                     console.time("updateProfessionalMyContacts");
@@ -25885,8 +27164,9 @@ ${request.contact_expires_at
             }
 
             try {
+
                 const response = await fetch(
-                    `${API}/professional-requests/available`,
+                    `${API}/professional-requests/access-history`,
                     {
                         headers: {
                             "Authorization": `Bearer ${token}`
@@ -25903,13 +27183,36 @@ ${request.contact_expires_at
                     );
                 }
 
-                const requests = Array.isArray(data.requests)
-                    ? data.requests
+                const historyItems = Array.isArray(data.items)
+                    ? data.items
                     : [];
 
-                const myContacts = requests.filter(
-                    request => request.unlocked_by_me
-                );
+                const myContacts = historyItems
+                    .filter(item => item.access_status === "active")
+                    .map(item => ({
+                        request_id: item.request_id,
+                        project_id: item.project?.id,
+                        city: item.project?.city || "",
+                        country: item.project?.country || "",
+                        region: "",
+                        contact: {
+                            email: item.home_user?.email || ""
+                        },
+                        contact_preference: item.contact?.preference,
+                        contact_status: item.contact?.status,
+                        contact_expires_at: item.expires_at,
+                        created_at: item.unlocked_at,
+                        contact_unlocked_at: item.unlocked_at,
+                        assessment_id: item.assessment?.id,
+                        assessment_state: item.assessment?.display_status
+                    }));
+
+                professionalMyContactsData = myContacts;
+                professionalMyContactsCurrentPage = 1;
+
+                populateProfessionalMyContactsCountries();
+                renderProfessionalMyContacts();
+
 
                 professionalMyContactsData = myContacts;
                 professionalMyContactsCurrentPage = 1;
@@ -31544,6 +32847,228 @@ ${request.contact_expires_at
             renderRows();
         }
 
+        async function loadHeaderNotificationsBadge() {
+            const badge = document.getElementById(
+                "headerNotificationsBadge"
+            );
+
+            if (!badge) return;
+
+            try {
+                const response = await fetch(
+                    `${API}/me/notifications`,
+                    {
+                        method: "GET",
+                        headers: authHeaders(),
+                        cache: "no-store"
+                    }
+                );
+
+                if (!response.ok) {
+                    console.error(
+                        "HEADER NOTIFICATIONS LOAD FAILED",
+                        response.status
+                    );
+                    return;
+                }
+
+                const notifications = await response.json();
+
+                const unreadCount = notifications.filter(
+                    notification => !notification.is_read
+                ).length;
+
+                if (unreadCount > 0) {
+                    badge.textContent = unreadCount > 9 ? "9+" : unreadCount;
+                    badge.style.display = "inline-flex";
+                } else {
+                    badge.textContent = "";
+                    badge.style.display = "none";
+                }
+
+            } catch (error) {
+                console.error(
+                    "HEADER NOTIFICATIONS ERROR",
+                    error
+                );
+            }
+        }
+
+
+
+        function openAccountNotifications() {
+            const modal = document.getElementById("accountNotificationsModal");
+
+            if (!modal) return;
+
+            modal.style.display = "flex";
+
+            loadAccountNotifications();
+        }
+
+        async function loadAccountNotifications() {
+            console.log("LOAD ACCOUNT NOTIFICATIONS STARTED");
+
+            const list = document.getElementById("accountNotificationsList");
+
+            if (!list) return;
+
+            list.innerHTML = `
+        <div class="user-profile-info-row">
+            <strong>Loading notifications...</strong>
+        </div>
+    `;
+
+            try {
+                const response = await fetch(
+                    `${API}/me/notifications`,
+                    {
+                        method: "GET",
+                        headers: authHeaders(),
+                        cache: "no-store"
+                    }
+                );
+
+                if (!response.ok) {
+                    console.error("NOTIFICATIONS LOAD FAILED", response.status);
+                    list.textContent = "Could not load notifications.";
+                    return;
+                }
+
+                const notifications = await response.json();
+
+                console.log(
+                    "NOTIFICATIONS DEBUG",
+                    notifications.map(notification => ({
+                        id: notification.id,
+                        title: notification.title,
+                        is_read: notification.is_read
+                    }))
+                );
+
+                if (!notifications.length) {
+                    list.innerHTML = `
+                <div class="user-profile-info-row">
+                    <strong>No new notifications</strong>
+                    <p>
+                        You’re all caught up. Important account and platform updates will appear here.
+                    </p>
+                </div>
+            `;
+                    return;
+                }
+
+                const unreadCount = notifications.filter(
+                    notification => !notification.is_read
+                ).length;
+
+                const unreadSummary = unreadCount
+                    ? `<div class="account-notifications-summary">
+                   ${unreadCount} unread
+               </div>`
+                    : "";
+
+                list.innerHTML = `
+            ${unreadSummary}
+
+            <div class="account-notifications-history">
+                ${notifications.map(notification => `
+                    <div
+                        class="user-profile-info-row account-notification-item ${notification.is_read ? "is-read" : "is-unread"}"
+                        data-notification-id="${notification.id}"
+                        onclick="markAccountNotificationRead(${notification.id})"
+                    >
+                        <div class="account-notification-header">
+                            <div class="account-notification-title">
+                                ${!notification.is_read ? '<span class="account-notification-dot">●</span>' : ""}
+                                <strong>${notification.title}</strong>
+                            </div>
+
+                            ${!notification.is_read
+                        ? '<span class="account-notification-new">NEW</span>'
+                        : ""}
+                        </div>
+
+                        <p>${notification.message}</p>
+
+                        <div class="account-notification-date">
+                            ${new Date(notification.created_at).toLocaleDateString(undefined, {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric"
+                        })}
+                        </div>
+
+                        <div class="account-notification-status">
+                            ${notification.is_read ? "Read" : "Unread"}
+                        </div>
+
+                        ${notification.action_label && notification.action_url ? `
+                            <a
+                                href="${notification.action_url}"
+                                class="account-notification-action"
+                                onclick="event.stopPropagation()"
+                            >
+                                ${notification.action_label}
+                            </a>
+                        ` : ""}
+                    </div>
+                `).join("")}
+            </div>
+        `;
+
+            } catch (error) {
+                console.error("NOTIFICATIONS LOAD ERROR", error);
+                list.textContent = "Could not load notifications.";
+            }
+        }
+
+
+        function closeAccountNotifications() {
+            const modal = document.getElementById("accountNotificationsModal");
+
+            if (!modal) return;
+
+            modal.style.display = "none";
+        }
+
+
+
+        async function markAccountNotificationRead(notificationId) {
+            try {
+                const response = await fetch(
+                    `${API}/me/notifications/${notificationId}/read`,
+                    {
+                        method: "PATCH",
+                        headers: authHeaders()
+                    }
+                );
+
+                if (!response.ok) {
+                    console.error(
+                        "NOTIFICATION MARK AS READ FAILED",
+                        response.status
+                    );
+                    return;
+                }
+
+                await loadAccountNotifications();
+                await loadHeaderNotificationsBadge();
+
+            } catch (error) {
+                console.error(
+                    "NOTIFICATION MARK AS READ ERROR",
+                    error
+                );
+            }
+        }
+
+        window.markAccountNotificationRead = markAccountNotificationRead;
+
+
+        window.openAccountNotifications = openAccountNotifications;
+        window.closeAccountNotifications = closeAccountNotifications;
+
         async function initDashboard() {
             if (!token) return;
             console.time("Dashboard initialization");
@@ -31555,6 +33080,8 @@ ${request.contact_expires_at
             console.time("loadUser");
             await loadUser();
             renderPricing();
+
+            await loadHeaderNotificationsBadge();
             console.timeEnd("loadUser");
             console.timeLog("Dashboard initialization", "loadUser completed");
 
@@ -32485,6 +34012,40 @@ ${request.contact_expires_at
 
             </div>
 
+        </div>
+    </div>
+
+    <!-- ACCOUNT NOTIFICATIONS MODAL -->
+    <div id="accountNotificationsModal" class="modal-overlay" style="display:none;">
+        <div class="modal-content user-profile-modal">
+
+            <div class="user-profile-header">
+                <div>
+                    <h2>Notifications</h2>
+                    <p>Alerts and account updates</p>
+                </div>
+
+                <button type="button" class="modal-close-btn" onclick="closeAccountNotifications()" aria-label="Close">
+                    ×
+                </button>
+            </div>
+
+            <div class="user-profile-section">
+
+                <div class="user-profile-section-title">
+                    NOTIFICATIONS
+                </div>
+
+                <div id="accountNotificationsList">
+                    <div class="user-profile-info-row">
+                        <strong>No new notifications</strong>
+                        <p>
+                            You’re all caught up. Important account and platform updates will appear here.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </div>
 </body>

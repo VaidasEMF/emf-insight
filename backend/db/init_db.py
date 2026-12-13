@@ -636,6 +636,14 @@ def init_db():
                 """)
             )
 
+            connection.execute(
+                text("""
+                    ALTER TABLE professional_service_areas
+                    ADD COLUMN IF NOT EXISTS is_primary BOOLEAN
+                    NOT NULL DEFAULT FALSE
+                """)
+            )
+
             # =====================
             # PROFESSIONAL PROFILE COLUMNS
             # =====================
@@ -712,12 +720,50 @@ def init_db():
                     """
                 )
             )
+
+            connection.execute(
+                text(
+                    """
+                    ALTER TABLE professional_profiles
+                    ADD COLUMN IF NOT EXISTS business_type VARCHAR(100)
+                    """
+                )
+            )
+
+            connection.execute(
+                text(
+                    """
+                    ALTER TABLE professional_profiles
+                    ADD COLUMN IF NOT EXISTS services_provided JSONB
+                    NOT NULL DEFAULT '[]'::jsonb
+                    """
+                )
+            )
+
+            connection.execute(
+                text(
+                    """
+                    ALTER TABLE professional_profiles
+                    ADD COLUMN IF NOT EXISTS other_services TEXT
+                    """
+                )
+            )
+
             connection.execute(
                 text(
                     """
                     ALTER TABLE professional_profiles
                     ADD COLUMN IF NOT EXISTS verification_status VARCHAR(50)
                     NOT NULL DEFAULT 'pending'
+                    """
+                )
+            )
+
+            connection.execute(
+                text(
+                    """
+                    ALTER TABLE professional_profiles
+                    ADD COLUMN IF NOT EXISTS verification_comment TEXT
                     """
                 )
             )
@@ -732,6 +778,63 @@ def init_db():
             )
 
             
+            # ==========================================
+            # PROFESSIONAL VERIFICATION SUBMISSIONS
+            # ==========================================
+
+            connection.execute(
+                text(
+                    """
+                    CREATE TABLE IF NOT EXISTS professional_verification_submissions (
+                        id SERIAL PRIMARY KEY,
+
+                        professional_profile_id INTEGER NOT NULL
+                            REFERENCES professional_profiles(id)
+                            ON DELETE CASCADE,
+
+                        submission_number INTEGER NOT NULL,
+
+                        submission_type VARCHAR(30) NOT NULL
+                            DEFAULT 'initial',
+
+                        profile_snapshot JSONB NOT NULL,
+
+                        submitted_at TIMESTAMP NOT NULL
+                            DEFAULT CURRENT_TIMESTAMP,
+
+                        UNIQUE (
+                            professional_profile_id,
+                            submission_number
+                        )
+                    )
+                    """
+                )
+            )
+
+            connection.execute(text("""
+                ALTER TABLE professional_verification_submissions
+                ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP NULL
+            """))
+
+            # ==================================================
+            # PROFESSIONAL VERIFICATION EVENT HISTORY
+            # ==================================================
+
+            connection.execute(text("""
+                CREATE TABLE IF NOT EXISTS professional_verification_events (
+                    id SERIAL PRIMARY KEY,
+
+                    submission_id INTEGER NOT NULL
+                        REFERENCES professional_verification_submissions(id)
+                        ON DELETE CASCADE,
+
+                    event_type VARCHAR(40) NOT NULL,
+                    actor_user_id VARCHAR(255) NOT NULL,
+                    comment TEXT,
+
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+            """))
 
             connection.execute(
                 text(
@@ -745,6 +848,37 @@ def init_db():
                     """
                 )
             )
+
+            # ==================================================
+            # PROFESSIONAL VERIFICATION DOCUMENTS
+            # ==================================================
+
+            connection.execute(text("""
+                CREATE TABLE IF NOT EXISTS professional_verification_documents (
+                    id SERIAL PRIMARY KEY,
+
+                    professional_profile_id INTEGER NOT NULL
+                        REFERENCES professional_profiles(id)
+                        ON DELETE CASCADE,
+
+                    submission_id INTEGER
+                        REFERENCES professional_verification_submissions(id)
+                        ON DELETE SET NULL,
+
+                    storage_path TEXT NOT NULL,
+                    original_filename VARCHAR(255) NOT NULL,
+                    content_type VARCHAR(100),
+                    file_size BIGINT,
+
+                    evidence_status VARCHAR(30) NOT NULL DEFAULT 'pending',
+                    admin_comment TEXT,
+                    reviewed_by_user_id VARCHAR(255),
+                    reviewed_at TIMESTAMP,
+
+                    uploaded_by_user_id VARCHAR(255) NOT NULL,
+                    uploaded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+            """))
 
             connection.execute(
                 text(

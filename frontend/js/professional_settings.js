@@ -112,6 +112,27 @@ async function openProfessionalSettings() {
     const assessmentsPage = document.getElementById("professionalAssessmentsPage");
     const settings = document.getElementById("professionalSettings");
 
+    const backToProfileLink =
+        document.getElementById(
+            "professionalSettingsBackToProfile"
+        );
+
+    if (
+        backToProfileLink &&
+        !backToProfileLink.dataset.bound
+    ) {
+        backToProfileLink.addEventListener(
+            "click",
+            async (event) => {
+                event.preventDefault();
+
+                await window.openProfessionalProfile();
+            }
+        );
+
+        backToProfileLink.dataset.bound = "1";
+    }
+
     if (dashboard) {
         dashboard.style.display = "none";
     }

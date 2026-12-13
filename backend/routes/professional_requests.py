@@ -3196,6 +3196,11 @@ def get_professional_access_history(
                 pr.user_id AS home_user_id,
                 u.first_name AS home_user_first_name,
                 u.last_name AS home_user_last_name,
+                CASE
+                    WHEN prc.expires_at > CURRENT_TIMESTAMP
+                    THEN u.email
+                    ELSE NULL
+                END AS home_user_email,
 
                 pr.requested_service,
 
@@ -3291,11 +3296,11 @@ def get_professional_access_history(
                 "expires_at": row["expires_at"],
                 "duration_days": row["duration_days"],
                 "access_status": row["access_status"],
-
                 "home_user": {
                     "id": row["home_user_id"],
                     "first_name": row["home_user_first_name"],
                     "last_name": row["home_user_last_name"],
+                    "email": row["home_user_email"],
                 },
 
                 "requested_service": row["requested_service"],

@@ -1,11 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from db.database import SessionLocal
 from models.user import User
+from models.notification import Notification
 from routes.auth import get_current_user
+
+
+from storage import supabase
 
 
 router = APIRouter(
@@ -94,14 +98,20 @@ def get_professionals(
                 postal_code,
                 availability_status,
                 verification_status,
-                created_at
-            FROM professional_profiles
+                verification_comment,
+                created_at,
+                EXISTS (
+                    SELECT 1
+                    FROM professional_verification_submissions s
+                    WHERE s.professional_profile_id = professional_profiles.id
+                    AND s.reviewed_at IS NULL
+                ) AS has_unreviewed_submission
+                FROM professional_profiles
             ORDER BY
-                last_name NULLS LAST,
-                first_name NULLS LAST,
-                id
-            """
-        )
+                created_at DESC NULLS LAST,
+                id DESC
+                """
+            )
     ).mappings().all()
 
     return [dict(row) for row in rows]
@@ -114,6 +124,7 @@ def get_professionals(
 @router.get("/professionals/{professional_id}")
 def get_professional(
     professional_id: int,
+    mark_reviewed: bool = True,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin),
 ):
@@ -135,6 +146,7 @@ def get_professional(
                 postal_code,
                 availability_status,
                 verification_status,
+                verification_comment,
                 created_at
             FROM professional_profiles
             WHERE id = :id
@@ -151,7 +163,146 @@ def get_professional(
             detail="Professional not found",
         )
 
-    return dict(row)
+    # Mark submissions as reviewed only when explicitly requested.
+    if mark_reviewed:
+        db.execute(
+            text("""
+                UPDATE professional_verification_submissions
+                SET reviewed_at = CURRENT_TIMESTAMP
+                WHERE professional_profile_id = :professional_id
+                AND reviewed_at IS NULL
+            """),
+            {
+                "professional_id": professional_id,
+            },
+        )
+
+        db.commit()
+
+    submissions = db.execute(
+        text(
+            """
+            SELECT
+                id,
+                submission_number,
+                submission_type,
+                submitted_at,
+                profile_snapshot
+            FROM professional_verification_submissions
+            WHERE professional_profile_id = :professional_id
+            ORDER BY submission_number ASC
+            """
+        ),
+        {
+            "professional_id": professional_id,
+        },
+    ).mappings().all()
+
+    result = dict(row)
+
+    submission_results = []
+
+    for submission in submissions:
+        submission_data = dict(submission)
+
+        events = db.execute(
+            text("""
+                SELECT
+                    id,
+                    event_type,
+                    actor_user_id,
+                    comment,
+                    created_at
+                FROM professional_verification_events
+                WHERE submission_id = :submission_id
+                ORDER BY created_at ASC, id ASC
+            """),
+            {
+                "submission_id": submission["id"],
+            },
+        ).mappings().all()
+
+        event_results = []
+
+        for event in events:
+            event_data = dict(event)
+
+            event_data["created_at"] = (
+                event["created_at"].isoformat()
+                if event["created_at"]
+                else None
+            )
+
+            event_results.append(event_data)
+
+        submission_data["events"] = event_results
+
+        documents = db.execute(
+            text("""
+                SELECT
+                    id,
+                    storage_path,
+                    original_filename,
+                    content_type,
+                    file_size,
+                    evidence_status,
+                    uploaded_at
+                FROM professional_verification_documents
+                WHERE professional_profile_id = :profile_id
+                AND submission_id = :submission_id
+                ORDER BY uploaded_at ASC, id ASC
+            """),
+            {
+                "profile_id": professional_id,
+                "submission_id": submission["id"],
+            },
+        ).mappings().all()
+
+        document_results = []
+
+        for document in documents:
+            document_data = dict(document)
+
+            try:
+                signed_result = (
+                    supabase.storage
+                    .from_("professional-verification-documents")
+                    .create_signed_url(
+                        document["storage_path"],
+                        3600
+                    )
+                )
+
+                document_data["signed_url"] = (
+                    signed_result.get("signedURL")
+                    or signed_result.get("signedUrl")
+                )
+
+            except Exception as exc:
+                print(
+                    "Admin verification document URL error:",
+                    exc
+                )
+                document_data["signed_url"] = None
+
+            document_data["uploaded_at"] = (
+                document["uploaded_at"].isoformat()
+                if document["uploaded_at"]
+                else None
+            )
+
+            document_data.pop("storage_path", None)
+
+            document_results.append(document_data)
+
+        submission_data["documents"] = document_results
+        submission_results.append(submission_data)
+
+    result["verification_submissions"] = submission_results
+
+    return result
+
+
 
 
 # =====================
@@ -400,7 +551,7 @@ def update_professional(
 
 class ProfessionalVerificationReview(BaseModel):
     decision: str
-
+    comment: str | None = None
 
 @router.patch("/professionals/{professional_id}/verification")
 def review_professional_verification(
@@ -409,11 +560,26 @@ def review_professional_verification(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin),
 ):
-    if data.decision not in {"verified", "rejected"}:
+    if data.decision not in {
+        "verified",
+        "needs_information",
+        "rejected",
+    }:
         raise HTTPException(
             status_code=400,
             detail="Invalid verification decision",
         )
+
+    comment = (data.comment or "").strip()
+
+    if data.decision in {"needs_information", "rejected"} and not comment:
+        raise HTTPException(
+            status_code=400,
+            detail="A comment is required for this decision.",
+        )
+
+    if data.decision == "verified":
+        comment = None
 
     profile = db.execute(
         text("""
@@ -435,22 +601,29 @@ def review_professional_verification(
         )
 
     current_status = profile["verification_status"]
+    allowed_statuses = (
+        {"pending", "needs_information"}
+        if data.decision == "rejected"
+        else {"pending"}
+    )
 
-    if current_status != "pending":
+    if current_status not in allowed_statuses:
         raise HTTPException(
             status_code=400,
             detail=(
-                "Only pending verification requests can be reviewed. "
-                f"Current status: {current_status}"
+                f"Decision '{data.decision}' is not allowed "
+                f"for current status: {current_status}"
             ),
         )
 
     result = db.execute(
         text("""
             UPDATE professional_profiles
-            SET verification_status = :decision
+            SET
+                verification_status = :decision,
+                verification_comment = :comment
             WHERE id = :id
-              AND verification_status = 'pending'
+  AND verification_status = :current_status
             RETURNING
                 id,
                 user_id,
@@ -465,12 +638,15 @@ def review_professional_verification(
                 postal_code,
                 availability_status,
                 verification_status,
+                verification_comment,
                 created_at
         """),
         {
             "id": professional_id,
             "decision": data.decision,
-        },
+            "comment": comment or None,
+            "current_status": current_status,
+        }
     ).mappings().first()
 
     if not result:
@@ -479,9 +655,69 @@ def review_professional_verification(
             detail="Verification request is no longer pending.",
         )
 
-    db.commit()
+    # Find the latest submission for this professional.
+    submission_id = db.execute(
+        text("""
+            SELECT id
+            FROM professional_verification_submissions
+            WHERE professional_profile_id = :profile_id
+            ORDER BY submission_number DESC
+            LIMIT 1
+        """),
+        {
+            "profile_id": professional_id,
+        },
+    ).scalar_one_or_none()
 
-    return dict(result)
+    if submission_id is not None:
+        db.execute(
+            text("""
+                INSERT INTO professional_verification_events (
+                    submission_id,
+                    event_type,
+                    actor_user_id,
+                    comment
+                )
+                VALUES (
+                    :submission_id,
+                    :event_type,
+                    :actor_user_id,
+                    :comment
+                )
+            """),
+            {
+                "submission_id": submission_id,
+                "event_type": data.decision,
+                "actor_user_id": str(current_user.id),
+                "comment": comment or None,
+            },
+        )
+
+        if data.decision in {"needs_information", "rejected"}:
+
+            is_rejected = data.decision == "rejected"
+
+            notification = Notification(
+                user_id=result["user_id"],
+                title=(
+                    "Professional verification rejected"
+                    if is_rejected
+                    else "New verification message"
+                ),
+                message=comment,
+                type="verification",
+                source_workspace="professional",
+                action_label="View message",
+                action_url="#professional-messages",
+                is_read=False,
+            )
+
+            db.add(notification)
+
+        db.commit()
+
+        return dict(result)
+
 # =====================
 # SET USER ROLE
 # =====================

@@ -6035,20 +6035,28 @@
       color: #334155;
     }
 
+
     .emf-topbar-notification-dot {
       position: absolute;
-      top: 3px;
-      right: 3px;
-      min-width: 15px;
-      height: 15px;
-      padding: 0 3px;
+      top: -5px;
+      right: -5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border: 2px solid #fff;
       border-radius: 999px;
       background: #ef4444;
       color: #fff;
-      font-size: 9px;
-      line-height: 15px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 13px;
       text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
     }
+
 
     #projectHeader .project-header-top>.user-selector {
       margin-left: 0;
@@ -19923,8 +19931,8 @@
     }
 
     #professionalProfileModal .professional-profile-dialog {
-      width: min(900px, calc(100vw - 48px)) !important;
-      max-width: 900px !important;
+      width: min(860px, calc(100vw - 48px)) !important;
+      max-width: 860px !important;
       height: min(750px, calc(100vh - 48px));
       max-height: calc(100vh - 48px) !important;
       margin: 0 auto !important;
@@ -19936,15 +19944,41 @@
     }
 
     #professionalProfileModal .professional-profile-dialog {
-      width: min(760px, calc(100vw - 48px)) !important;
-      max-width: 760px !important;
-      height: calc(100vh - 48px);
+      width: min(860px, calc(100vw - 48px)) !important;
+      max-width: 860px !important;
+      height: min(760px, calc(100vh - 48px)) !important;
       max-height: calc(100vh - 48px) !important;
-      margin-left: 0;
-      overflow-y: auto !important;
+
+      display: flex !important;
+      flex-direction: column !important;
+
+      margin: 0 auto !important;
+      padding: 16px 18px 0 !important;
+
+      overflow: hidden !important;
+      box-sizing: border-box;
+      border-radius: 14px !important;
+    }
+
+    #professionalProfileModal .professional-profile-scroll {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0%;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      height: auto;
+
+      overflow: hidden;
+
+      margin: 0 !important;
+      padding: 0 10px 14px;
       box-sizing: border-box;
     }
 
+    #professionalProfileModal .professional-profile-scroll>div:first-child {
+      flex: 0 0 auto;
+    }
 
 
     #professionalProfileModal .professional-profile-header {
@@ -20007,12 +20041,95 @@
       box-sizing: border-box;
     }
 
+    #professionalProfileModal .professional-profile-service-areas label {
+      display: block;
+      min-width: 0;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+
+    /* Professional Profile — unified form fields */
+
+    #professionalProfileModal .professional-profile-section label {
+      display: block;
+      min-width: 0;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    #professionalProfileModal .professional-profile-section label>div {
+      margin-bottom: 6px;
+    }
+
+    #professionalProfileModal .professional-profile-section input:not([type="checkbox"]),
+    #professionalProfileModal .professional-profile-section select,
+    #professionalProfileModal .professional-profile-section textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 11px;
+      box-sizing: border-box;
+
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+
+      background: #f8fafc;
+      color: #1e293b;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #professionalProfileModal .professional-profile-section input:not([type="checkbox"]):focus,
+    #professionalProfileModal .professional-profile-section select:focus,
+    #professionalProfileModal .professional-profile-section textarea:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+
+    #professionalProfileModal .professional-profile-service-areas label>div {
+      margin-bottom: 6px;
+    }
+
+    #professionalProfileModal .professional-profile-service-areas input,
+    #professionalProfileModal .professional-profile-service-areas select {
+      width: 100%;
+      height: 40px;
+      padding: 0 11px;
+      box-sizing: border-box;
+
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+
+      background: #ffffff;
+      color: #1e293b;
+      font-family: inherit;
+      font-size: 14px;
+
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #professionalProfileModal .professional-profile-service-areas input:focus,
+    #professionalProfileModal .professional-profile-service-areas select:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+
     #professionalProfileModal .professional-profile-actions {
-      position: sticky;
-      bottom: 0;
+      position: relative;
+
+      flex: 0 0 auto;
       z-index: 5;
-      margin-top: 0 !important;
-      padding: 10px 32px 14px;
+
+      margin: 0 !important;
+      padding: 12px 10px 14px;
+
       box-sizing: border-box;
       background: #ffffff;
       border-top: 1px solid #e5e7eb;
@@ -20059,6 +20176,75 @@
       border-color: #1d4ed8;
     }
 
+
+    /* Professional Profile — section layout */
+
+    #professionalProfileModal .professional-profile-layout {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #professionalProfileModal .professional-profile-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    #professionalProfileModal .professional-profile-nav-item {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #475569;
+      text-align: left;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #professionalProfileModal .professional-profile-nav-item:hover {
+      background: #f1f5f9;
+    }
+
+    #professionalProfileModal .professional-profile-nav-item.active {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+
+    #professionalProfileModal .professional-profile-content {
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 8px;
+      box-sizing: border-box;
+    }
+
+    #professionalProfileModal .professional-profile-section {
+      display: none;
+    }
+
+    #professionalProfileModal .professional-profile-section.active {
+      display: block;
+    }
+
+    #professionalProfileModal .professional-profile-section h3 {
+      margin: 0 0 20px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #17202a;
+    }
+
     @media (max-width: 700px) {
       #professionalProfileModal {
         padding: 12px;
@@ -20086,6 +20272,34 @@
       #professionalProfileModal .professional-profile-dialog>div:not(.professional-profile-header):not(.professional-profile-actions) {
         margin-left: 20px;
         margin-right: 20px;
+      }
+
+      /* Professional Profile — mobile layout */
+      #professionalProfileModal .professional-profile-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 18px;
+        min-height: 0;
+      }
+
+      #professionalProfileModal .professional-profile-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      #professionalProfileModal .professional-profile-nav-item {
+        text-align: center;
+        padding: 10px 6px;
+        font-size: 13px;
+      }
+
+      #professionalProfileModal .professional-profile-content {
+        width: 100%;
+      }
+
+      #professionalProfileModal .professional-profile-section>div[style*="grid-template-columns"] {
+        grid-template-columns: minmax(0, 1fr) !important;
       }
 
       .professional-assessment-consent-section {
@@ -23137,6 +23351,11 @@
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
     }
 
+    #professionalProfileModal .professional-profile-section input:not([type="checkbox"]):focus,
+    #professionalProfileModal .professional-profile-section select:focus,
+    #professionalProfileModal .professional-profile-section textarea:focus {
+      background: #ffffff;
+    }
 
     /* ==========================================
    USER PROFILE MODAL
@@ -36489,6 +36708,75 @@
           </div>
         </div>
 
+        <!-- PROFESSIONAL VERIFICATION DOCUMENT RESULT MODAL -->
+        <div id="professionalVerificationDocumentResultModal" class="professional-assessment-modal"
+          style="display:none;" aria-hidden="true">
+
+          <div class="professional-assessment-backdrop"></div>
+
+          <div class="professional-assessment-dialog professional-assessment-result-dialog" role="dialog"
+            aria-modal="true" aria-labelledby="professionalVerificationDocumentResultTitle">
+
+            <div id="professionalVerificationDocumentResultIcon" class="professional-assessment-result-icon">
+              ✓
+            </div>
+
+            <div id="professionalVerificationDocumentResultTitle" class="professional-assessment-title">
+              Document Uploaded
+            </div>
+
+            <div id="professionalVerificationDocumentResultMessage" class="professional-assessment-subtitle">
+              Your verification document has been uploaded successfully.
+            </div>
+
+            <div class="professional-assessment-result-actions">
+              <button type="button" class="primary-btn" onclick="closeProfessionalVerificationDocumentResultModal();">
+                OK
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+
+        <!-- PROFESSIONAL VERIFICATION DOCUMENT DELETE CONFIRMATION MODAL -->
+        <div id="professionalVerificationDocumentDeleteModal" class="professional-assessment-modal"
+          style="display:none;" aria-hidden="true">
+
+          <div class="professional-assessment-backdrop"></div>
+
+          <div class="professional-assessment-dialog professional-assessment-result-dialog" role="dialog"
+            aria-modal="true" aria-labelledby="professionalVerificationDocumentDeleteTitle">
+
+            <div class="professional-assessment-result-icon" style="color:#dc2626;">
+              !
+            </div>
+
+            <div id="professionalVerificationDocumentDeleteTitle" class="professional-assessment-title">
+              Delete Document
+            </div>
+
+            <div id="professionalVerificationDocumentDeleteMessage" class="professional-assessment-subtitle">
+              Are you sure you want to delete this document?
+            </div>
+
+            <div class="professional-assessment-result-actions" style="display:flex;justify-content:center;gap:12px;">
+
+              <button type="button" id="professionalVerificationDocumentDeleteCancel" class="secondary-btn">
+                Cancel
+              </button>
+
+              <button type="button" id="professionalVerificationDocumentDeleteConfirm" class="primary-btn"
+                style="background:#dc2626;border-color:#dc2626;">
+                Delete Document
+              </button>
+
+            </div>
+
+          </div>
+        </div>
+
+
 
         <div id="professionalAssessmentTermsModal" class="professional-assessment-modal" style="display:none;"
           aria-hidden="true">
@@ -40533,12 +40821,19 @@ gap:8px;
                 <h3>Distance Unit</h3>
                 <p>Choose the distance unit used across your professional workspace.</p>
               </div>
+              <div class="professional-settings-item-control"
+                style="display:flex;flex-direction:column;align-items:flex-end;gap:7px;">
 
-              <div class="professional-settings-item-control">
                 <select id="professionalDistanceUnit">
                   <option value="km">Kilometres (km)</option>
                   <option value="mi">Miles (mi)</option>
                 </select>
+
+                <a href="#" id="professionalSettingsBackToProfile"
+                  style="font-size:12px;color:#64748b;text-decoration:underline;cursor:pointer;">
+                  Professional Profile
+                </a>
+
               </div>
             </div>
           </section>
@@ -52113,13 +52408,51 @@ font-weight:600;
         ? data.requests
         : [];
 
-      const myContacts = requests.filter(
-        request => request.unlocked_by_me
-      );
-
       professionalAvailableRequestsData = requests.filter(
         request => !request.unlocked_by_me
       );
+
+      const historyResponse = await fetch(
+        `${API}/professional-requests/access-history`,
+        {
+          headers: {
+            "Authorization": `Bearer ${token}`
+          }
+        }
+      );
+
+      const historyData = await historyResponse.json();
+
+      if (!historyResponse.ok) {
+        throw new Error(
+          historyData.detail ||
+          "Unable to load professional contact history."
+        );
+      }
+
+      const historyItems = Array.isArray(historyData.items)
+        ? historyData.items
+        : [];
+
+      const myContacts = historyItems
+        .filter(item => item.access_status === "active")
+        .map(item => ({
+          request_id: item.request_id,
+          project_id: item.project?.id,
+          city: item.project?.city || "",
+          country: item.project?.country || "",
+          region: "",
+          contact: {
+            email: item.home_user?.email || ""
+          },
+          contact_preference: item.contact?.preference,
+          contact_status: item.contact?.status,
+          contact_expires_at: item.expires_at,
+          created_at: item.unlocked_at,
+          contact_unlocked_at: item.unlocked_at,
+          assessment_id: item.assessment?.id,
+          assessment_state: item.assessment?.display_status
+        }));
 
       professionalMyContactsData = myContacts;
       professionalMyContactsCurrentPage = 1;
@@ -56509,6 +56842,8 @@ font-weight:600;
       modal.style.display = "flex";
     }
   }
+
+
   async function openAccountNotifications() {
     const modal = document.getElementById(
       "accountNotificationsModal"
@@ -56544,28 +56879,8 @@ font-weight:600;
         notification => !notification.is_read
       ).length;
 
-      if (unreadCount > 0) {
-        const markAllResponse = await fetch(
-          `${API}/me/notifications/read-all`,
-          {
-            method: "PATCH",
-            headers: getAuthHeaders()
-          }
-        );
-
-        if (markAllResponse.ok) {
-          notifications.forEach(notification => {
-            notification.is_read = true;
-          });
-
-          unreadCount = 0;
-        } else {
-          console.error(
-            "NOTIFICATIONS MARK ALL READ FAILED",
-            markAllResponse.status
-          );
-        }
-      }
+      // Keep unread notifications unread while the modal is open.
+      // They will be marked as read when the modal is closed.
 
       const notificationBadge = document.getElementById(
         "userNotificationsBadge"
@@ -56652,13 +56967,21 @@ font-weight:600;
               </div>
 
               ${notification.action_label && notification.action_url ? `
-  <a
+ <a
     href="${notification.action_url}"
     class="account-notification-action"
-    onclick="event.stopPropagation()"
-  >
+    onclick="
+        event.stopPropagation();
+        if (this.getAttribute('href') === '#professional-messages') {
+            event.preventDefault();
+            closeAccountNotifications().then(() => {
+                window.openProfessionalProfile({ section: 'messages' });
+            });
+        }
+    "
+>
     ${notification.action_label}
-  </a>
+</a>
 ` : ""}
             </div>
           `).join("")}
@@ -56673,15 +56996,55 @@ font-weight:600;
     }
   }
 
-  function closeAccountNotifications() {
+
+
+
+  async function closeAccountNotifications() {
     const modal = document.getElementById(
       "accountNotificationsModal"
     );
 
-    if (modal) {
-      modal.style.setProperty("display", "none", "important");
+    if (!modal) return;
+
+    const unreadItems = document.querySelectorAll(
+      "#accountNotificationsList .account-notification-item.is-unread"
+    );
+
+    for (const item of unreadItems) {
+      const notificationId = item.dataset.notificationId;
+
+      if (!notificationId) continue;
+
+      try {
+        const response = await fetch(
+          `${API}/me/notifications/${notificationId}/read`,
+          {
+            method: "PATCH",
+            headers: getAuthHeaders()
+          }
+        );
+
+        if (!response.ok) {
+          console.error(
+            "NOTIFICATION MARK AS READ FAILED",
+            notificationId,
+            response.status
+          );
+        }
+      } catch (error) {
+        console.error(
+          "NOTIFICATION MARK AS READ ERROR",
+          notificationId,
+          error
+        );
+      }
     }
+
+    modal.style.setProperty("display", "none", "important");
+
+    await loadHeaderNotificationsBadge();
   }
+
 
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
@@ -56790,6 +57153,59 @@ font-weight:600;
       );
     }
   }
+
+
+  async function loadHeaderNotificationsBadge() {
+    const badge = document.getElementById(
+      "headerNotificationsBadge"
+    );
+
+    if (!badge) return;
+
+    try {
+      const response = await fetch(
+        `${API}/me/notifications`,
+        {
+          method: "GET",
+          headers: getAuthHeaders(),
+          cache: "no-store"
+        }
+      );
+
+      if (!response.ok) {
+        console.error(
+          "HEADER NOTIFICATIONS LOAD FAILED",
+          response.status
+        );
+        return;
+      }
+
+      const notifications = await response.json();
+
+      const unreadCount = notifications.filter(
+        notification => !notification.is_read
+      ).length;
+
+      if (unreadCount > 0) {
+        badge.textContent =
+          unreadCount > 9 ? "9+" : unreadCount;
+
+        badge.style.display = "inline-flex";
+      } else {
+        badge.textContent = "";
+        badge.style.display = "none";
+      }
+
+    } catch (error) {
+      console.error(
+        "HEADER NOTIFICATIONS ERROR",
+        error
+      );
+    }
+  }
+
+  loadHeaderNotificationsBadge();
+
 
   window.markAccountNotificationRead =
     markAccountNotificationRead;
@@ -68116,311 +68532,706 @@ z-index:2;
 
     </div>
 
-    <div style="margin-bottom:18px;padding:12px 14px;border:1px solid #ddd;border-radius:8px;background:#f8f8f8;">
-      <div style="font-weight:600;margin-bottom:4px;">
-        Business access
-      </div>
-      <div style="font-size:13px;color:#666;">
-        Your professional account is active. You can use Business Survey and Business Projects without completing your
-        Home Professional profile.
-      </div>
-    </div>
+    <div class="professional-profile-scroll">
 
-    <div style="margin-bottom:20px;padding:14px;border:1px solid #ddd;border-radius:8px;">
-      <div style="font-weight:600;margin-bottom:5px;">
-        Want to work with Home Requests?
-      </div>
-      <div style="font-size:13px;color:#666;margin-bottom:10px;">
-        Complete your professional profile, add your service areas and submit your profile for verification to become
-        eligible for Home Professional requests.
-      </div>
 
-      <div id="professionalHomeProfileCompletionStatus"
-        style="font-size:13px;margin-bottom:10px;color:#dc2626;font-weight:700;">
-        Profile Incomplete
-      </div>
+      <div style="margin-bottom:14px;padding:14px;border:1px solid #ddd;border-radius:8px;">
 
-      <button type="button" id="professionalCompleteHomeProfileButton">
-        Complete Profile for Home Requests
-      </button>
+        <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;">
 
-      <button type="button" id="professionalRequestVerificationButton"
-        style="display:none;background:#2563eb;color:#fff;border:1px solid #2563eb;padding:6px 12px;border-radius:4px;cursor:pointer;">
-        Request Verification
-      </button>
-    </div>
+          <!-- LEFT: HOME REQUESTS INFORMATION -->
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div style="flex:1 1 300px;min-width:260px;">
 
-      <label>
-        <div>First name</div>
-        <input id="professionalProfileFirstName" type="text" style="width:100%;box-sizing:border-box;">
-      </label>
+            <div style="font-weight:600;margin-bottom:5px;">
+              Want to work with Home Requests?
+            </div>
 
-      <label>
-        <div>Last name</div>
-        <input id="professionalProfileLastName" type="text" style="width:100%;box-sizing:border-box;">
-      </label>
+            <div style="font-size:13px;color:#666;margin-bottom:8px;">
+              Complete your professional profile, add your service areas and submit your profile for verification to
+              become eligible for Home Professional requests.
+            </div>
 
-      <label>
-        <div>Company name</div>
-        <input id="professionalProfileCompanyName" type="text" style="width:100%;box-sizing:border-box;">
-      </label>
+            <button type="button" id="professionalHomeRequirementsMoreInfo" style="display:inline-block;
+        margin:0 0 10px;
+        padding:0;
+        border:none;
+        background:none;
+        color:#2563eb;
+        font-size:12px;
+        font-weight:500;
+        text-decoration:underline;
+        cursor:pointer;">
+              More info about Home Professional requirements
+            </button>
 
-      <label>
-        <div>Professional email</div>
-        <input id="professionalProfileEmail" type="email" style="width:100%;box-sizing:border-box;">
-      </label>
+            <div id="professionalHomeProfileCompletionStatus"
+              style="font-size:13px;margin-bottom:8px;color:#dc2626;font-weight:700;">
+              Profile Incomplete
+            </div>
 
-      <label style="grid-column:1/-1;">
-        <div style="margin-bottom:6px;">Phone</div>
 
-        <div style="display:grid;grid-template-columns:180px 1fr;gap:10px;">
 
-          <label style="font-size:12px;">
-            <div style="margin-bottom:3px;">Country calling code</div>
-            <select id="professionalProfilePhoneCountryCode" style="width:100%;box-sizing:border-box;">
-              <option value="">Select code</option>
-            </select>
-          </label>
+          </div>
 
-          <label style="font-size:12px;">
-            <div style="margin-bottom:3px;">Phone number</div>
-            <input id="professionalProfilePhone" type="tel" inputmode="tel" autocomplete="tel"
-              placeholder="Enter phone number" style="width:100%;box-sizing:border-box;">
-          </label>
+          <!-- RIGHT: PROFILE COMPLETION -->
+
+          <div id="professionalHomeProfileProgressCard" style="flex:0 1 320px;width:320px;min-width:260px;
+      padding:12px 14px;
+      border:1px solid #e2e8f0;
+      border-radius:9px;
+      background:#f8fafc;
+      box-sizing:border-box;">
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13px;color:#334155;">
+                Profile Completion
+              </strong>
+
+              <span id="professionalHomeProfileProgressCount" style="font-size:15px;font-weight:700;color:#dc2626;">
+                0 / 3
+              </span>
+            </div>
+
+            <div style="height:7px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:12px;">
+              <div id="professionalHomeProfileProgressBar"
+                style="height:100%;width:0%;background:#dc2626;border-radius:10px;transition:width 0.2s;">
+              </div>
+            </div>
+
+            <div style="font-size:12px;display:flex;flex-direction:column;gap:7px;">
+
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <span>General Information</span>
+                <span id="professionalHomeProgressGeneral" style="font-weight:600;color:#dc2626;">
+                  Incomplete
+                </span>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <span>Business &amp; Services</span>
+                <span id="professionalHomeProgressBusiness" style="font-weight:600;color:#dc2626;">
+                  Incomplete
+                </span>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <span>Service Areas</span>
+                <span id="professionalHomeProgressServiceAreas" style="font-weight:600;color:#dc2626;">
+                  Incomplete
+                </span>
+              </div>
+
+            </div>
+
+            <div id="professionalHomeProfileProgressMessage" style="margin-top:11px;padding-top:9px;border-top:1px solid #e2e8f0;
+        font-size:12px;font-weight:600;color:#dc2626;">
+              Complete the required sections to submit your profile.
+            </div>
+
+          </div>
 
         </div>
-      </label>
 
-      <label>
-        <div>Country</div>
-        <select id="professionalProfileCountry" style="width:100%;box-sizing:border-box;">
-          <option value="">Select country</option>
-          <option value="Afghanistan">Afghanistan</option>
-          <option value="Albania">Albania</option>
-          <option value="Algeria">Algeria</option>
-          <option value="Andorra">Andorra</option>
-          <option value="Angola">Angola</option>
-          <option value="Antigua and Barbuda">Antigua and Barbuda</option>
-          <option value="Argentina">Argentina</option>
-          <option value="Armenia">Armenia</option>
-          <option value="Australia">Australia</option>
-          <option value="Austria">Austria</option>
-          <option value="Azerbaijan">Azerbaijan</option>
-          <option value="Bahamas">Bahamas</option>
-          <option value="Bahrain">Bahrain</option>
-          <option value="Bangladesh">Bangladesh</option>
-          <option value="Barbados">Barbados</option>
-          <option value="Belarus">Belarus</option>
-          <option value="Belgium">Belgium</option>
-          <option value="Belize">Belize</option>
-          <option value="Benin">Benin</option>
-          <option value="Bhutan">Bhutan</option>
-          <option value="Bolivia">Bolivia</option>
-          <option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option>
-          <option value="Botswana">Botswana</option>
-          <option value="Brazil">Brazil</option>
-          <option value="Brunei">Brunei</option>
-          <option value="Bulgaria">Bulgaria</option>
-          <option value="Burkina Faso">Burkina Faso</option>
-          <option value="Burundi">Burundi</option>
-          <option value="Cabo Verde">Cabo Verde</option>
-          <option value="Cambodia">Cambodia</option>
-          <option value="Cameroon">Cameroon</option>
-          <option value="Canada">Canada</option>
-          <option value="Central African Republic">Central African Republic</option>
-          <option value="Chad">Chad</option>
-          <option value="Chile">Chile</option>
-          <option value="China">China</option>
-          <option value="Colombia">Colombia</option>
-          <option value="Comoros">Comoros</option>
-          <option value="Congo">Congo</option>
-          <option value="Costa Rica">Costa Rica</option>
-          <option value="Côte d'Ivoire">Côte d'Ivoire</option>
-          <option value="Croatia">Croatia</option>
-          <option value="Cuba">Cuba</option>
-          <option value="Cyprus">Cyprus</option>
-          <option value="Czechia">Czechia</option>
-          <option value="Democratic Republic of the Congo">Democratic Republic of the Congo</option>
-          <option value="Denmark">Denmark</option>
-          <option value="Djibouti">Djibouti</option>
-          <option value="Dominica">Dominica</option>
-          <option value="Dominican Republic">Dominican Republic</option>
-          <option value="Ecuador">Ecuador</option>
-          <option value="Egypt">Egypt</option>
-          <option value="El Salvador">El Salvador</option>
-          <option value="Equatorial Guinea">Equatorial Guinea</option>
-          <option value="Eritrea">Eritrea</option>
-          <option value="Estonia">Estonia</option>
-          <option value="Eswatini">Eswatini</option>
-          <option value="Ethiopia">Ethiopia</option>
-          <option value="Fiji">Fiji</option>
-          <option value="Finland">Finland</option>
-          <option value="France">France</option>
-          <option value="Gabon">Gabon</option>
-          <option value="Gambia">Gambia</option>
-          <option value="Georgia">Georgia</option>
-          <option value="Germany">Germany</option>
-          <option value="Ghana">Ghana</option>
-          <option value="Greece">Greece</option>
-          <option value="Grenada">Grenada</option>
-          <option value="Guatemala">Guatemala</option>
-          <option value="Guinea">Guinea</option>
-          <option value="Guinea-Bissau">Guinea-Bissau</option>
-          <option value="Guyana">Guyana</option>
-          <option value="Haiti">Haiti</option>
-          <option value="Honduras">Honduras</option>
-          <option value="Hungary">Hungary</option>
-          <option value="Iceland">Iceland</option>
-          <option value="India">India</option>
-          <option value="Indonesia">Indonesia</option>
-          <option value="Iran">Iran</option>
-          <option value="Iraq">Iraq</option>
-          <option value="Ireland">Ireland</option>
-          <option value="Israel">Israel</option>
-          <option value="Italy">Italy</option>
-          <option value="Jamaica">Jamaica</option>
-          <option value="Japan">Japan</option>
-          <option value="Jordan">Jordan</option>
-          <option value="Kazakhstan">Kazakhstan</option>
-          <option value="Kenya">Kenya</option>
-          <option value="Kiribati">Kiribati</option>
-          <option value="Kuwait">Kuwait</option>
-          <option value="Kyrgyzstan">Kyrgyzstan</option>
-          <option value="Laos">Laos</option>
-          <option value="Latvia">Latvia</option>
-          <option value="Lebanon">Lebanon</option>
-          <option value="Lesotho">Lesotho</option>
-          <option value="Liberia">Liberia</option>
-          <option value="Libya">Libya</option>
-          <option value="Liechtenstein">Liechtenstein</option>
-          <option value="Lithuania">Lithuania</option>
-          <option value="Luxembourg">Luxembourg</option>
-          <option value="Madagascar">Madagascar</option>
-          <option value="Malawi">Malawi</option>
-          <option value="Malaysia">Malaysia</option>
-          <option value="Maldives">Maldives</option>
-          <option value="Mali">Mali</option>
-          <option value="Malta">Malta</option>
-          <option value="Marshall Islands">Marshall Islands</option>
-          <option value="Mauritania">Mauritania</option>
-          <option value="Mauritius">Mauritius</option>
-          <option value="Mexico">Mexico</option>
-          <option value="Micronesia">Micronesia</option>
-          <option value="Moldova">Moldova</option>
-          <option value="Monaco">Monaco</option>
-          <option value="Mongolia">Mongolia</option>
-          <option value="Montenegro">Montenegro</option>
-          <option value="Morocco">Morocco</option>
-          <option value="Mozambique">Mozambique</option>
-          <option value="Myanmar">Myanmar</option>
-          <option value="Namibia">Namibia</option>
-          <option value="Nauru">Nauru</option>
-          <option value="Nepal">Nepal</option>
-          <option value="Netherlands">Netherlands</option>
-          <option value="New Zealand">New Zealand</option>
-          <option value="Nicaragua">Nicaragua</option>
-          <option value="Niger">Niger</option>
-          <option value="Nigeria">Nigeria</option>
-          <option value="North Korea">North Korea</option>
-          <option value="North Macedonia">North Macedonia</option>
-          <option value="Norway">Norway</option>
-          <option value="Oman">Oman</option>
-          <option value="Pakistan">Pakistan</option>
-          <option value="Palau">Palau</option>
-          <option value="Palestine">Palestine</option>
-          <option value="Panama">Panama</option>
-          <option value="Papua New Guinea">Papua New Guinea</option>
-          <option value="Paraguay">Paraguay</option>
-          <option value="Peru">Peru</option>
-          <option value="Philippines">Philippines</option>
-          <option value="Poland">Poland</option>
-          <option value="Portugal">Portugal</option>
-          <option value="Qatar">Qatar</option>
-          <option value="Romania">Romania</option>
-          <option value="Russia">Russia</option>
-          <option value="Rwanda">Rwanda</option>
-          <option value="Saint Kitts and Nevis">Saint Kitts and Nevis</option>
-          <option value="Saint Lucia">Saint Lucia</option>
-          <option value="Saint Vincent and the Grenadines">Saint Vincent and the Grenadines</option>
-          <option value="Samoa">Samoa</option>
-          <option value="San Marino">San Marino</option>
-          <option value="Sao Tome and Principe">Sao Tome and Principe</option>
-          <option value="Saudi Arabia">Saudi Arabia</option>
-          <option value="Senegal">Senegal</option>
-          <option value="Serbia">Serbia</option>
-          <option value="Seychelles">Seychelles</option>
-          <option value="Sierra Leone">Sierra Leone</option>
-          <option value="Singapore">Singapore</option>
-          <option value="Slovakia">Slovakia</option>
-          <option value="Slovenia">Slovenia</option>
-          <option value="Solomon Islands">Solomon Islands</option>
-          <option value="Somalia">Somalia</option>
-          <option value="South Africa">South Africa</option>
-          <option value="South Korea">South Korea</option>
-          <option value="South Sudan">South Sudan</option>
-          <option value="Spain">Spain</option>
-          <option value="Sri Lanka">Sri Lanka</option>
-          <option value="Sudan">Sudan</option>
-          <option value="Suriname">Suriname</option>
-          <option value="Sweden">Sweden</option>
-          <option value="Switzerland">Switzerland</option>
-          <option value="Syria">Syria</option>
-          <option value="Tajikistan">Tajikistan</option>
-          <option value="Tanzania">Tanzania</option>
-          <option value="Thailand">Thailand</option>
-          <option value="Timor-Leste">Timor-Leste</option>
-          <option value="Togo">Togo</option>
-          <option value="Tonga">Tonga</option>
-          <option value="Trinidad and Tobago">Trinidad and Tobago</option>
-          <option value="Tunisia">Tunisia</option>
-          <option value="Türkiye">Türkiye</option>
-          <option value="Turkmenistan">Turkmenistan</option>
-          <option value="Tuvalu">Tuvalu</option>
-          <option value="Uganda">Uganda</option>
-          <option value="Ukraine">Ukraine</option>
-          <option value="United Arab Emirates">United Arab Emirates</option>
-          <option value="United Kingdom">United Kingdom</option>
-          <option value="United States">United States</option>
-          <option value="Uruguay">Uruguay</option>
-          <option value="Uzbekistan">Uzbekistan</option>
-          <option value="Vanuatu">Vanuatu</option>
-          <option value="Vatican City">Vatican City</option>
-          <option value="Venezuela">Venezuela</option>
-          <option value="Vietnam">Vietnam</option>
-          <option value="Yemen">Yemen</option>
-          <option value="Zambia">Zambia</option>
-          <option value="Zimbabwe">Zimbabwe</option>
-        </select>
-      </label>
-
-      <label>
-        <div>City</div>
-        <input id="professionalProfileCity" type="text" style="width:100%;box-sizing:border-box;">
-      </label>
-
-      <label>
-        <div>Postal code</div>
-        <input id="professionalProfilePostalCode" type="text" style="width:100%;box-sizing:border-box;">
-      </label>
+      </div>
 
 
 
-    </div>
 
-    <div class="professional-profile-actions" style="display:flex;
-                flex-direction:column;
-                align-items:stretch;
-                gap:12px;
-                margin-top:22px;">
+      <!-- HOME PROFESSIONAL REQUIREMENTS INFO MODAL -->
+
+      <div id="professionalHomeRequirementsInfoModal" style="display:none;
+            position:fixed;
+            inset:0;
+            z-index:10050;
+            background:rgba(15,23,42,0.45);
+            align-items:center;
+            justify-content:center;
+            padding:16px;
+            box-sizing:border-box;">
+
+        <div role="dialog" aria-modal="true" aria-labelledby="professionalHomeRequirementsInfoTitle" style="width:min(480px,100%);
+              background:#ffffff;
+              border-radius:14px;
+              box-shadow:0 20px 60px rgba(15,23,42,0.2);
+              overflow:hidden;">
+
+          <div style="padding:22px 24px 10px;">
+
+            <h3 id="professionalHomeRequirementsInfoTitle" style="margin:0;
+                 font-size:19px;
+                 color:#17202a;">
+              Home Professional Requirements
+            </h3>
+
+            <p style="margin:10px 0 14px;
+                font-size:14px;
+                line-height:1.55;
+                color:#64748b;">
+              To become eligible for Home Projects, your Professional Profile must meet the following requirements:
+            </p>
+
+            <div style="font-size:14px;
+                  line-height:1.65;
+                  color:#334155;">
+
+              <div style="margin-bottom:10px;">
+                <strong>1. General Information</strong><br>
+                Complete your personal and contact details, including a recognised city.
+              </div>
+
+              <div style="margin-bottom:10px;">
+                <strong>2. Business & Services</strong><br>
+                Select your Business Type and at least one professional service.
+              </div>
+
+              <div style="margin-bottom:10px;">
+                <strong>3. Service Areas</strong><br>
+                Add at least one saved Service Area with a valid geographic centre and service radius.
+              </div>
+
+              <div style="margin-bottom:10px;">
+                <strong>4. Admin Verification</strong><br>
+                Your profile must be reviewed and approved by Admin before you can receive Home Projects requests.
+              </div>
+
+            </div>
+
+            <div style="margin-top:14px;
+                  padding:11px 12px;
+                  border-radius:7px;
+                  background:#f8fafc;
+                  font-size:12px;
+                  line-height:1.55;
+                  color:#64748b;">
+              <strong>Optional:</strong> Company Name, Postal Code and Verification Documents are not mandatory at
+              initial
+              submission. Admin may request additional documents or information during the review.
+            </div>
+
+          </div>
+
+          <div style="display:flex;
+                justify-content:flex-end;
+                padding:18px 24px 22px;">
+
+            <button type="button" id="professionalHomeRequirementsInfoClose" style="min-height:38px;
+                     padding:0 18px;
+                     border:1px solid #cbd5e1;
+                     border-radius:7px;
+                     background:#ffffff;
+                     color:#334155;
+                     font-weight:600;
+                     cursor:pointer;">
+              Close
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- END HOME PROFESSIONAL REQUIREMENTS INFO MODAL -->
+
+      <div class="professional-profile-layout">
+
+        <nav class="professional-profile-nav">
+          <button type="button" class="professional-profile-nav-item active" data-profile-section="general">
+            General Information
+          </button>
+
+          <button type="button" class="professional-profile-nav-item" data-profile-section="business">
+            Business &amp; Services
+          </button>
+
+          <button type="button" class="professional-profile-nav-item" data-profile-section="service-areas">
+            Service Areas
+          </button>
+
+          <button type="button" class="professional-profile-nav-item" data-profile-section="messages">
+            Messages
+            <span id="professionalMessagesNewBadge"
+              style="display:none; margin-left:6px; padding:2px 7px; border-radius:10px; background:#dbeafe; color:#1d4ed8; font-size:10px; font-weight:700;">
+              New
+            </span>
+          </button>
+
+        </nav>
+
+        <div class="professional-profile-content">
+
+          <section id="professionalProfileSectionGeneral" class="professional-profile-section active">
+
+            <h3>General Information</h3>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+
+              <label>
+                <div>First name</div>
+                <input id="professionalProfileFirstName" type="text" style="width:100%;box-sizing:border-box;">
+              </label>
+
+              <label>
+                <div>Last name</div>
+                <input id="professionalProfileLastName" type="text" style="width:100%;box-sizing:border-box;">
+              </label>
+
+              <label>
+                <div>Company name</div>
+                <input id="professionalProfileCompanyName" type="text" style="width:100%;box-sizing:border-box;">
+              </label>
+
+              <label>
+                <div>Professional email</div>
+                <input id="professionalProfileEmail" type="email" style="width:100%;box-sizing:border-box;">
+              </label>
+
+              <label style="grid-column:1/-1;">
+                <div style="margin-bottom:6px;">Phone</div>
+
+                <div style="display:grid;grid-template-columns:180px 1fr;gap:10px;">
+
+                  <label style="font-size:12px;">
+                    <div style="margin-bottom:3px;">Country calling code</div>
+                    <select id="professionalProfilePhoneCountryCode" style="width:100%;box-sizing:border-box;">
+                      <option value="">Select code</option>
+                    </select>
+                  </label>
+
+                  <label style="font-size:12px;">
+                    <div style="margin-bottom:3px;">Phone number</div>
+                    <input id="professionalProfilePhone" type="tel" inputmode="tel" autocomplete="tel"
+                      placeholder="Enter phone number" style="width:100%;box-sizing:border-box;">
+                  </label>
+
+                </div>
+              </label>
+
+              <label>
+                <div>Country</div>
+                <select id="professionalProfileCountry" style="width:100%;box-sizing:border-box;">
+                  <option value="">Select country</option>
+                  <option value="Afghanistan">Afghanistan</option>
+                  <option value="Albania">Albania</option>
+                  <option value="Algeria">Algeria</option>
+                  <option value="Andorra">Andorra</option>
+                  <option value="Angola">Angola</option>
+                  <option value="Antigua and Barbuda">Antigua and Barbuda</option>
+                  <option value="Argentina">Argentina</option>
+                  <option value="Armenia">Armenia</option>
+                  <option value="Australia">Australia</option>
+                  <option value="Austria">Austria</option>
+                  <option value="Azerbaijan">Azerbaijan</option>
+                  <option value="Bahamas">Bahamas</option>
+                  <option value="Bahrain">Bahrain</option>
+                  <option value="Bangladesh">Bangladesh</option>
+                  <option value="Barbados">Barbados</option>
+                  <option value="Belarus">Belarus</option>
+                  <option value="Belgium">Belgium</option>
+                  <option value="Belize">Belize</option>
+                  <option value="Benin">Benin</option>
+                  <option value="Bhutan">Bhutan</option>
+                  <option value="Bolivia">Bolivia</option>
+                  <option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option>
+                  <option value="Botswana">Botswana</option>
+                  <option value="Brazil">Brazil</option>
+                  <option value="Brunei">Brunei</option>
+                  <option value="Bulgaria">Bulgaria</option>
+                  <option value="Burkina Faso">Burkina Faso</option>
+                  <option value="Burundi">Burundi</option>
+                  <option value="Cabo Verde">Cabo Verde</option>
+                  <option value="Cambodia">Cambodia</option>
+                  <option value="Cameroon">Cameroon</option>
+                  <option value="Canada">Canada</option>
+                  <option value="Central African Republic">Central African Republic</option>
+                  <option value="Chad">Chad</option>
+                  <option value="Chile">Chile</option>
+                  <option value="China">China</option>
+                  <option value="Colombia">Colombia</option>
+                  <option value="Comoros">Comoros</option>
+                  <option value="Congo">Congo</option>
+                  <option value="Costa Rica">Costa Rica</option>
+                  <option value="Côte d'Ivoire">Côte d'Ivoire</option>
+                  <option value="Croatia">Croatia</option>
+                  <option value="Cuba">Cuba</option>
+                  <option value="Cyprus">Cyprus</option>
+                  <option value="Czechia">Czechia</option>
+                  <option value="Democratic Republic of the Congo">Democratic Republic of the Congo</option>
+                  <option value="Denmark">Denmark</option>
+                  <option value="Djibouti">Djibouti</option>
+                  <option value="Dominica">Dominica</option>
+                  <option value="Dominican Republic">Dominican Republic</option>
+                  <option value="Ecuador">Ecuador</option>
+                  <option value="Egypt">Egypt</option>
+                  <option value="El Salvador">El Salvador</option>
+                  <option value="Equatorial Guinea">Equatorial Guinea</option>
+                  <option value="Eritrea">Eritrea</option>
+                  <option value="Estonia">Estonia</option>
+                  <option value="Eswatini">Eswatini</option>
+                  <option value="Ethiopia">Ethiopia</option>
+                  <option value="Fiji">Fiji</option>
+                  <option value="Finland">Finland</option>
+                  <option value="France">France</option>
+                  <option value="Gabon">Gabon</option>
+                  <option value="Gambia">Gambia</option>
+                  <option value="Georgia">Georgia</option>
+                  <option value="Germany">Germany</option>
+                  <option value="Ghana">Ghana</option>
+                  <option value="Greece">Greece</option>
+                  <option value="Grenada">Grenada</option>
+                  <option value="Guatemala">Guatemala</option>
+                  <option value="Guinea">Guinea</option>
+                  <option value="Guinea-Bissau">Guinea-Bissau</option>
+                  <option value="Guyana">Guyana</option>
+                  <option value="Haiti">Haiti</option>
+                  <option value="Honduras">Honduras</option>
+                  <option value="Hungary">Hungary</option>
+                  <option value="Iceland">Iceland</option>
+                  <option value="India">India</option>
+                  <option value="Indonesia">Indonesia</option>
+                  <option value="Iran">Iran</option>
+                  <option value="Iraq">Iraq</option>
+                  <option value="Ireland">Ireland</option>
+                  <option value="Israel">Israel</option>
+                  <option value="Italy">Italy</option>
+                  <option value="Jamaica">Jamaica</option>
+                  <option value="Japan">Japan</option>
+                  <option value="Jordan">Jordan</option>
+                  <option value="Kazakhstan">Kazakhstan</option>
+                  <option value="Kenya">Kenya</option>
+                  <option value="Kiribati">Kiribati</option>
+                  <option value="Kuwait">Kuwait</option>
+                  <option value="Kyrgyzstan">Kyrgyzstan</option>
+                  <option value="Laos">Laos</option>
+                  <option value="Latvia">Latvia</option>
+                  <option value="Lebanon">Lebanon</option>
+                  <option value="Lesotho">Lesotho</option>
+                  <option value="Liberia">Liberia</option>
+                  <option value="Libya">Libya</option>
+                  <option value="Liechtenstein">Liechtenstein</option>
+                  <option value="Lithuania">Lithuania</option>
+                  <option value="Luxembourg">Luxembourg</option>
+                  <option value="Madagascar">Madagascar</option>
+                  <option value="Malawi">Malawi</option>
+                  <option value="Malaysia">Malaysia</option>
+                  <option value="Maldives">Maldives</option>
+                  <option value="Mali">Mali</option>
+                  <option value="Malta">Malta</option>
+                  <option value="Marshall Islands">Marshall Islands</option>
+                  <option value="Mauritania">Mauritania</option>
+                  <option value="Mauritius">Mauritius</option>
+                  <option value="Mexico">Mexico</option>
+                  <option value="Micronesia">Micronesia</option>
+                  <option value="Moldova">Moldova</option>
+                  <option value="Monaco">Monaco</option>
+                  <option value="Mongolia">Mongolia</option>
+                  <option value="Montenegro">Montenegro</option>
+                  <option value="Morocco">Morocco</option>
+                  <option value="Mozambique">Mozambique</option>
+                  <option value="Myanmar">Myanmar</option>
+                  <option value="Namibia">Namibia</option>
+                  <option value="Nauru">Nauru</option>
+                  <option value="Nepal">Nepal</option>
+                  <option value="Netherlands">Netherlands</option>
+                  <option value="New Zealand">New Zealand</option>
+                  <option value="Nicaragua">Nicaragua</option>
+                  <option value="Niger">Niger</option>
+                  <option value="Nigeria">Nigeria</option>
+                  <option value="North Korea">North Korea</option>
+                  <option value="North Macedonia">North Macedonia</option>
+                  <option value="Norway">Norway</option>
+                  <option value="Oman">Oman</option>
+                  <option value="Pakistan">Pakistan</option>
+                  <option value="Palau">Palau</option>
+                  <option value="Palestine">Palestine</option>
+                  <option value="Panama">Panama</option>
+                  <option value="Papua New Guinea">Papua New Guinea</option>
+                  <option value="Paraguay">Paraguay</option>
+                  <option value="Peru">Peru</option>
+                  <option value="Philippines">Philippines</option>
+                  <option value="Poland">Poland</option>
+                  <option value="Portugal">Portugal</option>
+                  <option value="Qatar">Qatar</option>
+                  <option value="Romania">Romania</option>
+                  <option value="Russia">Russia</option>
+                  <option value="Rwanda">Rwanda</option>
+                  <option value="Saint Kitts and Nevis">Saint Kitts and Nevis</option>
+                  <option value="Saint Lucia">Saint Lucia</option>
+                  <option value="Saint Vincent and the Grenadines">Saint Vincent and the Grenadines</option>
+                  <option value="Samoa">Samoa</option>
+                  <option value="San Marino">San Marino</option>
+                  <option value="Sao Tome and Principe">Sao Tome and Principe</option>
+                  <option value="Saudi Arabia">Saudi Arabia</option>
+                  <option value="Senegal">Senegal</option>
+                  <option value="Serbia">Serbia</option>
+                  <option value="Seychelles">Seychelles</option>
+                  <option value="Sierra Leone">Sierra Leone</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="Slovakia">Slovakia</option>
+                  <option value="Slovenia">Slovenia</option>
+                  <option value="Solomon Islands">Solomon Islands</option>
+                  <option value="Somalia">Somalia</option>
+                  <option value="South Africa">South Africa</option>
+                  <option value="South Korea">South Korea</option>
+                  <option value="South Sudan">South Sudan</option>
+                  <option value="Spain">Spain</option>
+                  <option value="Sri Lanka">Sri Lanka</option>
+                  <option value="Sudan">Sudan</option>
+                  <option value="Suriname">Suriname</option>
+                  <option value="Sweden">Sweden</option>
+                  <option value="Switzerland">Switzerland</option>
+                  <option value="Syria">Syria</option>
+                  <option value="Tajikistan">Tajikistan</option>
+                  <option value="Tanzania">Tanzania</option>
+                  <option value="Thailand">Thailand</option>
+                  <option value="Timor-Leste">Timor-Leste</option>
+                  <option value="Togo">Togo</option>
+                  <option value="Tonga">Tonga</option>
+                  <option value="Trinidad and Tobago">Trinidad and Tobago</option>
+                  <option value="Tunisia">Tunisia</option>
+                  <option value="Türkiye">Türkiye</option>
+                  <option value="Turkmenistan">Turkmenistan</option>
+                  <option value="Tuvalu">Tuvalu</option>
+                  <option value="Uganda">Uganda</option>
+                  <option value="Ukraine">Ukraine</option>
+                  <option value="United Arab Emirates">United Arab Emirates</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="United States">United States</option>
+                  <option value="Uruguay">Uruguay</option>
+                  <option value="Uzbekistan">Uzbekistan</option>
+                  <option value="Vanuatu">Vanuatu</option>
+                  <option value="Vatican City">Vatican City</option>
+                  <option value="Venezuela">Venezuela</option>
+                  <option value="Vietnam">Vietnam</option>
+                  <option value="Yemen">Yemen</option>
+                  <option value="Zambia">Zambia</option>
+                  <option value="Zimbabwe">Zimbabwe</option>
+                </select>
+              </label>
+
+              <label>
+                <div>City</div>
+                <input id="professionalProfileCity" type="text" style="width:100%;box-sizing:border-box;">
+              </label>
+
+              <label>
+                <div>Postal code</div>
+                <input id="professionalProfilePostalCode" type="text" style="width:100%;box-sizing:border-box;">
+              </label>
+
+
+
+            </div>
+
+          </section>
+
+          <section id="professionalProfileSectionBusiness" class="professional-profile-section">
+
+            <h3>Business &amp; Services</h3>
+
+            <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+
+              <label>
+                <div>Business type</div>
+                <select id="professionalProfileBusinessType" style="width:100%;box-sizing:border-box;">
+                  <option value="">Select business type</option>
+                  <option value="Independent Professional">Independent Professional</option>
+                  <option value="EMF Consulting Company">EMF Consulting Company</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+
+              <div>
+                <div style="margin-bottom:10px;">Services you provide</div>
+
+                <div style="display:grid;gap:10px;">
+
+                  <label>
+                    <input type="checkbox" id="professionalServiceOnSiteMeasurement"
+                      value="On-site EMF Measurement & Assessment">
+                    On-site EMF Measurement &amp; Assessment
+                  </label>
+
+                  <label>
+                    <input type="checkbox" id="professionalServicePropertyAnalysis"
+                      value="Property EMF Analysis & Report">
+                    Property EMF Analysis &amp; Report
+                  </label>
+
+                  <label>
+                    <input type="checkbox" id="professionalServiceMitigationGuidance"
+                      value="Recommendations & Mitigation Guidance">
+                    Recommendations &amp; Mitigation Guidance
+                  </label>
+
+                  <label>
+                    <input type="checkbox" id="professionalServiceFollowUp"
+                      value="Follow-up Assessment (after improvements)">
+                    Follow-up Assessment (after improvements)
+                  </label>
+
+                  <label>
+                    <input type="checkbox" id="professionalServiceOther" value="Other">
+                    Other
+                  </label>
+
+                </div>
+              </div>
+
+              <label>
+                <div>Other services (please specify)</div>
+                <textarea id="professionalProfileOtherServices" rows="3"
+                  style="width:100%;box-sizing:border-box;"></textarea>
+              </label>
+
+              <div id="professionalVerificationDocumentsPanel"
+                style="padding:16px;border:1px solid #e2e8f0;border-radius:10px;">
+
+                <h4 style="margin:0 0 6px;">
+                  Professional Documents <span style="font-weight:400;">(Optional)</span>
+                </h4>
+
+                <p style="font-size:13px;color:#64748b;margin:0 0 14px;">
+                  Add certificates, licences or other documents that support your professional qualifications.
+                  For example, EMF training, health and safety qualifications or relevant industry credentials.
+                </p>
+
+                <label for="professionalVerificationDocumentInput"
+                  style="display:block;padding:24px;text-align:center;border:2px dashed #c4b5fd;border-radius:9px;background:#faf9ff;cursor:pointer;">
+                  <div style="font-size:28px;color:#7c3aed;">⇧</div>
+                  <strong>Upload Documents</strong>
+                  <p style="font-size:12px;color:#64748b;margin:5px 0 0;">
+                    Click to browse · PDF, JPG, PNG or WEBP · Up to 10 MB each
+                  </p>
+                </label>
+
+                <input type="file" id="professionalVerificationDocumentInput" accept=".pdf,.jpg,.jpeg,.png,.webp"
+                  multiple style="display:none;">
+
+                <div id="professionalVerificationDocumentList" style="margin-top:16px;">
+                  <strong style="font-size:13px;">Uploaded Documents</strong>
+                  <p style="font-size:12px;color:#64748b;margin:6px 0 0;">
+                    No documents uploaded yet.
+                  </p>
+                </div>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <section id="professionalProfileSectionServiceAreas" class="professional-profile-section">
+
+            <h3>Service Areas</h3>
+
+            <div class="professional-profile-service-areas">
+
+              <div style="font-size:13px;color:#666;margin-bottom:14px;">
+                Add additional Property Service Areas if you work outside your primary professional location.
+              </div>
+
+              <div id="professionalServiceAreaMessage" style="
+    display:none;
+    margin-bottom:12px;
+    padding:9px 12px;
+    border-radius:7px;
+    font-size:13px;
+    line-height:1.4;
+  "></div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+
+                <label>
+                  <div>Country</div>
+                  <select id="professionalServiceAreaCountry" style="width:100%;box-sizing:border-box;">
+                    <option value="">Select country</option>
+                  </select>
+                </label>
+
+                <label>
+                  <div>Region / County</div>
+                  <input id="professionalServiceAreaRegion" type="text" style="width:100%;box-sizing:border-box;">
+                </label>
+
+                <label>
+                  <div>City / Town</div>
+                  <input id="professionalServiceAreaCity" type="text" style="width:100%;box-sizing:border-box;">
+                </label>
+
+                <label>
+                  <div>Postal / Postcode</div>
+                  <input id="professionalServiceAreaPostalCode" type="text" style="width:100%;box-sizing:border-box;">
+                </label>
+
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+
+                <button type="button" id="professionalServiceAreaAdd">
+                  Add area
+                </button>
+
+                <button type="button" id="professionalEditDistanceUnit"
+                  style="border:none;background:none;color:#2563eb;text-decoration:underline;cursor:pointer;font-size:13px;">
+                  Edit distance units
+                </button>
+
+              </div>
+
+              <div id="professionalServiceAreasList" style="margin-top:12px;"></div>
+
+            </div>
+
+          </section>
+
+          <section id="professionalProfileSectionMessages" class="professional-profile-section">
+            <h3>Messages</h3>
+
+            <div id="professionalVerificationMessagesList">
+              <div style="font-size:13px;color:#64748b;">
+                Loading messages...
+              </div>
+            </div>
+
+            <div id="professionalVerificationResponseForm"
+              style="display:none; margin-top:18px; padding:16px; border:1px solid #bfdbfe; border-radius:10px; background:#f8fafc;">
+
+              <h4 style="font-size:14px; margin:0 0 10px; color:#1e293b;">
+                Your Response
+              </h4>
+
+              <textarea id="professionalVerificationResponseComment" rows="4"
+                placeholder="Write your response to the Admin..."
+                style="width:100%; box-sizing:border-box; padding:11px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; resize:vertical;">
+    </textarea>
+
+              <button type="button" id="professionalVerificationSendResponse"
+                style="margin-top:10px; padding:9px 16px; border:0; border-radius:7px; background:#2563eb; color:white; font-weight:600; cursor:pointer;">
+                Send Response
+              </button>
+
+              <div id="professionalVerificationResponseStatus" style="margin-top:8px; font-size:12px;">
+              </div>
+
+            </div>
+          </section>
+
+
+        </div>
+      </div>
+
+    </div><!-- END professional-profile-scroll -->
+
+    <div class="professional-profile-actions">
 
       <div id="professionalProfileStatus" style="font-size:13px;">
       </div>
 
       <div style="display:flex;
-              justify-content:flex-end;
-              gap:10px;">
+        justify-content:flex-end;
+        gap:10px;">
 
         <button type="button" onclick="closeProfessionalProfile()">
           Cancel
@@ -68428,6 +69239,11 @@ z-index:2;
 
         <button type="button" onclick="saveProfessionalProfileForm()">
           Save
+        </button>
+
+        <button type="button" id="professionalRequestVerificationButton"
+          style="display:none;background:#2563eb;color:#fff;border:1px solid #2563eb;padding:0 16px;border-radius:7px;min-height:40px;font-size:14px;font-weight:600;cursor:pointer;">
+          Submit for Verification
         </button>
 
       </div>
@@ -68438,105 +69254,148 @@ z-index:2;
 </div>
 <!-- END PROFESSIONAL PROFILE MODAL -->
 
-<!-- PROFESSIONAL SERVICE AREAS MODAL -->
-<div id="professionalServiceAreasModal" style="display:none;
+<!-- PROFESSIONAL DISTANCE UNIT CONFIRMATION MODAL -->
+
+<div id="professionalDistanceUnitConfirmModal" style="display:none;
             position:fixed;
             inset:0;
-            z-index:10001;
-            background:rgba(0,0,0,.45);
+            z-index:10050;
+            background:rgba(15,23,42,0.45);
             align-items:center;
             justify-content:center;
-            padding:24px;
+            padding:16px;
             box-sizing:border-box;">
 
-  <div style="width:620px;
-              max-width:100%;
-              max-height:90vh;
-              overflow-y:auto;
-              background:#fff;
+  <div role="dialog" aria-modal="true" style="width:min(420px,100%);
+              background:#ffffff;
               border-radius:14px;
-              padding:28px;
-              box-sizing:border-box;">
+              box-shadow:0 20px 60px rgba(15,23,42,0.2);
+              overflow:hidden;">
+
+    <div style="padding:22px 24px 10px;">
+
+      <h3 style="margin:0;
+                 font-size:19px;
+                 color:#17202a;">
+        Change Distance Units
+      </h3>
+
+      <p style="margin:10px 0 0;
+                font-size:14px;
+                line-height:1.55;
+                color:#64748b;">
+        You are leaving Professional Profile to change your distance unit preferences.
+        Any unsaved profile changes may be lost.
+      </p>
+
+    </div>
 
     <div style="display:flex;
-                justify-content:space-between;
-                align-items:center;
-                margin-bottom:20px;">
+                justify-content:flex-end;
+                gap:10px;
+                padding:18px 24px 22px;">
 
-      <div>
-        <div style="font-size:22px;font-weight:600;">
-          Service Areas
-        </div>
-
-        <div style="font-size:13px;color:#64748b;margin-top:5px;">
-          Manage the geographic areas where you provide professional services.
-        </div>
-      </div>
-
-      <button type="button" onclick="closeProfessionalServiceAreas()"
-        style="border:0;background:transparent;font-size:24px;cursor:pointer;">
-        &times;
-      </button>
-
-    </div>
-
-    <div class="professional-profile-service-areas">
-
-      <div style="font-size:13px;color:#666;margin-bottom:14px;">
-        Add additional Property Service Areas if you work outside your primary professional location.
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-
-        <label>
-          <div>Country</div>
-          <select id="professionalServiceAreaCountry" style="width:100%;box-sizing:border-box;">
-            <option value="">Select country</option>
-          </select>
-        </label>
-
-        <label>
-          <div>Region / County</div>
-          <input id="professionalServiceAreaRegion" type="text" style="width:100%;box-sizing:border-box;">
-        </label>
-
-        <label>
-          <div>City / Town</div>
-          <input id="professionalServiceAreaCity" type="text" style="width:100%;box-sizing:border-box;">
-        </label>
-
-        <label>
-          <div>Postal / Postcode</div>
-          <input id="professionalServiceAreaPostalCode" type="text" style="width:100%;box-sizing:border-box;">
-        </label>
-
-      </div>
-
-      <button type="button" id="professionalServiceAreaAdd" style="margin-top:10px;">
-        Add area
-      </button>
-
-      <div id="professionalServiceAreasList" style="margin-top:12px;"></div>
-
-    </div>
-
-    <div id="professionalServiceAreasStatus" style="font-size:13px;margin-top:16px;">
-    </div>
-
-    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
-
-      <button type="button" onclick="closeProfessionalServiceAreas()">
+      <button type="button" id="professionalDistanceUnitCancel" style="min-height:38px;
+                     padding:0 16px;
+                     border:1px solid #cbd5e1;
+                     border-radius:7px;
+                     background:#ffffff;
+                     color:#334155;
+                     font-weight:600;
+                     cursor:pointer;">
         Cancel
       </button>
 
-      <button type="button" onclick="saveProfessionalServiceAreasForm()">
-        Save
+      <button type="button" id="professionalDistanceUnitContinue" style="min-height:38px;
+                     padding:0 16px;
+                     border:1px solid #2563eb;
+                     border-radius:7px;
+                     background:#2563eb;
+                     color:#ffffff;
+                     font-weight:600;
+                     cursor:pointer;">
+        Continue
       </button>
 
     </div>
 
   </div>
+
 </div>
+
+<!-- END PROFESSIONAL DISTANCE UNIT CONFIRMATION MODAL -->
+
+<!-- PROFESSIONAL VERIFICATION SUBMISSION CONFIRMATION MODAL -->
+
+<div id="professionalVerificationSubmitConfirmModal" style="display:none;
+            position:fixed;
+            inset:0;
+            z-index:10050;
+            background:rgba(15,23,42,0.45);
+            align-items:center;
+            justify-content:center;
+            padding:16px;
+            box-sizing:border-box;">
+
+  <div role="dialog" aria-modal="true" aria-labelledby="professionalVerificationSubmitConfirmTitle" style="width:min(420px,100%);
+              background:#ffffff;
+              border-radius:14px;
+              box-shadow:0 20px 60px rgba(15,23,42,0.2);
+              overflow:hidden;">
+
+    <div style="padding:22px 24px 10px;">
+
+      <h3 id="professionalVerificationSubmitConfirmTitle" style="margin:0;
+                 font-size:19px;
+                 color:#17202a;">
+        Submit for Verification
+      </h3>
+
+      <p style="margin:10px 0 0;
+                font-size:14px;
+                line-height:1.55;
+                color:#64748b;">
+        Are you sure you want to submit your professional profile for verification?
+        You will not be able to edit your profile while it is under review.
+      </p>
+
+    </div>
+
+    <div style="display:flex;
+                justify-content:flex-end;
+                gap:10px;
+                padding:18px 24px 22px;">
+
+      <button type="button" id="professionalVerificationSubmitCancel" style="min-height:38px;
+                     padding:0 16px;
+                     border:1px solid #cbd5e1;
+                     border-radius:7px;
+                     background:#ffffff;
+                     color:#334155;
+                     font-weight:600;
+                     cursor:pointer;">
+        Cancel
+      </button>
+
+      <button type="button" id="professionalVerificationSubmitConfirm" style="min-height:38px;
+                     padding:0 16px;
+                     border:1px solid #2563eb;
+                     border-radius:7px;
+                     background:#2563eb;
+                     color:#ffffff;
+                     font-weight:600;
+                     cursor:pointer;">
+        Submit
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- END PROFESSIONAL VERIFICATION SUBMISSION CONFIRMATION MODAL -->
+
 <!-- END PROFESSIONAL SERVICE AREAS MODAL -->
 
 <div id="pdfMeasurementWarningOverlay">
