@@ -41,6 +41,11 @@ from pathlib import Path
 from storage import supabase
 
 import traceback
+from fastapi import Request
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -52,9 +57,18 @@ router = APIRouter()
 @router.post("/professional-requests")
 def create_professional_request(
     body: dict,
+    request: Request,
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+
+    # TEMPORARY PROXY DIAGNOSTICS
+    logger.info(
+        "PROXY_DIAGNOSTICS | client_host=%s | x_forwarded_for=%s | x_real_ip=%s",
+        request.client.host if request.client else None,
+        request.headers.get("x-forwarded-for"),
+        request.headers.get("x-real-ip"),
+    )
     # ---------------------------------
     # VALIDATE HOME PROJECT
     # ---------------------------------
