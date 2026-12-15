@@ -19813,6 +19813,374 @@
         width: 100%;
       }
     }
+
+
+
+
+    /* ==========================================
+   HOME PROFESSIONAL REQUEST — 4 STEP WIZARD
+   ========================================== */
+
+    #professionalAssessmentLocationModal .professional-assessment-dialog {
+      width: min(950px, calc(100vw - 40px));
+      max-width: 950px;
+      max-height: calc(100vh - 40px);
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+    }
+
+    #professionalAssessmentLocationModal .professional-assessment-close {
+      z-index: 5;
+    }
+
+    #professionalAssessmentLocationModal .home-request-wizard {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      max-height: calc(100vh - 40px);
+      background: #ffffff;
+    }
+
+    /* HEADER */
+
+    #professionalAssessmentLocationModal .home-request-wizard-header {
+      flex: 0 0 auto;
+      padding: 30px 36px 22px;
+      border-bottom: 1px solid #e8edf3;
+      background: #ffffff;
+    }
+
+    #professionalAssessmentLocationModal .professional-assessment-title {
+      margin: 0;
+      color: #14233b;
+      font-size: 26px;
+      font-weight: 750;
+      line-height: 1.25;
+      letter-spacing: -0.5px;
+    }
+
+    #professionalAssessmentLocationModal .professional-assessment-subtitle {
+      margin-top: 8px;
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* PROGRESS INDICATOR */
+
+    #professionalAssessmentLocationModal .home-request-wizard-progress {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 30px;
+      padding: 0;
+    }
+
+    /* Connecting line */
+
+    #professionalAssessmentLocationModal .home-request-wizard-progress::before {
+      content: "";
+      position: absolute;
+      top: 17px;
+      left: 12.5%;
+      right: 12.5%;
+      height: 2px;
+      background: #dce4ee;
+      z-index: 0;
+    }
+
+    /* Individual step */
+
+    #professionalAssessmentLocationModal .home-request-progress-step {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 9px;
+      min-width: 0;
+      min-height: 68px;
+      padding: 0 5px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #7b8798;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: center;
+      transition: color 0.2s ease;
+    }
+
+    /* Numbered circle */
+
+    #professionalAssessmentLocationModal .home-request-progress-step::before {
+      content: attr(data-step);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #64748b;
+      font-size: 14px;
+      font-weight: 700;
+      box-sizing: border-box;
+      transition: all 0.2s ease;
+    }
+
+    /* Active step */
+
+    #professionalAssessmentLocationModal .home-request-progress-step.active {
+      color: #2563eb;
+      font-weight: 750;
+    }
+
+    #professionalAssessmentLocationModal .home-request-progress-step.active::before {
+      border-color: #2563eb;
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Completed steps */
+
+    #professionalAssessmentLocationModal .home-request-progress-step.completed {
+      color: #047857;
+      font-weight: 650;
+    }
+
+    #professionalAssessmentLocationModal .home-request-progress-step.completed::before {
+      border-color: #86efac;
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    /* BODY */
+
+    #professionalAssessmentLocationModal .home-request-wizard-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 28px 36px;
+      overscroll-behavior: contain;
+    }
+
+    #professionalAssessmentLocationModal .home-request-step {
+      display: none;
+    }
+
+    #professionalAssessmentLocationModal .home-request-step.active {
+      display: block;
+    }
+
+    #professionalAssessmentLocationModal .home-request-section {
+      margin-bottom: 24px;
+    }
+
+    #professionalAssessmentLocationModal .home-request-section:last-child {
+      margin-bottom: 0;
+    }
+
+    #professionalAssessmentLocationModal .home-request-section-title {
+      margin: 0 0 14px;
+      color: #183153;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    /* PROPERTY INFORMATION CARD */
+
+    #professionalAssessmentLocationModal .home-request-info-card {
+      padding: 18px;
+      border: 1px solid #dbe5f1;
+      border-radius: 12px;
+      background: #f8fbff;
+    }
+
+    /* CONSENT CARD */
+
+    #professionalAssessmentLocationModal .home-request-consent-card {
+      padding: 18px;
+      border: 1px solid #dbe5f1;
+      border-radius: 12px;
+      background: #f8fbff;
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    #professionalAssessmentLocationModal .home-request-consent-card p {
+      margin: 8px 0;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    #professionalAssessmentLocationModal .home-request-consent-card details {
+      margin-top: 12px;
+    }
+
+    #professionalAssessmentLocationModal .home-request-consent-card summary {
+      margin: 8px 0;
+      color: #2563eb;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    #professionalAssessmentLocationModal .home-request-consent-card details h4 {
+      margin: 14px 0 8px;
+      color: #1e293b;
+      font-size: 14px;
+    }
+
+    #professionalAssessmentLocationModal .home-request-consent-card details p,
+    #professionalAssessmentLocationModal .home-request-consent-card details li {
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    #professionalAssessmentLocationModal .home-request-consent-card details ul {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+    }
+
+    #professionalAssessmentLocationModal .home-request-consent-card details li {
+      margin-bottom: 4px;
+    }
+
+    /* DISABLED SUBMIT BUTTON */
+
+    #professionalAssessmentLocationModal #professionalAssessmentLocationSubmit:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      filter: grayscale(0.35);
+    }
+
+    /* CONSENT VALIDATION WARNING */
+
+    #professionalAssessmentLocationModal .home-request-consent-warning {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid #f2c078;
+      border-radius: 9px;
+      background: #fff7ed;
+      color: #9a5700;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    #professionalAssessmentLocationModal .home-request-warning-icon {
+      display: inline-flex;
+      flex: 0 0 18px;
+      width: 18px;
+      height: 18px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #d97706;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* FOOTER */
+
+    #professionalAssessmentLocationModal .home-request-wizard-footer {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 36px;
+      border-top: 1px solid #e8edf3;
+      background: #ffffff;
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 600px) {
+      #professionalAssessmentLocationModal .professional-assessment-dialog {
+        width: calc(100vw - 20px);
+        max-height: calc(100vh - 20px);
+        border-radius: 15px;
+      }
+
+      #professionalAssessmentLocationModal .home-request-wizard {
+        max-height: calc(100vh - 20px);
+      }
+
+      #professionalAssessmentLocationModal .home-request-wizard-header {
+        padding: 22px 18px 16px;
+      }
+
+      #professionalAssessmentLocationModal .professional-assessment-title {
+        font-size: 20px;
+        padding-right: 28px;
+      }
+
+      #professionalAssessmentLocationModal .professional-assessment-subtitle {
+        font-size: 13px;
+      }
+
+      #professionalAssessmentLocationModal .home-request-wizard-progress {
+        margin-top: 24px;
+      }
+
+      #professionalAssessmentLocationModal .home-request-wizard-progress::before {
+        top: 15px;
+        left: 12.5%;
+        right: 12.5%;
+      }
+
+      #professionalAssessmentLocationModal .home-request-progress-step {
+        gap: 7px;
+        min-height: 58px;
+        padding: 0 2px;
+        font-size: 10px;
+        line-height: 1.25;
+      }
+
+      #professionalAssessmentLocationModal .home-request-progress-step::before {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+      }
+
+      #professionalAssessmentLocationModal .home-request-wizard-body {
+        padding: 20px 18px;
+      }
+
+      #professionalAssessmentLocationModal .home-request-section-title {
+        font-size: 16px;
+      }
+
+      #professionalAssessmentLocationModal .home-request-wizard-footer {
+        padding: 14px 18px;
+        gap: 8px;
+      }
+
+      #professionalAssessmentLocationModal .home-request-consent-card,
+      #professionalAssessmentLocationModal .home-request-info-card {
+        padding: 14px;
+      }
+    }
   </style>
 
 
@@ -34219,19 +34587,14 @@
 
 
 
-
     /* ==================================================
    HOME WELLNESS — COMPACT CURRENT PROPERTY
    ================================================== */
 
     #homeProjectActions .home-current-property-card {
-      display: grid;
-      grid-template-columns: 76px minmax(0, 1fr);
-      grid-template-rows: auto auto auto;
-      gap: 2px 8px;
-      align-items: center;
-      padding: 7px;
-      margin: 6px 0 9px;
+      display: block;
+      padding: 6px;
+      margin: 4px 0 6px;
       background: #f0faf8;
       border: 1px solid #cce9df;
       border-radius: 10px;
@@ -34243,38 +34606,12 @@
       display: none;
     }
 
-    /* FLOOR PLAN */
-
-    #homeProjectActions .home-current-property-plan {
-      grid-column: 1;
-      grid-row: 1;
-      width: 76px;
-      height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background: #e2eee9;
-      border-radius: 7px;
-      color: #64748b;
-      font-size: 9px;
-    }
-
-    #homeProjectActions .home-current-property-plan img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
     /* PROPERTY INFORMATION */
 
     #homeProjectActions .home-current-property-info {
-      grid-column: 2;
-      grid-row: 1;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
     }
 
@@ -34282,62 +34619,39 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      font-size: 8px;
-      line-height: 1.1;
+      gap: 8px;
+      font-size: 9px;
+      line-height: 1.2;
       font-weight: 800;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
       color: #64748b;
     }
 
     #homeProjectActions .home-current-property-status {
       flex-shrink: 0;
-      padding: 2px 6px;
+      padding: 3px 8px;
       border-radius: 20px;
       background: #d7f4e8;
       color: #16845b;
-      font-size: 8px;
+      font-size: 9px;
       font-weight: 700;
     }
 
     #homeProjectActions .home-current-property-name {
-      font-size: 11px;
+      margin-top: 2px;
+      font-size: 14px;
       line-height: 1.2;
       font-weight: 750;
       color: #172033;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: block;
+      overflow-wrap: anywhere;
     }
 
-    /* FULL-WIDTH PROPERTY REFERENCE */
-
-    #homeProjectActions .home-current-property-reference {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      min-width: 0;
-      margin: 2px 0 0;
-      font-size: 9px;
-      line-height: 1.2;
-      color: #64748b;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* FULL-WIDTH PROPERTY ADDRESS */
-
+    #homeProjectActions .home-current-property-reference,
     #homeProjectActions .home-current-property-address {
-      grid-column: 1 / -1;
-      grid-row: 3;
-      min-width: 0;
-      font-size: 9px;
-      line-height: 1.2;
+      font-size: 11px;
+      line-height: 1.4;
       color: #64748b;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
 
 
@@ -35732,20 +36046,30 @@
           </button>
           </button>
 
-          <!-- CURRENT PROPERTY -->
           <div id="homeCurrentPropertyCard" class="home-current-property-card">
 
-            <!-- FLOOR PLAN PREVIEW -->
-            <div id="homeCurrentPropertyPlanPreview" class="home-current-property-plan">
-              <span>Floor plan</span>
-            </div>
-
-            <!-- PROPERTY INFORMATION -->
             <div class="home-current-property-info">
 
               <div class="home-current-property-label">
-                CURRENT PROPERTY
-                <span class="home-current-property-status">Active</span>
+                <span>CURRENT PROPERTY</span>
+
+                <div style="display:flex; align-items:center; gap:9px;">
+                  <span class="home-current-property-status">Active</span>
+                  <a href="#" onclick="
+    event.preventDefault();
+    openCreateProjectNamePopup('home', { mode: 'edit' });
+  " style="
+    color:#64748b;
+    font-size:10px;
+    font-weight:500;
+    text-decoration:underline;
+    text-underline-offset:2px;
+    cursor:pointer;
+    white-space:nowrap;
+  ">
+                    Edit
+                  </a>
+                </div>
               </div>
 
               <div id="homeCurrentPropertyName" class="home-current-property-name">
@@ -36305,9 +36629,6 @@
 
         </div>
 
-        <!-- ========================================== -->
-        <!-- PROFESSIONAL ASSESSMENT LOCATION MODAL -->
-        <!-- ========================================== -->
         <div id="professionalAssessmentLocationModal" class="professional-assessment-modal" style="display:none;"
           aria-hidden="true">
           <div class="professional-assessment-backdrop" onclick="event.stopPropagation();"></div>
@@ -36315,240 +36636,339 @@
           <div class="professional-assessment-dialog" role="dialog" aria-modal="true"
             aria-labelledby="professionalAssessmentTitle">
 
-            <!-- CLOSE -->
             <button type="button" class="professional-assessment-close" aria-label="Close"
-              onclick="closeProfessionalAssessmentLocationModal();">
-              ×
-            </button>
+              onclick="closeProfessionalAssessmentLocationModal();">×</button>
 
+            <div class="home-request-wizard">
 
-            <!-- TITLE -->
-            <div class="professional-assessment-title" id="professionalAssessmentTitle">
-              Request a Professional Assessment
-            </div>
+              <!-- HEADER -->
+              <div class="home-request-wizard-header">
+                <div class="professional-assessment-title" id="professionalAssessmentTitle">
+                  Request a Professional Assessment
+                </div>
+                <div class="professional-assessment-subtitle">
+                  Submit a request to the EMF Insight professional network.
+                </div>
 
-
-            <!-- SUBTITLE -->
-            <div class="professional-assessment-subtitle">
-              Submit a request to the EMF Insight professional network.
-            </div>
-
-
-            <!-- ========================================== -->
-            <!-- CURRENT PROPERTY CONTEXT -->
-            <!-- ========================================== -->
-
-            <div id="professionalAssessmentPropertyContext" style="
-        margin-top:16px;
-        margin-bottom:20px;
-        padding:13px 15px;
-        border:1px solid #dbe5f1;
-        border-radius:10px;
-        background:#f8fbff;
-      ">
-
-              <div style="
-          font-size:11px;
-          font-weight:700;
-          letter-spacing:.07em;
-          text-transform:uppercase;
-          color:#64748b;
-          margin-bottom:5px;
-        ">
-                PROPERTY FOR THIS REQUEST
+                <div class="home-request-wizard-progress">
+                  <div class="home-request-progress-step active" data-step="1">Property</div>
+                  <div class="home-request-progress-step" data-step="2">Contact</div>
+                  <div class="home-request-progress-step" data-step="3">Details</div>
+                  <div class="home-request-progress-step" data-step="4">Review</div>
+                </div>
               </div>
 
+              <div class="home-request-wizard-body">
 
-              <div id="professionalAssessmentPropertyName" style="
-          font-size:15px;
-          font-weight:700;
-          color:#102a56;
-          line-height:1.35;
-        ">
-                My Property
+                <!-- STEP 1: PROPERTY & LOCATION -->
+                <section class="home-request-step active" data-step="1">
+                  <h3 class="home-request-section-title">Property & Location</h3>
+
+                  <div id="professionalAssessmentPropertyContext" class="home-request-info-card">
+                    <div class="home-request-section-title">Property for this request</div>
+                    <div id="professionalAssessmentPropertyName">My Property</div>
+                    <div id="professionalAssessmentProjectId">Project ID: —</div>
+                  </div>
+
+                  <p>Review the property location that professionals will use for matching.</p>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentCountry">Country *</label>
+                    <select id="professionalAssessmentCountry" autocomplete="country"
+                      onchange="checkProfessionalAvailability();">
+                      <option value="">Select country</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentCity">City / Town *</label>
+                    <input type="text" id="professionalAssessmentCity" placeholder="City or town"
+                      autocomplete="address-level2" onblur="checkProfessionalAvailability();">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentPostalCode">Postal Code</label>
+                    <input type="text" id="professionalAssessmentPostalCode" placeholder="Optional"
+                      autocomplete="postal-code">
+                  </div>
+
+                  <div id="professionalAssessmentAvailability" class="professional-assessment-availability">
+                    Enter country and city to check professional availability.
+                  </div>
+
+
+                </section>
+
+                <!-- STEP 2: CONTACT DETAILS -->
+                <section class="home-request-step" data-step="2">
+                  <h3 class="home-request-section-title">Your Contact Details</h3>
+                  <p>Review the contact details associated with your Home User account. You can edit them for this
+                    request.</p>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentFirstName">First Name *</label>
+                    <input type="text" id="professionalAssessmentFirstName" autocomplete="given-name">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentLastName">Last Name *</label>
+                    <input type="text" id="professionalAssessmentLastName" autocomplete="family-name">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentEmail">Email *</label>
+                    <input type="email" id="professionalAssessmentEmail" autocomplete="email">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentPhone">Phone *</label>
+                    <input type="tel" id="professionalAssessmentPhone" autocomplete="tel">
+                  </div>
+
+                  <p class="home-request-info-card">
+                    These details are provided for this request. No email or SMS verification is performed in this step.
+                  </p>
+                </section>
+
+                <!-- STEP 3: REQUEST DETAILS -->
+                <section class="home-request-step" data-step="3">
+                  <h3 class="home-request-section-title">Request Details</h3>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentType">Assessment Type *</label>
+                    <select id="professionalAssessmentType">
+                      <option value="">Select assessment type</option>
+                      <option value="professional_assessment">Professional EMF Assessment</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentDescription">Describe what you need help with</label>
+                    <textarea id="professionalAssessmentDescription" rows="4"
+                      placeholder="Tell the professional what you would like assessed or understood."></textarea>
+                  </div>
+
+                  <div class="home-request-info-card">
+                    Your existing Home Project data is already linked to this request.
+                    You do not need to upload your floor plan, sources or measurement data again.
+                  </div>
+                </section>
+
+                <!-- STEP 4: REVIEW & CONFIRM -->
+                <section class="home-request-step" data-step="4">
+                  <h3 class="home-request-section-title">Review & Confirm</h3>
+
+                  <div class="home-request-section">
+                    <h4>Property & Location</h4>
+                    <div id="professionalAssessmentReviewProperty"></div>
+                  </div>
+
+                  <div class="home-request-section">
+                    <h4>Your Contact Details</h4>
+                    <div id="professionalAssessmentReviewContact"></div>
+                  </div>
+
+                  <div class="home-request-section">
+                    <h4>Request Details</h4>
+                    <div id="professionalAssessmentReviewDetails"></div>
+                  </div>
+
+
+                  <div class="home-request-consent-card">
+                    <h4>Location Sharing</h4>
+                    <p>
+                      Your country, city and postal code will be shared
+                      for professional matching.
+                    </p>
+
+                    <details class="home-request-read-more">
+                      <summary>Read more...</summary>
+
+                      <h5>How Your Property Location Is Used</h5>
+
+                      <p>
+                        When you submit a Professional Assessment Request,
+                        EMF Insight uses your Property location to identify
+                        eligible EMF professionals who provide services in your area.
+                      </p>
+
+                      <p><strong>Information used:</strong></p>
+                      <ul>
+                        <li>Country</li>
+                        <li>City</li>
+                        <li>Postal code, if provided</li>
+                      </ul>
+
+                      <p>
+                        This information is used for professional and Service Area
+                        matching and to determine which Professionals are eligible
+                        to see your Request.
+                      </p>
+
+                      <p>
+                        <strong>Before Contact Unlock:</strong>
+                        The Marketplace may display your country, city and approximate
+                        Property location or area together with relevant Request information.
+                        Your full street address, house number, apartment or unit number,
+                        and exact coordinates are not available in the normal
+                        pre-unlock Marketplace view.
+                      </p>
+
+                      <p>
+                        <strong>After Contact Unlock:</strong>
+                        A Professional who successfully unlocks the Contact Opportunity
+                        for your Request may access your exact Property address,
+                        available exact location information and contact details,
+                        as described in the Marketplace Data-Sharing Notice.
+                      </p>
+
+                      <p>
+                        This authorization applies only to the relevant Professional
+                        and Request. It does not grant access to your entire account
+                        or unrelated Projects.
+                      </p>
+
+                      <p>
+                        <strong>Retention and withdrawal:</strong>
+                        Location information is retained according to the applicable
+                        retention policy. When a Request expires or is withdrawn,
+                        it is removed from active Marketplace discovery and new
+                        Contact Unlocks are blocked. Historical records may remain
+                        where necessary for security, legal obligations, transactions
+                        or dispute resolution.
+                      </p>
+                    </details>
+
+                    <label class="professional-assessment-consent">
+                      <input type="checkbox" id="professionalAssessmentLocationConsent"
+                        onchange="updateProfessionalAssessmentSubmitState();">
+                      <span>
+                        I agree to share this location information for professional matching.
+                      </span>
+                    </label>
+
+                    <div id="professionalAssessmentLocationMessage" class="home-request-consent-warning" role="status"
+                      aria-live="polite">
+                      <span class="home-request-warning-icon">!</span>
+                      <span>Please agree to Location Sharing.</span>
+                    </div>
+                  </div>
+
+                  <div class="home-request-consent-card">
+                    <h4>Share existing Home Project data</h4>
+                    <p>
+                      Share my existing Home Project data with the EMF Insight Professional Marketplace:
+                    </p>
+                    <ul>
+                      <li>Floor Plans and marked Lifestyle Areas</li>
+                      <li>Indoor and Outdoor EMF Sources</li>
+                      <li>Measurement Points</li>
+                      <li>Available Measurement Data, if recorded</li>
+                    </ul>
+
+                    <details class="home-request-read-more">
+                      <summary>Read more...</summary>
+
+                      <h5>Sharing Your Existing Home Project Data</h5>
+
+                      <p>
+                        By submitting this Request, you can explicitly authorize
+                        EMF Insight to make the existing Home Project information
+                        listed above available to eligible Professionals through
+                        the Professional Marketplace.
+                      </p>
+
+                      <p>
+                        This information helps Professionals understand your existing
+                        Project and assess whether they can assist you.
+                      </p>
+
+                      <p><strong>Information not included:</strong></p>
+                      <ul>
+                        <li>Unrelated Home Projects or Properties</li>
+                        <li>Your complete account history</li>
+                        <li>Private notes or internal comments not listed above</li>
+                        <li>Payment credentials or authentication information</li>
+                        <li>Private security logs</li>
+                        <li>Personal information belonging to other users</li>
+                      </ul>
+
+                      <p>
+                        Access is subject to the Marketplace authorization and
+                        Contact Opportunity process. It does not provide general
+                        access to your account, unrelated Properties or other
+                        Home Projects.
+                      </p>
+
+                      <p>
+                        The information may be used only for the relevant
+                        Professional Assessment purpose.
+                      </p>
+
+                      <p>
+                        <strong>Retention and withdrawal:</strong>
+                        When a Request expires or is withdrawn, it is removed from
+                        active Marketplace discovery and new Contact Unlocks are blocked.
+                        This does not necessarily erase information already lawfully
+                        accessed or historical records retained for legal, security
+                        or dispute-resolution purposes.
+                      </p>
+
+                      <p>
+                        Different retention periods may apply to active Requests,
+                        expired Requests, assessment records, access history
+                        and consent records, according to the applicable policy.
+                      </p>
+                    </details>
+
+                    <label class="professional-assessment-consent">
+                      <input type="checkbox" id="professionalAssessmentMarketplaceConsent"
+                        onchange="updateProfessionalAssessmentSubmitState();">
+                      <span>
+                        I explicitly agree to share the existing Home Project data listed above
+                        with matching professionals through the EMF Insight Professional Marketplace.
+                      </span>
+                    </label>
+
+                    <div id="professionalAssessmentMarketplaceMessage" class="home-request-consent-warning"
+                      role="status" aria-live="polite">
+                      <span class="home-request-warning-icon">!</span>
+                      <span>Please agree to share your existing Home Project data.</span>
+                    </div>
+                  </div>
+
+                </section>
+
               </div>
 
+              <!-- FOOTER -->
+              <div class="home-request-wizard-footer">
+                <button type="button" class="secondary-btn" onclick="closeProfessionalAssessmentLocationModal();">
+                  Cancel
+                </button>
 
-              <div id="professionalAssessmentProjectId" style="
-          margin-top:4px;
-          font-size:12px;
-          color:#64748b;
-        ">
-                Project ID: —
-              </div>
-
-            </div>
-
-
-            <!-- ========================================== -->
-            <!-- HOW IT WORKS -->
-            <!-- ========================================== -->
-
-            <div class="professional-assessment-how-it-works">
-
-              <div class="professional-assessment-how-title">
-                How it works
-              </div>
-
-
-              <div class="professional-assessment-how-step">
-
-                <strong>
-                  1. Submit your request
-                </strong>
-
-                <span>
-                  Enter your location and tell us where you need professional support.
-                </span>
-
-              </div>
-
-
-              <div class="professional-assessment-how-step">
-
-                <strong>
-                  2. Your request enters the network
-                </strong>
-
-                <span>
-                  Your request becomes available to matching professionals in your area.
-                </span>
-
-              </div>
-
-
-              <div class="professional-assessment-how-step">
-
-                <strong>
-                  3. Connect with a professional
-                </strong>
-
-                <span>
-                  When a suitable professional becomes available, you can continue directly with them.
-                </span>
-
-              </div>
-
-
-              <div class="professional-assessment-how-note">
-                Professional coverage varies by location and is growing as more professionals join EMF Insight.
-              </div>
-
-            </div>
-
-
-            <!-- ========================================== -->
-            <!-- COUNTRY -->
-            <!-- ========================================== -->
-
-            <div class="form-group">
-
-              <label for="professionalAssessmentCountry">
-                Country *
-              </label>
-
-              <select id="professionalAssessmentCountry" autocomplete="country"
-                onchange="checkProfessionalAvailability();">
-                <option value="">
-                  Select country
-                </option>
-              </select>
-
-            </div>
-
-
-            <!-- ========================================== -->
-            <!-- CITY -->
-            <!-- ========================================== -->
-
-            <div class="form-group">
-
-              <label for="professionalAssessmentCity">
-                City / Town *
-              </label>
-
-              <input type="text" id="professionalAssessmentCity" placeholder="City or town"
-                autocomplete="address-level2" onblur="checkProfessionalAvailability();">
-
-            </div>
-
-
-            <!-- ========================================== -->
-            <!-- POSTAL CODE -->
-            <!-- ========================================== -->
-
-            <div class="form-group">
-
-              <label for="professionalAssessmentPostalCode">
-                Postal Code
-              </label>
-
-              <input type="text" id="professionalAssessmentPostalCode" placeholder="Optional"
-                autocomplete="postal-code">
-
-            </div>
-
-
-            <!-- ========================================== -->
-            <!-- PROFESSIONAL AVAILABILITY -->
-            <!-- ========================================== -->
-
-            <div id="professionalAssessmentAvailability" class="professional-assessment-availability">
-              Enter country and city to check professional availability.
-            </div>
-
-
-            <!-- ========================================== -->
-            <!-- LOCATION SHARING CONSENT -->
-            <!-- ========================================== -->
-
-            <div class="professional-assessment-consent-section">
-
-              <div class="professional-assessment-consent-title">
-                Location Sharing
-              </div>
-
-
-              <label class="professional-assessment-consent">
-
-                <input type="checkbox" id="professionalAssessmentLocationConsent"
-                  onchange="updateProfessionalAssessmentSubmitState();">
-
-                <span>
-
-                  I agree to share this location information for professional matching.
-
-                  <button type="button" class="read-more-link" onclick="openProfessionalAssessmentTerms(event);">
-                    Read more...
+                <div>
+                  <button type="button" id="professionalAssessmentBack" class="secondary-btn" style="display:none;"
+                    onclick="goToProfessionalAssessmentStep(-1);">
+                    Back
                   </button>
 
-                </span>
+                  <button type="button" id="professionalAssessmentNext" class="primary-btn"
+                    onclick="goToProfessionalAssessmentStep(1);">
+                    Continue
+                  </button>
 
-              </label>
-
-            </div>
-
-
-            <!-- ========================================== -->
-            <!-- ACTIONS -->
-            <!-- ========================================== -->
-
-            <div class="professional-assessment-actions">
-
-              <button type="button" class="secondary-btn" onclick="closeProfessionalAssessmentLocationModal();">
-                Cancel
-              </button>
-
-
-              <button type="button" id="professionalAssessmentLocationSubmit" class="primary-btn"
-                onclick="createProfessionalRequest();" disabled>
-                Submit Request
-              </button>
+                  <button type="button" id="professionalAssessmentLocationSubmit" class="primary-btn"
+                    style="display:none;" onclick="createProfessionalRequest();" disabled>
+                    Submit Request
+                  </button>
+                </div>
+              </div>
 
             </div>
-
           </div>
         </div>
+
 
         <!-- ========================================== -->
         <!-- PROFESSIONAL ASSESSMENT SETUP MODAL -->
@@ -41179,6 +41599,10 @@ gap:8px;
                     <span id="phrIdentityLocation">—</span>
                   </div>
 
+                  <div id="phrIdentityAddress">
+                    Address not yet added
+                  </div>
+
                   <div id="phrIdentityPropertyId">—</div>
                   <div id="phrIdentityPhrId">—</div>
 
@@ -41315,6 +41739,11 @@ gap:8px;
                     <div class="property-health-dashboard-card">
                       <span>Location</span>
                       <strong id="dashboardPropertyLocation">—</strong>
+                    </div>
+
+                    <div class="property-health-dashboard-card">
+                      <span>Property Address</span>
+                      <strong id="dashboardPropertyAddress">—</strong>
                     </div>
 
                     <div class="property-health-dashboard-card">
@@ -43366,6 +43795,17 @@ gap:8px;
 
                               <input id="homePropertyAddressInput" type="text" maxlength="200"
                                 autocomplete="street-address" placeholder="Street address">
+
+                            </div>
+
+                            <div class="home-profile-popup-field">
+
+                              <label for="homePropertyHouseNumberInput">
+                                House number
+                              </label>
+
+                              <input id="homePropertyHouseNumberInput" type="text" maxlength="50"
+                                placeholder="House number">
 
                             </div>
 
@@ -59057,7 +59497,7 @@ font-weight:600;
     );
   }
 
-  function openProfessionalAssessmentLocationModal() {
+  async function openProfessionalAssessmentLocationModal() {
 
     const modal =
       document.getElementById(
@@ -59093,6 +59533,56 @@ font-weight:600;
         ? rawPropertyName.trim()
         : "My Property";
 
+    // =======================================================
+    // CURRENT PROPERTY LOCATION
+    // =======================================================
+
+    const propertyCountry =
+      currentProperty?.country || "";
+
+    const propertyCity =
+      currentProperty?.city || "";
+
+    const propertyPostalCode =
+      currentProperty?.postalCode || "";
+
+    const countryField =
+      document.getElementById(
+        "professionalAssessmentCountry"
+      );
+
+    const cityField =
+      document.getElementById(
+        "professionalAssessmentCity"
+      );
+
+    const postalCodeField =
+      document.getElementById(
+        "professionalAssessmentPostalCode"
+      );
+
+    if (countryField && propertyCountry) {
+
+      const normalizedPropertyCountry =
+        propertyCountry.trim().toLowerCase();
+
+      const matchingOption =
+        Array.from(countryField.options).find(option =>
+          option.textContent.trim().toLowerCase() ===
+          normalizedPropertyCountry
+        );
+
+      countryField.value =
+        matchingOption?.value || "";
+    }
+
+    if (cityField) {
+      cityField.value = propertyCity;
+    }
+
+    if (postalCodeField) {
+      postalCodeField.value = propertyPostalCode;
+    }
 
     const propertyNameElement =
       document.getElementById(
@@ -59134,6 +59624,33 @@ font-weight:600;
     }
 
     modal.style.display = "flex";
+
+    // Always open the wizard at Step 1
+    professionalAssessmentCurrentStep = 1;
+    goToProfessionalAssessmentStep(0);
+
+    // =======================================================
+    // CURRENT HOME USER CONTACT DETAILS
+    // =======================================================
+
+    const user = await loadCurrentUser();
+
+    if (user) {
+      const contactFields = {
+        professionalAssessmentFirstName: user.first_name || "",
+        professionalAssessmentLastName: user.last_name || "",
+        professionalAssessmentEmail: user.email || "",
+        professionalAssessmentPhone: user.phone || ""
+      };
+
+      Object.entries(contactFields).forEach(([id, value]) => {
+        const field = document.getElementById(id);
+
+        if (field) {
+          field.value = value;
+        }
+      });
+    }
 
     modal.setAttribute(
       "aria-hidden",
@@ -62367,27 +62884,6 @@ font-weight:600;
   }
   populateProfessionalAssessmentCountries();
 
-
-  function updateProfessionalAssessmentSubmitState() {
-
-    const consent =
-      document.getElementById(
-        "professionalAssessmentLocationConsent"
-      );
-
-    const submitButton =
-      document.querySelector(
-        "#professionalAssessmentLocationModal .professional-assessment-actions .primary-btn"
-      );
-
-    if (!submitButton) {
-      return;
-    }
-
-    submitButton.disabled =
-      consent?.checked !== true;
-  }
-
   async function createProfessionalRequest() {
 
     const token = localStorage.getItem("token");
@@ -62483,10 +62979,60 @@ font-weight:600;
       );
       return;
     }
-
     // Validate location-sharing consent
     if (!consent) {
+      alert(
+        "Please agree to share your location information for professional matching."
+      );
       updateProfessionalAssessmentSubmitState();
+      return;
+    }
+
+    // Validate contact details
+    const firstName =
+      document.getElementById("professionalAssessmentFirstName")?.value.trim() || "";
+
+    const lastName =
+      document.getElementById("professionalAssessmentLastName")?.value.trim() || "";
+
+    const email =
+      document.getElementById("professionalAssessmentEmail")?.value.trim() || "";
+
+    const phone =
+      document.getElementById("professionalAssessmentPhone")?.value.trim() || "";
+
+    if (!firstName || !lastName || !email || !phone) {
+      alert("Please complete all required contact details.");
+      return;
+    }
+
+    const emailField =
+      document.getElementById("professionalAssessmentEmail");
+
+    if (emailField && !emailField.checkValidity()) {
+      alert("Please enter a valid email address.");
+      emailField.focus();
+      return;
+    }
+
+    // Validate assessment type
+    const assessmentType =
+      document.getElementById("professionalAssessmentType")?.value || "";
+
+    if (!assessmentType) {
+      alert("Please select an assessment type.");
+      return;
+    }
+
+    // Validate separate Marketplace data-sharing consent
+    const marketplaceConsent =
+      document.getElementById("professionalAssessmentMarketplaceConsent");
+
+    if (marketplaceConsent?.checked !== true) {
+      alert(
+        "Please explicitly agree to share your existing Home Project data with matching professionals."
+      );
+      marketplaceConsent?.focus();
       return;
     }
 
@@ -62516,7 +63062,11 @@ font-weight:600;
             // Optional
             postal_code: postalCode,
 
-            requested_service: "professional_assessment"
+            requested_service: "professional_assessment",
+
+            // Explicit consent records
+            location_sharing_accepted: consentEl.checked === true,
+            marketplace_data_sharing_accepted: marketplaceConsent.checked === true
           })
         }
       );
@@ -62696,26 +63246,205 @@ font-weight:600;
     }
   }
 
-  function updateProfessionalAssessmentSubmitState() {
+  // =======================================================
+  // HOME PROFESSIONAL ASSESSMENT — REVIEW SUMMARY
+  // =======================================================
 
-    const consent =
-      document.getElementById(
-        "professionalAssessmentLocationConsent"
-      );
+  function updateProfessionalAssessmentReview() {
 
-    const submitButton =
-      document.getElementById(
-        "professionalAssessmentLocationSubmit"
-      );
+    function getValue(id) {
+      return document.getElementById(id)?.value?.trim() || "—";
+    }
 
-    if (!submitButton) {
+    function getSelectedText(id) {
+      const select = document.getElementById(id);
+
+      if (!select || !select.value) {
+        return "—";
+      }
+
+      return select.options[select.selectedIndex]?.text || "—";
+    }
+
+    function renderReview(containerId, rows) {
+
+      const container = document.getElementById(containerId);
+
+      if (!container) return;
+
+      container.replaceChildren();
+
+      rows.forEach(([label, value]) => {
+
+        const row = document.createElement("div");
+        row.className = "home-request-review-row";
+
+        const heading = document.createElement("strong");
+        heading.textContent = label + ": ";
+
+        const content = document.createElement("span");
+        content.textContent = value || "—";
+
+        row.appendChild(heading);
+        row.appendChild(content);
+
+        container.appendChild(row);
+      });
+    }
+
+    // PROPERTY & LOCATION
+    renderReview("professionalAssessmentReviewProperty", [
+      ["Property", document.getElementById("professionalAssessmentPropertyName")?.textContent?.trim() || "—"],
+      ["Country", getSelectedText("professionalAssessmentCountry")],
+      ["City / Town", getValue("professionalAssessmentCity")],
+      ["Postal Code", getValue("professionalAssessmentPostalCode")]
+    ]);
+
+    // CONTACT DETAILS
+    renderReview("professionalAssessmentReviewContact", [
+      ["First Name", getValue("professionalAssessmentFirstName")],
+      ["Last Name", getValue("professionalAssessmentLastName")],
+      ["Email", getValue("professionalAssessmentEmail")],
+      ["Phone", getValue("professionalAssessmentPhone")]
+    ]);
+
+    // REQUEST DETAILS
+    renderReview("professionalAssessmentReviewDetails", [
+      ["Assessment Type", getSelectedText("professionalAssessmentType")],
+      ["Description", getValue("professionalAssessmentDescription")]
+    ]);
+  }
+
+  // =======================================================
+  // HOME PROFESSIONAL ASSESSMENT — WIZARD NAVIGATION
+  // =======================================================
+
+  let professionalAssessmentCurrentStep = 1;
+
+  function goToProfessionalAssessmentStep(direction) {
+
+    const totalSteps = 4;
+
+    const nextStep =
+      professionalAssessmentCurrentStep + direction;
+
+    if (nextStep < 1 || nextStep > totalSteps) {
       return;
     }
 
-    submitButton.disabled =
-      consent?.checked !== true;
-  }
+    if (nextStep === 4) {
+      updateProfessionalAssessmentReview();
+    }
 
+    professionalAssessmentCurrentStep = nextStep;
+
+    // Show active step
+    document.querySelectorAll(
+      "#professionalAssessmentLocationModal .home-request-step"
+    ).forEach(step => {
+
+      const stepNumber = Number(step.dataset.step);
+
+      step.classList.toggle(
+        "active",
+        stepNumber === professionalAssessmentCurrentStep
+      );
+    });
+
+    // Update progress indicators
+    document.querySelectorAll(
+      "#professionalAssessmentLocationModal .home-request-progress-step"
+    ).forEach(step => {
+
+      const stepNumber = Number(step.dataset.step);
+
+      step.classList.toggle(
+        "active",
+        stepNumber === professionalAssessmentCurrentStep
+      );
+
+      step.classList.toggle(
+        "completed",
+        stepNumber < professionalAssessmentCurrentStep
+      );
+    });
+
+    // Back button
+    const backButton = document.getElementById(
+      "professionalAssessmentBack"
+    );
+
+    if (backButton) {
+      backButton.style.display =
+        professionalAssessmentCurrentStep === 1
+          ? "none"
+          : "inline-flex";
+    }
+
+    // Continue button
+    const nextButton = document.getElementById(
+      "professionalAssessmentNext"
+    );
+
+    if (nextButton) {
+      nextButton.style.display =
+        professionalAssessmentCurrentStep === totalSteps
+          ? "none"
+          : "inline-flex";
+    }
+
+    // Submit button
+    const submitButton = document.getElementById(
+      "professionalAssessmentLocationSubmit"
+    );
+
+    if (submitButton) {
+      submitButton.style.display =
+        professionalAssessmentCurrentStep === totalSteps
+          ? "inline-flex"
+          : "none";
+    }
+  }
+  function updateProfessionalAssessmentSubmitState() {
+
+    const locationConsent =
+      document.getElementById("professionalAssessmentLocationConsent");
+
+    const marketplaceConsent =
+      document.getElementById("professionalAssessmentMarketplaceConsent");
+
+    const submitButton =
+      document.getElementById("professionalAssessmentLocationSubmit");
+
+    const locationMessage =
+      document.getElementById("professionalAssessmentLocationMessage");
+
+    const marketplaceMessage =
+      document.getElementById("professionalAssessmentMarketplaceMessage");
+
+    const locationAccepted =
+      locationConsent?.checked === true;
+
+    const marketplaceAccepted =
+      marketplaceConsent?.checked === true;
+
+    const allAccepted =
+      locationAccepted && marketplaceAccepted;
+
+    if (submitButton) {
+      submitButton.disabled = !allAccepted;
+    }
+
+    if (locationMessage) {
+      locationMessage.style.display =
+        locationAccepted ? "none" : "flex";
+    }
+
+    if (marketplaceMessage) {
+      marketplaceMessage.style.display =
+        marketplaceAccepted ? "none" : "flex";
+    }
+  }
   window.onload = async () => {
 
 
@@ -68651,12 +69380,19 @@ z-index:2;
             box-sizing:border-box;">
 
         <div role="dialog" aria-modal="true" aria-labelledby="professionalHomeRequirementsInfoTitle" style="width:min(480px,100%);
+              max-height:85vh;
+              display:flex;
+              flex-direction:column;
               background:#ffffff;
               border-radius:14px;
               box-shadow:0 20px 60px rgba(15,23,42,0.2);
               overflow:hidden;">
 
-          <div style="padding:22px 24px 10px;">
+
+          <div style="padding:22px 24px 10px;
+            flex:1;
+            min-height:0;
+            overflow-y:auto;">
 
             <h3 id="professionalHomeRequirementsInfoTitle" style="margin:0;
                  font-size:19px;
@@ -68664,49 +69400,67 @@ z-index:2;
               Home Professional Requirements
             </h3>
 
+
             <p style="margin:10px 0 14px;
-                font-size:14px;
-                line-height:1.55;
-                color:#64748b;">
+    font-size:14px;
+    line-height:1.55;
+    color:#64748b;">
               To become eligible for Home Projects, your Professional Profile must meet the following requirements:
             </p>
 
             <div style="font-size:14px;
-                  line-height:1.65;
-                  color:#334155;">
+      line-height:1.65;
+      color:#334155;">
 
               <div style="margin-bottom:10px;">
                 <strong>1. General Information</strong><br>
-                Complete your personal and contact details, including a recognised city.
+                Provide your First Name, Last Name, Professional Email, Phone, Country and a recognised City.
               </div>
 
               <div style="margin-bottom:10px;">
-                <strong>2. Business & Services</strong><br>
-                Select your Business Type and at least one professional service.
+                <strong>2. Business &amp; Services</strong><br>
+                Select your Business Type and at least one professional service. If you select Other, you must also
+                provide a description.
               </div>
 
               <div style="margin-bottom:10px;">
                 <strong>3. Service Areas</strong><br>
-                Add at least one saved Service Area with a valid geographic centre and service radius.
+                Add at least one saved Service Area with a verified geographic centre, valid coordinates and service
+                radius.
               </div>
 
               <div style="margin-bottom:10px;">
                 <strong>4. Admin Verification</strong><br>
-                Your profile must be reviewed and approved by Admin before you can receive Home Projects requests.
+                Your profile must be reviewed and approved by Admin before you can receive Home Projects requests. At
+                least one Admin-accepted document demonstrating your professional qualifications or competence is
+                required for Verified status.
               </div>
 
             </div>
 
             <div style="margin-top:14px;
-                  padding:11px 12px;
-                  border-radius:7px;
-                  background:#f8fafc;
-                  font-size:12px;
-                  line-height:1.55;
-                  color:#64748b;">
-              <strong>Optional:</strong> Company Name, Postal Code and Verification Documents are not mandatory at
-              initial
-              submission. Admin may request additional documents or information during the review.
+      padding:11px 12px;
+      border-radius:7px;
+      background:#f8fafc;
+      font-size:12px;
+      line-height:1.55;
+      color:#64748b;">
+              <strong>Optional at initial submission:</strong> Company Name, Postal Code and Verification Documents are
+              not required when submitting your profile for initial review. However, Admin may request additional
+              information or documents during the review. At least one accepted qualification or competence document
+              must be provided before your profile can be Verified.
+            </div>
+
+            <div style="margin-top:8px;
+      padding:10px 12px;
+      border-radius:7px;
+      background:#eff6ff;
+      font-size:12px;
+      line-height:1.55;
+      color:#1e40af;">
+              <strong>Recommended:</strong> Although uploading a certificate or other document confirming your
+              professional qualifications is optional at initial submission, it is strongly recommended. Providing
+              supporting evidence can help Admin review your professional profile and verify your qualifications.
             </div>
 
           </div>

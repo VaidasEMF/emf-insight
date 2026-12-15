@@ -48,6 +48,38 @@ class User(Base):
         nullable=False
     )
 
+    email_verified: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+
+    email_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
+    )
+
+    pending_email: Mapped[str | None] = mapped_column(
+        String(320),
+        nullable=True
+    )
+
+    phone_verified: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+
+    phone_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
+    )
+
+    pending_phone: Mapped[str | None] = mapped_column(
+        String(32),
+        nullable=True
+    )
+
     hashed_password: Mapped[str] = mapped_column(
         String,
         nullable=False

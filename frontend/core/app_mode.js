@@ -6834,14 +6834,17 @@ function openPropertyHealthRecord() {
 
     const state = window.AppState || {};
 
-    const property =
+    const projectContext =
         (
             window.AppMode?.current === "home"
                 ? state.homeProject || state.project
                 : state.project || state.homeProject
-        ) ||
-        state.property ||
-        {};
+        ) || {};
+
+    const property = {
+        ...projectContext,
+        ...(state.property || {})
+    };
 
     const rawPropertyName =
         property.name ||
@@ -6905,6 +6908,7 @@ function openPropertyHealthRecord() {
 
         const addressParts = [
             property.address,
+            property.houseNumber,
             property.unit
         ].filter(Boolean);
 
@@ -7540,6 +7544,20 @@ function populatePropertyHealthDashboard() {
         ].filter(Boolean).join(", ") || "—";
     }
 
+    const identityAddress =
+        document.getElementById("phrIdentityAddress");
+
+    if (identityAddress) {
+        const addressParts = [
+            property.address,
+            property.houseNumber,
+            property.unit
+        ].filter(Boolean);
+
+        identityAddress.textContent =
+            addressParts.join(", ") || "Address not yet added";
+    }
+
     const identityPropertyId =
         document.getElementById("phrIdentityPropertyId");
 
@@ -7856,6 +7874,25 @@ function populatePropertyHealthDashboard() {
             locationParts.length
                 ? locationParts.join(", ")
                 : "Location not yet added";
+    }
+
+    const propertyAddressElement =
+        document.getElementById(
+            "dashboardPropertyAddress"
+        );
+
+    if (propertyAddressElement) {
+
+        const addressParts = [
+            property.address,
+            property.houseNumber,
+            property.unit
+        ].filter(Boolean);
+
+        propertyAddressElement.textContent =
+            addressParts.length
+                ? addressParts.join(", ")
+                : "Address not yet added";
     }
 
     const floors =

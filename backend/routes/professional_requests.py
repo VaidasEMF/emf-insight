@@ -43,9 +43,7 @@ from storage import supabase
 import traceback
 from fastapi import Request
 
-import logging
 
-logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -61,14 +59,34 @@ def create_professional_request(
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    # ---------------------------------
+    # VALIDATE ACCOUNT VERIFICATION
+    # ---------------------------------
 
-    # TEMPORARY PROXY DIAGNOSTICS
-    logger.info(
-        "PROXY_DIAGNOSTICS | client_host=%s | x_forwarded_for=%s | x_real_ip=%s",
-        request.client.host if request.client else None,
-        request.headers.get("x-forwarded-for"),
-        request.headers.get("x-real-ip"),
-    )
+    if not current_user.email_verified:
+        raise HTTPException(
+            status_code=403,
+            detail="Please verify your email address before submitting a Professional Assessment Request.",
+        )
+
+    if not current_user.phone_verified:
+        raise HTTPException(
+            status_code=403,
+            detail="Please verify your phone number before submitting a Professional Assessment Request.",
+        )
+
+    if not (current_user.first_name or "").strip():
+        raise HTTPException(
+            status_code=400,
+            detail="First name is required.",
+        )
+
+    if not (current_user.last_name or "").strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Last name is required.",
+        )
+
     # ---------------------------------
     # VALIDATE HOME PROJECT
     # ---------------------------------
@@ -117,6 +135,22 @@ def create_professional_request(
     # ---------------------------------
     # REQUEST DATA
     # ---------------------------------
+
+    # ---------------------------------
+    # VALIDATE REQUIRED CONSENTS
+    # ---------------------------------
+
+    if body.get("location_sharing_accepted") is not True:
+        raise HTTPException(
+            status_code=400,
+            detail="Location sharing consent is required.",
+        )
+
+    if body.get("marketplace_data_sharing_accepted") is not True:
+        raise HTTPException(
+            status_code=400,
+            detail="Home Project data-sharing consent is required.",
+        )
 
     country = body.get("country")
     region = body.get("region")
@@ -227,6 +261,60 @@ def create_professional_request(
             "requested_service": requested_service,
         },
     ).mappings().first()
+
+    # ---------------------------------
+    # SAVE IMMUTABLE CONSENT RECORD
+    # ---------------------------------
+
+    db.execute(
+        text("""
+            INSERT INTO professional_request_consents (
+                request_id,
+                user_id,
+                location_sharing_accepted,
+                marketplace_data_sharing_accepted,
+                location_sharing_version,
+                marketplace_data_sharing_version,
+                location_consent_version_id,
+                marketplace_consent_version_id,
+                ip_address,
+                user_agent
+            )
+            VALUES (
+                :request_id,
+                :user_id,
+                :location_accepted,
+                :marketplace_accepted,
+                :location_version,
+                :marketplace_version,
+                (
+                    SELECT id
+                    FROM professional_consent_versions
+                    WHERE consent_type = 'location_sharing'
+                      AND version = :location_version
+                ),
+                (
+                    SELECT id
+                    FROM professional_consent_versions
+                    WHERE consent_type = 'marketplace_data_sharing'
+                      AND version = :marketplace_version
+                ),
+                :ip_address,
+                :user_agent
+            )
+        """),
+        {
+            "request_id": result["id"],
+            "user_id": str(current_user.id),
+            "location_accepted": body.get("location_sharing_accepted") is True,
+            "marketplace_accepted": body.get("marketplace_data_sharing_accepted") is True,
+            "location_version": "1.0",
+            "marketplace_version": "1.0",
+            "ip_address": request.client.host if request.client else None,
+            "user_agent": request.headers.get("user-agent"),
+        },
+    )
+
 
     db.commit()
 
@@ -2074,6 +2162,17 @@ def create_or_get_professional_assessment(
                 "propertyReference": property_record.property_reference,
             }
 
+            # Remove exact Home Property address details
+            for field in (
+                "address",
+                "houseNumber",
+                "house_number",
+                "unit",
+                "postalCode",
+                "postal_code",
+            ):
+                client_project_data.pop(field, None)
+
             client_project = Project(
                 name=client_project_name,
                 data=client_project_data,
@@ -2127,10 +2226,6 @@ def create_or_get_professional_assessment(
     # CREATE PROFESSIONAL ASSESSMENT
     # -----------------------------------------------------
 
-        # -----------------------------------------------------
-    # CREATE PROFESSIONAL ASSESSMENT
-    # -----------------------------------------------------
-
     home_project_data = project["data"] or {}
 
     client_project_name = generate_client_project_name(
@@ -2177,6 +2272,17 @@ def create_or_get_professional_assessment(
         ),
         "propertyReference": property_record.property_reference,
     }
+
+    # Remove exact Home Property address details
+    for field in (
+        "address",
+        "houseNumber",
+        "house_number",
+        "unit",
+        "postalCode",
+        "postal_code",
+    ):
+        client_project_data.pop(field, None)
 
     client_project = Project(
         name=client_project_name,
@@ -2732,6 +2838,21 @@ def get_professional_assessment_data(
             detail="Professional Assessment not found.",
         )
 
+    def sanitize_client_project_data(project_data):
+        sanitized_data = dict(project_data or {})
+
+        for field in (
+            "address",
+            "houseNumber",
+            "house_number",
+            "unit",
+            "postalCode",
+            "postal_code",
+        ):
+            sanitized_data.pop(field, None)
+
+        return sanitized_data
+
     # Frozen Draft: return only the Assessment and its isolated
     # Professional Project. Never load the original Home Project.
     if access["access_mode"] == FROZEN_READ_ONLY:
@@ -2747,7 +2868,9 @@ def get_professional_assessment_data(
             "updated_at": assessment.updated_at,
             "client_project_id": client_project.id,
             "client_project_name": client_project.name,
-            "client_project_data": client_project.data,
+            "client_project_data": sanitize_client_project_data(
+                client_project.data
+            ),
             "access_mode": FROZEN_READ_ONLY,
             "has_active_unlock": False,
         }
@@ -2787,7 +2910,8 @@ def get_professional_assessment_data(
             client_project.name if client_project else None
         ),
         "client_project_data": (
-            client_project.data if client_project else None
+            sanitize_client_project_data(client_project.data)
+            if client_project else None
         ),
     }
 
@@ -3397,22 +3521,59 @@ def get_admin_professional_requests(
         )
 
     requests = db.execute(
-        text("""
-            SELECT
-            id,
-            user_id,
-            project_id,
-            country,
-            region,
-            city,
-            postal_code,
-            requested_service,
-            status,
-            created_at
-        FROM professional_requests
-            ORDER BY created_at DESC
-        """)
-    ).mappings().all()
+    text("""
+        SELECT
+            pr.id,
+            pr.user_id,
+            pr.project_id,
+            pr.country,
+            pr.region,
+            pr.city,
+            pr.postal_code,
+            pr.requested_service,
+            pr.status,
+            pr.created_at,
+
+          c.id AS consent_record_id,
+c.location_sharing_accepted,
+c.marketplace_data_sharing_accepted,
+c.location_sharing_version,
+c.marketplace_data_sharing_version,
+c.accepted_at AS consent_accepted_at,
+c.ip_address,
+c.user_agent,
+
+lv.consent_text AS location_consent_text,
+mv.consent_text AS marketplace_consent_text
+
+FROM professional_requests pr
+
+LEFT JOIN professional_request_consents c
+    ON c.request_id = pr.id
+
+LEFT JOIN professional_consent_versions lv
+    ON (
+        lv.id = c.location_consent_version_id
+        OR (
+            c.location_consent_version_id IS NULL
+            AND lv.consent_type = 'location_sharing'
+            AND lv.version = c.location_sharing_version
+        )
+    )
+
+LEFT JOIN professional_consent_versions mv
+    ON (
+        mv.id = c.marketplace_consent_version_id
+        OR (
+            c.marketplace_consent_version_id IS NULL
+            AND mv.consent_type = 'marketplace_data_sharing'
+            AND mv.version = c.marketplace_data_sharing_version
+        )
+    )
+
+        ORDER BY pr.created_at DESC
+    """)
+).mappings().all()
 
     return {
         "requests": [
@@ -3427,6 +3588,16 @@ def get_admin_professional_requests(
                 "requested_service": request["requested_service"],
                 "status": request["status"],
                 "created_at": request["created_at"],
+                "location_sharing_accepted": request["location_sharing_accepted"],
+                "marketplace_data_sharing_accepted": request["marketplace_data_sharing_accepted"],
+                "location_sharing_version": request["location_sharing_version"],
+                "marketplace_data_sharing_version": request["marketplace_data_sharing_version"],
+                "location_consent_text": request["location_consent_text"],
+                "marketplace_consent_text": request["marketplace_consent_text"],
+                "consent_accepted_at": request["consent_accepted_at"],
+                "consent_record_id": request["consent_record_id"],
+"ip_address": str(request["ip_address"]) if request["ip_address"] else None,
+"user_agent": request["user_agent"],
             }
             for request in requests
         ]

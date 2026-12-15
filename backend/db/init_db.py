@@ -191,6 +191,11 @@ def init_db():
 
             connection.execute(text("""
                 ALTER TABLE properties
+                ADD COLUMN IF NOT EXISTS house_number VARCHAR(50)
+            """))
+
+            connection.execute(text("""
+                ALTER TABLE properties
                 ADD COLUMN IF NOT EXISTS city_center_latitude DOUBLE PRECISION
             """))
 

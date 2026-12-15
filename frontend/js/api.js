@@ -198,6 +198,9 @@ async function createProject(options = {}) {
         AppState.property.address =
             propertyProfile.address || "";
 
+        AppState.property.houseNumber =
+            propertyProfile.houseNumber || "";
+
         AppState.property.unit =
             propertyProfile.unit || "";
 
@@ -270,6 +273,9 @@ async function createProject(options = {}) {
 
         newProject.address =
             AppState.property.address;
+
+        newProject.houseNumber =
+            AppState.property.houseNumber;
 
         newProject.unit =
             AppState.property.unit;
@@ -393,6 +399,7 @@ async function createProject(options = {}) {
             city: newProject.city,
             postalCode: newProject.postalCode,
             address: newProject.address,
+            houseNumber: newProject.houseNumber,
             unit: newProject.unit
         }
     );
@@ -3305,18 +3312,16 @@ function getHomePropertyFieldError(field) {
 
     return "";
 }
-
 function setHomePropertyFieldValidation(
     field,
     showState = true
 ) {
-
     if (!field) {
         return true;
     }
 
-    const error =
-        getHomePropertyFieldError(field);
+    const error = getHomePropertyFieldError(field);
+    const value = field.value.trim();
 
     field.classList.remove(
         "home-profile-field-valid",
@@ -3327,26 +3332,44 @@ function setHomePropertyFieldValidation(
         return !error;
     }
 
+    // INVALID FIELD
     if (error) {
         field.classList.add(
             "home-profile-field-invalid"
         );
+
         field.setAttribute(
             "aria-invalid",
             "true"
         );
+
+        setHomeFieldError(field, error);
+
         return false;
     }
 
-    if (field.value.trim()) {
+    // VALID FIELD
+    if (value) {
         field.classList.add(
             "home-profile-field-valid"
         );
+
         field.setAttribute(
             "aria-invalid",
             "false"
         );
+
+        setHomeFieldError(field, "OK");
+
+        return true;
     }
+
+    // EMPTY OPTIONAL FIELD
+    setHomeFieldError(field, "");
+
+    field.style.borderColor = "";
+
+    field.removeAttribute("aria-invalid");
 
     return true;
 }
@@ -3396,7 +3419,6 @@ function validateHomePropertyProfile(
 
     return valid;
 }
-
 function setHomeFieldError(
     field,
     message
@@ -3411,30 +3433,26 @@ function setHomeFieldError(
         );
 
     if (!error) {
-        error =
-            document.createElement("div");
-
-        error.className =
-            "home-profile-field-error";
-
-        field.parentElement.appendChild(
-            error
-        );
+        error = document.createElement("div");
+        error.className = "home-profile-field-error";
+        field.parentElement.appendChild(error);
     }
 
     if (message) {
-        error.textContent = message; create
+        error.textContent = message;
         error.style.display = "block";
 
-        field.style.borderColor =
-            "#dc2626";
-    }
-    else {
+        if (message === "OK") {
+            error.style.color = "#16a34a";
+            field.style.borderColor = "#16a34a";
+        } else {
+            error.style.color = "#dc2626";
+            field.style.borderColor = "#dc2626";
+        }
+    } else {
         error.textContent = "";
         error.style.display = "none";
-
-        field.style.borderColor =
-            "#16a34a";
+        field.style.borderColor = "";
     }
 }
 
@@ -3733,6 +3751,9 @@ function openCreateProjectNamePopup(projectType, options = {}) {
         document.getElementById("homePropertyAddressInput").value =
             property.address || "";
 
+        document.getElementById("homePropertyHouseNumberInput").value =
+            property.houseNumber || "";
+
         document.getElementById("homePropertyUnitInput").value =
             property.unit || "";
     }
@@ -3847,6 +3868,36 @@ function openCreateProjectNamePopup(projectType, options = {}) {
 
 
     popup.style.display = "flex";
+
+    if (isHome && !isPhrProjectCreation) {
+        const homeFieldIds = [
+            "newProjectNameInput",
+            "homePropertyTypeInput",
+            "homePropertyCountryInput",
+            "homePropertyCityInput",
+            "homePropertyPostalInput",
+            "homePropertyAddressInput",
+            "homePropertyHouseNumberInput",
+            "homePropertyUnitInput"
+        ];
+
+        homeFieldIds.forEach(id => {
+            const field = document.getElementById(id);
+
+            if (!field || field.dataset.validationBound) {
+                return;
+            }
+
+            const validateField = () => {
+                setHomePropertyFieldValidation(field, true);
+            };
+
+            field.addEventListener("input", validateField);
+            field.addEventListener("change", validateField);
+
+            field.dataset.validationBound = "true";
+        });
+    }
 
     popup.setAttribute(
         "aria-hidden",
@@ -4141,6 +4192,11 @@ function openCreateProjectNamePopup(projectType, options = {}) {
                                 "homePropertyAddressInput"
                             )?.value?.trim() || "",
 
+                        houseNumber:
+                            document.getElementById(
+                                "homePropertyHouseNumberInput"
+                            )?.value?.trim() || "",
+
                         unit:
                             document.getElementById(
                                 "homePropertyUnitInput"
@@ -4178,6 +4234,11 @@ function openCreateProjectNamePopup(projectType, options = {}) {
                         ...window.AppState.property,
                         ...result.property
                     };
+
+                    // Refresh the CURRENT PROPERTY card with updated Property data.
+                    updateHomeCurrentPropertyCard(
+                        window.AppState.property
+                    );
 
                     // SYNC ACTIVE HOME PROJECT NAME WITH UPDATED PROPERTY
                     const updatedPropertyName = result.property.name;
@@ -6426,6 +6487,7 @@ async function loadHomeProperties(preferredPropertyId = null) {
                     city: property.city || "",
                     postalCode: property.postal_code || "",
                     address: property.address || "",
+                    houseNumber: property.house_number || "",
                     unit: property.unit || "",
                     propertyReference: property.property_reference || ""
                 };
@@ -6587,6 +6649,7 @@ async function openHomeProjectFromProperty(property, project) {
             city: property.city || "",
             postalCode: property.postal_code || "",
             address: property.address || "",
+            houseNumber: property.house_number || "",
             unit: property.unit || "",
             propertyReference: property.property_reference || ""
         };
@@ -6840,6 +6903,7 @@ function renderHomeProjects(property) {
                 city: property.city || "",
                 postalCode: property.postal_code || "",
                 address: property.address || "",
+                houseNumber: property.house_number || "",
                 unit: property.unit || "",
                 propertyReference: property.property_reference || ""
             };
@@ -8312,6 +8376,8 @@ async function loadProject(
                 AppState.property.address =
                     project.address ||
                     "";
+
+                AppState.property.houseNumber = project.houseNumber || "";
 
                 AppState.property.unit =
                     project.unit ||

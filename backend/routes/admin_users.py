@@ -881,133 +881,13 @@ def delete_admin_user(
         )
 
     try:
-        user_id_str = str(user.id)
-
-        # -------------------------------------------------
-        # PROFESSIONAL REQUESTS
-        # -------------------------------------------------
-
-        db.execute(
-            text("""
-                DELETE FROM professional_requests
-                WHERE user_id = :user_id
-            """),
-            {
-                "user_id": user_id_str,
-            },
+        delete_user_data(
+            user.id,
+            db,
         )
-
-        # -------------------------------------------------
-        # PROFESSIONAL PROFILE
-        # -------------------------------------------------
-
-        db.execute(
-            text("""
-                DELETE FROM professional_profiles
-                WHERE user_id = :user_id
-            """),
-            {
-                "user_id": user_id_str,
-            },
-        )
-
-        # -------------------------------------------------
-        # HOME ENTITLEMENTS
-        # -------------------------------------------------
-
-        db.execute(
-            text("""
-                DELETE FROM home_entitlements
-                WHERE user_id = :user_id
-            """),
-            {
-                "user_id": user_id_str,
-            },
-        )
-
-        # -------------------------------------------------
-        # HOME PROJECT ENTITLEMENTS
-        # -------------------------------------------------
-
-        db.execute(
-            text("""
-                DELETE FROM home_project_entitlements
-                WHERE user_id = :user_id
-            """),
-            {
-                "user_id": user_id_str,
-            },
-        )
-
-        # -------------------------------------------------
-        # NOTIFICATIONS
-        # -------------------------------------------------
-
-        db.execute(
-            text("""
-                DELETE FROM notifications
-                WHERE user_id = :user_id
-            """),
-            {
-                "user_id": user.id,
-            },
-        )
-
-        # -------------------------------------------------
-        # REPORTS
-        # -------------------------------------------------
-
-        db.execute(
-            text("""
-                DELETE FROM reports
-                WHERE project_id IN (
-                    SELECT id
-                    FROM projects
-                    WHERE user_id = :user_id
-                )
-            """),
-            {
-                "user_id": user.id,
-            },
-        )
-
-        # -------------------------------------------------
-        # PROJECT VERSIONS
-        # -------------------------------------------------
-
-        db.execute(
-            text("""
-                DELETE FROM project_versions
-                WHERE project_id IN (
-                    SELECT id
-                    FROM projects
-                    WHERE user_id = :user_id
-                )
-            """),
-            {
-                "user_id": user.id,
-            },
-        )
-
-        # -------------------------------------------------
-        # PROJECTS
-        # -------------------------------------------------
-
-        db.execute(
-            text("""
-                DELETE FROM projects
-                WHERE user_id = :user_id
-            """),
-            {
-                "user_id": user.id,
-            },
-        )
-
-        # -------------------------------------------------
-        # USER
-        # -------------------------------------------------
 
         db.delete(user)
+
 
         db.commit()
 

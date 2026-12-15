@@ -60,6 +60,11 @@ class Property(Base):
         nullable=True,
     )
 
+    house_number: Mapped[str | None] = mapped_column(
+        String(50),
+        nullable=True,
+    )
+
     country: Mapped[str | None] = mapped_column(
         String(100),
         nullable=True,

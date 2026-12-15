@@ -2633,6 +2633,38 @@
             background: #fff;
         }
 
+        /* Professional Request Consent Audit Modal */
+        #adminProfessionalRequestConsentModal {
+            overflow-y: auto;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #adminProfessionalRequestConsentModal .admin-modal {
+            width: min(760px, calc(100vw - 32px));
+            max-height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #adminProfessionalRequestConsentModal .admin-modal-header {
+            flex: 0 0 auto;
+        }
+
+        #adminProfessionalRequestConsentModal .admin-modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        #adminProfessionalRequestConsentModal .admin-modal-actions {
+            flex: 0 0 auto;
+            margin-top: 0;
+            background: #fff;
+        }
+
 
         .admin-modal-header {
             padding: 18px 20px;
@@ -5098,6 +5130,134 @@
             display: inline-block;
             margin-top: 10px;
         }
+
+
+        /* Professional Requests – filters and pagination */
+
+        .admin-professional-requests-filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin: 18px 0 12px;
+        }
+
+        .admin-professional-requests-filters input,
+        .admin-professional-requests-filters select,
+        .admin-professional-requests-page-size select {
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid #d5dee8;
+            border-radius: 8px;
+            background: #fff;
+            color: #263445;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .admin-professional-requests-filters input:focus,
+        .admin-professional-requests-filters select:focus,
+        .admin-professional-requests-page-size select:focus {
+            outline: none;
+            border-color: #3984c6;
+            box-shadow: 0 0 0 3px rgba(57, 132, 198, 0.12);
+        }
+
+        #adminProfessionalRequestsSearch {
+            flex: 1 1 230px;
+            min-width: 200px;
+        }
+
+        .admin-professional-requests-filters select {
+            min-width: 145px;
+        }
+
+        .admin-professional-requests-filters input[type="date"] {
+            min-width: 155px;
+        }
+
+        .admin-professional-requests-table-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 10px 0 12px;
+        }
+
+        .admin-professional-requests-page-size {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #526174;
+            font-size: 14px;
+        }
+
+        .admin-professional-requests-page-size select {
+            min-width: 68px;
+            height: 36px;
+        }
+
+        .admin-professional-requests-pagination {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .admin-professional-requests-pagination button {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 11px;
+            border: 1px solid #d5dee8;
+            border-radius: 7px;
+            background: #fff;
+            color: #34465a;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .admin-professional-requests-pagination button:hover:not(:disabled) {
+            background: #edf5fc;
+            border-color: #3984c6;
+        }
+
+        .admin-professional-requests-pagination button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+
+        /* Active page indicator */
+        .admin-professional-requests-pagination .admin-pagination-btn.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(37, 99, 235, 0.2);
+        }
+
+        .admin-professional-requests-pagination .admin-pagination-btn.active:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+
+        @media (max-width: 900px) {
+            .admin-professional-requests-filters>* {
+                flex: 1 1 180px;
+                min-width: 0;
+            }
+
+            #adminProfessionalRequestsSearch {
+                flex-basis: 100%;
+            }
+
+            .admin-professional-requests-table-toolbar {
+                align-items: flex-start;
+            }
+        }
     </style>
 </head>
 
@@ -7548,6 +7708,55 @@ ADMIN PAYMENTS
                             Loading requests...
                         </div>
 
+                        <!-- Professional Requests Filters -->
+                        <div class="admin-professional-requests-filters">
+
+                            <input type="text" id="adminProfessionalRequestsSearch"
+                                placeholder="Search Request ID, User ID or Project ID...">
+
+                            <select id="adminProfessionalRequestsStatusFilter">
+                                <option value="">All statuses</option>
+                                <option value="submitted">Request Submitted</option>
+                                <option value="available">Available</option>
+                                <option value="contact_unlocked">Contact Unlocked</option>
+                            </select>
+
+                            <select id="adminProfessionalRequestsCityFilter">
+                                <option value="">All cities</option>
+                            </select>
+
+                            <select id="adminProfessionalRequestsCountryFilter">
+                                <option value="">All countries</option>
+                            </select>
+
+                            <input type="date" id="adminProfessionalRequestsDateFrom" aria-label="Date from">
+
+                            <input type="date" id="adminProfessionalRequestsDateTo" aria-label="Date to">
+
+                        </div>
+
+
+
+                        <div class="admin-professional-requests-table-toolbar">
+
+                            <div class="admin-professional-requests-page-size">
+                                <label for="adminProfessionalRequestsPageSize">
+                                    Rows per page
+                                </label>
+
+                                <select id="adminProfessionalRequestsPageSize">
+                                    <option value="10">10</option>
+                                    <option value="20" selected>20</option>
+                                    <option value="50">50</option>
+                                </select>
+                            </div>
+
+                            <div id="adminProfessionalRequestsPaginationTop"
+                                class="admin-professional-requests-pagination">
+                            </div>
+
+                        </div>
+
                         <div class="admin-pricing-table">
                             <table>
                                 <thead>
@@ -7555,7 +7764,12 @@ ADMIN PAYMENTS
                                         <th>Request</th>
                                         <th>User</th>
                                         <th>Project</th>
-                                        <th>Location</th>
+                                        <th>City</th>
+                                        <th>Country</th>
+                                        <th>Location Consent</th>
+                                        <th>Data Sharing Consent</th>
+                                        <th>Consent Date</th>
+                                        <th>Consent Evidence</th>
                                         <th>Status</th>
                                         <th>Created</th>
                                     </tr>
@@ -7563,14 +7777,16 @@ ADMIN PAYMENTS
 
                                 <tbody id="adminProfessionalRequestsBody">
                                     <tr>
-                                        <td colspan="6">
+                                        <td colspan="11">
                                             No requests loaded.
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                    </div>
+
+                        <div id="adminProfessionalRequestsPagination" class="admin-professional-requests-pagination">
+                        </div>
                 </section>
 
 
@@ -24777,71 +24993,328 @@ ${request.has_active_unlock
                     Array.isArray(data.requests)
                         ? data.requests
                         : [];
-                if (!requests.length) {
 
-                    status.textContent =
-                        "No Home Requests available yet.";
+                window.adminProfessionalRequests = requests;
 
-                    body.innerHTML = `
-        <tr>
-            <td colspan="6">
-                No Home Requests available yet.
-            </td>
-        </tr>
-    `;
+                const searchInput = document.getElementById(
+                    "adminProfessionalRequestsSearch"
+                );
 
-                    return;
+                const statusFilter = document.getElementById(
+                    "adminProfessionalRequestsStatusFilter"
+                );
+
+                const countryFilter = document.getElementById(
+                    "adminProfessionalRequestsCountryFilter"
+                );
+
+                const cityFilter = document.getElementById(
+                    "adminProfessionalRequestsCityFilter"
+                );
+
+                const dateFrom = document.getElementById(
+                    "adminProfessionalRequestsDateFrom"
+                );
+
+                const dateTo = document.getElementById(
+                    "adminProfessionalRequestsDateTo"
+                );
+
+                const paginationContainer = document.getElementById(
+                    "adminProfessionalRequestsPagination"
+                );
+
+                const paginationTopContainer = document.getElementById(
+                    "adminProfessionalRequestsPaginationTop"
+                );
+
+                const pageSizeSelect = document.getElementById(
+                    "adminProfessionalRequestsPageSize"
+                );
+
+                let pageSize = Number(pageSizeSelect?.value || 20);
+                let currentPage = 1;
+
+                // Populate city and country filters
+                const selectedCountry = countryFilter?.value || "";
+                const selectedCity = cityFilter?.value || "";
+
+                if (countryFilter) {
+                    const countries = [
+                        ...new Set(
+                            requests
+                                .map(request => request.country)
+                                .filter(Boolean)
+                        )
+                    ].sort();
+
+                    countryFilter.innerHTML =
+                        '<option value="">All countries</option>';
+
+                    countries.forEach(country => {
+                        const option = document.createElement("option");
+                        option.value = country;
+                        option.textContent = country;
+                        countryFilter.appendChild(option);
+                    });
+
+                    countryFilter.value = selectedCountry;
                 }
 
-                status.textContent =
-                    `${requests.length} Home Request${requests.length === 1 ? "" : "s"} available.`;
-                body.innerHTML =
-                    requests.map(request => `
+                if (cityFilter) {
+                    const cities = [
+                        ...new Set(
+                            requests
+                                .map(request => request.city)
+                                .filter(Boolean)
+                        )
+                    ].sort();
 
-                <tr>
+                    cityFilter.innerHTML =
+                        '<option value="">All cities</option>';
 
-                    <td>
-                        #${request.id}
-                    </td>
+                    cities.forEach(city => {
+                        const option = document.createElement("option");
+                        option.value = city;
+                        option.textContent = city;
+                        cityFilter.appendChild(option);
+                    });
 
-                    <td>
-                        User ${request.user_id}
-                    </td>
+                    cityFilter.value = selectedCity;
+                }
 
-                    <td>
-                        #${request.project_id}
-                    </td>
+                function renderProfessionalRequests() {
 
-                    <td>
-                        ${[
-                            request.city,
-                            request.region,
-                            request.country
-                        ]
-                            .filter(Boolean)
-                            .join(", ")
-                        || "?"
-                        }
-                    </td>
+                    const search = (searchInput?.value || "")
+                        .trim()
+                        .toLowerCase();
 
-                   <td>
-    <span class="admin-professional-request-status ${request.status === "contact_unlocked"
+                    const selectedStatus = statusFilter?.value || "";
+                    const selectedCountry = countryFilter?.value || "";
+                    const selectedCity = cityFilter?.value || "";
+                    const fromDate = dateFrom?.value || "";
+                    const toDate = dateTo?.value || "";
+
+                    const filteredRequests = requests.filter(request => {
+
+                        const matchesSearch = !search || [
+                            request.id,
+                            request.user_id,
+                            request.project_id
+                        ].some(value =>
+                            String(value ?? "").toLowerCase().includes(search)
+                        );
+
+                        const matchesStatus =
+                            !selectedStatus ||
+                            request.status === selectedStatus;
+
+                        const matchesCountry =
+                            !selectedCountry ||
+                            request.country === selectedCountry;
+
+                        const requestDate = request.created_at
+                            ? String(request.created_at).slice(0, 10)
+                            : "";
+
+                        const matchesCity =
+                            !selectedCity ||
+                            request.city === selectedCity;
+
+                        const matchesFromDate =
+                            !fromDate || (requestDate && requestDate >= fromDate);
+
+                        const matchesToDate =
+                            !toDate || (requestDate && requestDate <= toDate);
+
+                        return (
+                            matchesSearch &&
+                            matchesStatus &&
+                            matchesCountry &&
+                            matchesCity &&
+                            matchesFromDate &&
+                            matchesToDate
+                        );
+                    });
+                    const totalPages = Math.max(
+                        1,
+                        Math.ceil(filteredRequests.length / pageSize)
+                    );
+
+                    currentPage = Math.min(currentPage, totalPages);
+
+                    const startIndex = (currentPage - 1) * pageSize;
+                    const endIndex = startIndex + pageSize;
+
+                    const paginatedRequests = filteredRequests.slice(
+                        startIndex,
+                        endIndex
+                    );
+
+                    status.textContent =
+                        `${filteredRequests.length} of ${requests.length} Home Requests displayed.`;
+
+                    if (!filteredRequests.length) {
+                        body.innerHTML = `
+            <tr>
+                <td colspan="11">
+                    No matching Home Requests found.
+                </td>
+            </tr>
+        `;
+                        return;
+                    }
+
+                    body.innerHTML = paginatedRequests.map(request => `
+
+    <tr>
+        <td>#${request.id}</td>
+
+        <td>User ${request.user_id}</td>
+
+        <td>#${request.project_id}</td>
+
+        <td>${request.city || "?"}</td>
+
+        <td>${request.country || "?"}</td>
+
+        <td>
+            ${request.location_sharing_accepted === true
+                            ? "Accepted"
+                            : "Missing"}
+        </td>
+
+        <td>
+            ${request.marketplace_data_sharing_accepted === true
+                            ? "Accepted"
+                            : "Missing"}
+        </td>
+
+               <td>
+    ${request.consent_accepted_at
+                            ? escapeHtml(
+                                String(request.consent_accepted_at)
+                                    .replace("T", " ")
+                                    .slice(0, 19)
+                            )
+                            : "—"}
+</td>
+
+        <td>
+            <button
+                type="button"
+                class="admin-view-consent-btn"
+                onclick="viewProfessionalRequestConsent(${request.id})">
+                View Consent
+            </button>
+        </td>
+        <td>
+            <span class="admin-professional-request-status ${request.status === "contact_unlocked"
                             ? "contact-unlocked"
                             : "available"
                         }">
-        ${request.status === "contact_unlocked"
-                            ? "Contact Unlocked"
-                            : "Available"}
-    </span>
+                ${formatProfessionalRequestStatus(request.status)}
+            </span>
+        </td>
+
+       <td>
+    ${request.created_at
+                            ? escapeHtml(String(request.created_at).slice(0, 19))
+                            : "?"}
 </td>
+    </tr>
 
-                    <td>
-                        ${request.created_at || "?"}
-                    </td>
+`).join("");
 
-                </tr>
+                    // Render pagination controls - top and bottom
+                    [
+                        paginationTopContainer,
+                        paginationContainer
+                    ].forEach(container => {
 
-            `).join("");
+                        if (!container) return;
+
+                        if (totalPages <= 1) {
+                            container.innerHTML = "";
+                            return;
+                        }
+
+                        let paginationHTML = `
+        <button
+            type="button"
+            class="admin-pagination-btn"
+            data-page="${currentPage - 1}"
+            ${currentPage === 1 ? "disabled" : ""}>
+            Previous
+        </button>
+    `;
+
+                        for (let page = 1; page <= totalPages; page++) {
+                            paginationHTML += `
+            <button
+                type="button"
+                class="admin-pagination-btn ${page === currentPage ? "active" : ""}"
+                data-page="${page}">
+                ${page}
+            </button>
+        `;
+                        }
+
+                        paginationHTML += `
+        <button
+            type="button"
+            class="admin-pagination-btn"
+            data-page="${currentPage + 1}"
+            ${currentPage === totalPages ? "disabled" : ""}>
+            Next
+        </button>
+    `;
+
+                        container.innerHTML = paginationHTML;
+
+                        container.querySelectorAll("button[data-page]").forEach(button => {
+                            button.addEventListener("click", () => {
+                                currentPage = Number(button.dataset.page);
+                                renderProfessionalRequests();
+                            });
+                        });
+                    });
+                }
+
+
+                // Connect filters
+                [
+                    searchInput,
+                    statusFilter,
+                    cityFilter,
+                    countryFilter,
+                    dateFrom,
+                    dateTo
+                ].forEach(element => {
+                    if (element) {
+                        element.oninput = () => {
+                            currentPage = 1;
+                            renderProfessionalRequests();
+                        };
+
+                        element.onchange = () => {
+                            currentPage = 1;
+                            renderProfessionalRequests();
+                        };
+                    }
+                });
+
+                // Connect page size selector
+                if (pageSizeSelect) {
+                    pageSizeSelect.onchange = () => {
+                        pageSize = Number(pageSizeSelect.value);
+                        currentPage = 1;
+                        renderProfessionalRequests();
+                    };
+                }
+
+                renderProfessionalRequests();
+
 
             } catch (error) {
 
@@ -24855,7 +25328,7 @@ ${request.has_active_unlock
 
                 body.innerHTML = `
             <tr>
-                <td colspan="6">
+                <td colspan="11">
                     Unable to load requests.
                 </td>
             </tr>
@@ -24877,6 +25350,95 @@ ${request.has_active_unlock
 
                 default:
                     return "Request";
+            }
+        }
+
+
+        function viewProfessionalRequestConsent(requestId) {
+
+            const requestIdNumber = Number(requestId);
+
+            const modal = document.getElementById("adminProfessionalRequestConsentModal");
+
+            const fields = {
+                subtitle: document.getElementById("adminProfessionalRequestConsentSubtitle"),
+                requestId: document.getElementById("adminConsentRequestId"),
+                userId: document.getElementById("adminConsentUserId"),
+                projectId: document.getElementById("adminConsentProjectId"),
+                requestCreatedAt: document.getElementById("adminConsentRequestCreatedAt"),
+                locationStatus: document.getElementById("adminConsentLocationStatus"),
+                locationVersion: document.getElementById("adminConsentLocationVersion"),
+                dataSharingStatus: document.getElementById("adminConsentDataSharingStatus"),
+                dataSharingVersion: document.getElementById("adminConsentDataSharingVersion"),
+                locationText: document.getElementById("adminConsentLocationText"),
+                marketplaceText: document.getElementById("adminConsentMarketplaceText"),
+                acceptedAt: document.getElementById("adminConsentAcceptedAt"),
+                consentRecordId: document.getElementById("adminConsentRecordId"),
+                ipAddress: document.getElementById("adminConsentIpAddress"),
+                userAgent: document.getElementById("adminConsentUserAgent")
+            };
+
+            if (!modal || Object.values(fields).some(field => !field)) {
+                console.error("Professional Request Consent modal elements not found.");
+                return;
+            }
+
+            const request = window.adminProfessionalRequests?.find(
+                item => Number(item.id) === requestIdNumber
+            );
+
+            if (!request) {
+                console.error("Professional Request not found:", requestIdNumber);
+                return;
+            }
+
+            const formatDate = value =>
+                value ? String(value).replace("T", " ") : "—";
+
+            fields.subtitle.textContent = `Request #${request.id}`;
+
+            fields.requestId.textContent = request.id ?? "—";
+            fields.userId.textContent = request.user_id ?? "—";
+            fields.projectId.textContent = request.project_id ?? "—";
+            fields.requestCreatedAt.textContent = formatDate(request.created_at);
+
+            fields.locationStatus.textContent =
+                request.location_sharing_accepted === true ? "Accepted" : "Missing";
+
+            fields.locationVersion.textContent =
+                `Consent version: ${request.location_sharing_version || "—"}`;
+
+            fields.dataSharingStatus.textContent =
+                request.marketplace_data_sharing_accepted === true ? "Accepted" : "Missing";
+
+            fields.dataSharingVersion.textContent =
+                `Consent version: ${request.marketplace_data_sharing_version || "—"}`;
+
+            fields.acceptedAt.textContent = formatDate(request.consent_accepted_at);
+
+            fields.consentRecordId.textContent = request.consent_record_id ?? "—";
+            fields.ipAddress.textContent = request.ip_address ?? "—";
+            fields.userAgent.textContent = request.user_agent ?? "—";
+
+            fields.locationText.textContent =
+                request.location_consent_text || "Original consent text unavailable.";
+
+            fields.marketplaceText.textContent =
+                request.marketplace_consent_text || "Original consent text unavailable.";
+
+            modal.classList.add("open");
+        }
+
+
+
+        function closeProfessionalRequestConsent() {
+
+            const modal = document.getElementById(
+                "adminProfessionalRequestConsentModal"
+            );
+
+            if (modal) {
+                modal.classList.remove("open");
             }
         }
 
@@ -34014,6 +34576,96 @@ ${request.contact_expires_at
 
         </div>
     </div>
+
+    <!-- =========================
+     ADMIN PROFESSIONAL REQUEST CONSENT MODAL
+========================= -->
+
+    <div class="admin-modal-backdrop" id="adminProfessionalRequestConsentModal" role="dialog" aria-modal="true"
+        aria-labelledby="adminProfessionalRequestConsentTitle">
+
+        <div class="admin-modal">
+
+            <!-- HEADER -->
+            <div class="admin-modal-header">
+                <h3 id="adminProfessionalRequestConsentTitle">
+                    Home Request Consent Information
+                </h3>
+                <p id="adminProfessionalRequestConsentSubtitle"></p>
+            </div>
+
+            <!-- BODY -->
+            <div class="admin-modal-body">
+
+                <!-- REQUEST INFORMATION -->
+                <div class="admin-modal-field">
+                    <label>Request Information</label>
+                    <div>Request ID: <span id="adminConsentRequestId">—</span></div>
+                    <div>User ID: <span id="adminConsentUserId">—</span></div>
+                    <div>Project ID: <span id="adminConsentProjectId">—</span></div>
+                    <div>Request Created At: <span id="adminConsentRequestCreatedAt">—</span></div>
+                </div>
+
+                <!-- LOCATION SHARING CONSENT -->
+                <div class="admin-modal-field">
+                    <label>Location Sharing Consent</label>
+                    <div id="adminConsentLocationStatus">—</div>
+                    <p id="adminConsentLocationVersion"></p>
+                </div>
+
+                <!-- MARKETPLACE DATA SHARING CONSENT -->
+                <div class="admin-modal-field">
+                    <label>Marketplace Data Sharing Consent</label>
+                    <div id="adminConsentDataSharingStatus">—</div>
+                    <p id="adminConsentDataSharingVersion"></p>
+                </div>
+
+                <!-- ORIGINAL LOCATION CONSENT TEXT -->
+                <div class="admin-modal-field">
+                    <details>
+                        <summary>View Original Location Sharing Consent</summary>
+                        <pre id="adminConsentLocationText"
+                            style="white-space: pre-wrap; overflow-wrap: anywhere;"></pre>
+                    </details>
+                </div>
+
+                <!-- ORIGINAL MARKETPLACE CONSENT TEXT -->
+                <div class="admin-modal-field">
+                    <details>
+                        <summary>View Original Marketplace Data Sharing Consent</summary>
+                        <pre id="adminConsentMarketplaceText"
+                            style="white-space: pre-wrap; overflow-wrap: anywhere;"></pre>
+                    </details>
+                </div>
+
+                <!-- CONSENT ACCEPTED AT -->
+                <div class="admin-modal-field">
+                    <label>Consent Accepted At</label>
+                    <div id="adminConsentAcceptedAt">—</div>
+                </div>
+
+                <!-- TECHNICAL EVIDENCE -->
+                <div class="admin-modal-field">
+                    <label>Technical Evidence</label>
+                    <div>Consent Record ID: <span id="adminConsentRecordId">—</span></div>
+                    <div>IP Address: <span id="adminConsentIpAddress">—</span></div>
+                    <div>User Agent:</div>
+                    <p id="adminConsentUserAgent">—</p>
+                </div>
+
+            </div>
+
+            <!-- FOOTER -->
+            <div class="admin-modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeProfessionalRequestConsent();">
+                    Close
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+
 
     <!-- ACCOUNT NOTIFICATIONS MODAL -->
     <div id="accountNotificationsModal" class="modal-overlay" style="display:none;">

@@ -6,6 +6,16 @@ def delete_user_data(
     user_id: int,
     db: Session,
 ):
+
+    # Anonymize account verification event history
+    db.execute(
+        text("""
+            SELECT public.anonymize_account_verification_events(
+                :user_id
+            )
+        """),
+        {"user_id": user_id},
+    )
     user_id = str(user_id)
 
     # Delete professional requests
@@ -43,6 +53,17 @@ def delete_user_data(
         """),
         {"user_id": user_id},
     )
+
+
+    # Delete user notifications
+    db.execute(
+        text("""
+            DELETE FROM notifications
+            WHERE user_id = :user_id
+        """),
+        {"user_id": user_id},
+    )
+
 
     # Delete reports belonging to user's projects
     db.execute(

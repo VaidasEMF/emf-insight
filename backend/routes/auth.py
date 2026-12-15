@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta
-
 import secrets
 
 from fastapi import (
@@ -14,12 +13,10 @@ from fastapi.security import (
     HTTPAuthorizationCredentials,
 )
 
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from db.database import (
-    SessionLocal,
-)
-
+from db.database import SessionLocal
 from models.user import User
 
 from auth.passwords import (
@@ -31,9 +28,11 @@ from auth.jwt import (
     create_access_token,
     decode_access_token,
 )
-from sqlalchemy import text
 
-
+from services.email_service import (
+    send_email,
+    EmailServiceError,
+)
 router = APIRouter()
 
 
@@ -412,11 +411,6 @@ def forgot_password(
     email: str,
     db: Session = Depends(get_db),
 ):
-    import os
-    import json
-    import urllib.request
-    import urllib.error
-
     user = (
         db.query(User)
         .filter(
@@ -424,8 +418,6 @@ def forgot_password(
         )
         .first()
     )
-
-    
 
     # Do not reveal whether an account exists
     if not user:
@@ -447,25 +439,11 @@ def forgot_password(
         f"?token={token}"
     )
 
-    brevo_api_key = os.getenv("BREVO_API_KEY")
-
-    if not brevo_api_key:
-        raise RuntimeError(
-            "BREVO_API_KEY is not configured."
-        )
-
-    payload = {
-        "sender": {
-            "name": "EMF Insight",
-            "email": "info@emfinsight.com",
-        },
-        "to": [
-            {
-                "email": user.email,
-            }
-        ],
-        "subject": "EMF Insight – Password Reset",
-        "textContent": f"""Hello,
+    try:
+        send_email(
+            to_email=user.email,
+            subject="EMF Insight – Password Reset",
+            text_content=f"""Hello,
 
 We received a request to reset your EMF Insight password.
 
@@ -479,44 +457,12 @@ If you did not request a password reset, you can safely ignore this email.
 
 EMF Insight
 """,
-    }
-
-    request = urllib.request.Request(
-        "https://api.brevo.com/v3/smtp/email",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "accept": "application/json",
-            "api-key": brevo_api_key,
-            "content-type": "application/json",
-        },
-        method="POST",
-    )
-
-    try:
-        with urllib.request.urlopen(
-            request,
-            timeout=15,
-        ) as response:
-
-            if response.status not in (200, 201):
-                raise RuntimeError(
-                    f"Brevo email failed with status {response.status}."
-                )
-
-    except urllib.error.HTTPError as exc:
-        error_body = exc.read().decode(
-            "utf-8",
-            errors="replace",
         )
 
+    except EmailServiceError as exc:
         raise HTTPException(
             status_code=503,
-            detail="Password reset email service is temporarily unavailable. Please try again later."
-        ) from exc
-
-    except urllib.error.URLError as exc:
-        raise RuntimeError(
-            f"Brevo connection failed: {exc}"
+            detail="Password reset email service is temporarily unavailable. Please try again later.",
         ) from exc
 
     return {

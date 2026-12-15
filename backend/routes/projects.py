@@ -499,6 +499,7 @@ def get_my_home_properties(
             "country": property_record.country,
             "city": property_record.city,
             "address": property_record.address,
+            "house_number": property_record.house_number,
             "postal_code": property_record.postal_code,
             "unit": property_record.unit,
             "property_health_record_id": (
@@ -620,6 +621,7 @@ def create_project(
                         or project_name
                     ),
                     address=project_data.get("address"),
+                    house_number=project_data.get("houseNumber"),
                     country=project_data.get("country"),
                     city=project_data.get("city"),
                     property_type=project_data.get("propertyType"),
@@ -808,6 +810,7 @@ def my_projects(
         Project.data["city"].as_string().label("city"),
         Project.data["postalCode"].as_string().label("postal_code"),
         Project.data["address"].as_string().label("address"),
+        Project.data["houseNumber"].as_string().label("house_number"),
         Project.data["unit"].as_string().label("unit"),
 
         Assessment.project_id.label("client_home_project_id"),
@@ -844,6 +847,7 @@ def my_projects(
             "city": p.city,
             "postal_code": p.postal_code,
             "address": p.address,
+            "house_number": p.house_number,
             "unit": p.unit,
 
             "created_at": (
@@ -986,6 +990,7 @@ def get_project(
                     "name": property_record.name,
                     "propertyType": property_record.property_type,
                     "address": property_record.address,
+                    "houseNumber": property_record.house_number,
                     "unit": property_record.unit,
                     "city": property_record.city,
                     "postalCode": property_record.postal_code,
@@ -3768,6 +3773,7 @@ def update_property_profile(
         "city": "city",
         "postalCode": "postal_code",
         "address": "address",
+        "houseNumber": "house_number",
         "unit": "unit",
     }
 
@@ -3831,6 +3837,9 @@ def update_property_profile(
             detail="Related Home Project not found",
         )
 
+    previous_country = property_record.country
+    previous_city = property_record.city
+
     # ======================================
     # UPDATE PROPERTY DATA
     # ======================================
@@ -3847,11 +3856,44 @@ def update_property_profile(
                 status_code=400,
                 detail=f"Invalid value for {api_field}",
             )
+
         setattr(
             property_record,
             model_field,
             value.strip() or None,
         )
+
+    # ======================================
+    # REFRESH PROPERTY CITY CENTER COORDINATES
+    # ======================================
+
+    location_changed = (
+        property_record.country != previous_country
+        or property_record.city != previous_city
+    )
+
+    if location_changed:
+        property_record.city_center_latitude = None
+        property_record.city_center_longitude = None
+
+        if property_record.country and property_record.city:
+            try:
+                coordinates = geocode_city_center(
+                    property_record.country,
+                    property_record.city,
+                )
+
+                if coordinates:
+                    property_record.city_center_latitude = (
+                        coordinates["latitude"]
+                    )
+                    property_record.city_center_longitude = (
+                        coordinates["longitude"]
+                    )
+
+            except Exception:
+                # Do not retain coordinates from the previous location.
+                pass
     # ======================================
     # UPDATE RELATED HOME PROJECT NAME
     # ======================================
@@ -3886,6 +3928,7 @@ def update_property_profile(
             "city": property_record.city,
             "postalCode": property_record.postal_code,
             "address": property_record.address,
+            "houseNumber": property_record.house_number,
             "unit": property_record.unit,
             "updatedAt": (
                 property_record.updated_at.isoformat()

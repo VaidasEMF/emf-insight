@@ -5116,6 +5116,22 @@ def save_project(
         data["project_id"] = project.id
 
         # =================================================
+        # PROFESSIONAL PROJECT DATA PRIVACY
+        # =================================================
+
+        if professional_access is not None:
+
+            for field in (
+                "address",
+                "houseNumber",
+                "house_number",
+                "unit",
+                "postalCode",
+                "postal_code",
+            ):
+                data.pop(field, None)
+
+        # =================================================
         # UPDATE PROJECT DATA
         # =================================================
 
