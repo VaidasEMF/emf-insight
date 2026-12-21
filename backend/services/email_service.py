@@ -63,11 +63,21 @@ def send_email(
                 )
 
     except urllib.error.HTTPError as exc:
+        error_body = exc.read().decode(
+            "utf-8",
+            errors="replace"
+        )
+
         raise EmailServiceError(
-            f"Email provider returned HTTP error {exc.code}."
+            f"Email provider returned HTTP error {exc.code}: {error_body}"
         ) from exc
 
     except urllib.error.URLError as exc:
         raise EmailServiceError(
             "Could not connect to the email provider."
+        ) from exc
+
+    except TimeoutError as exc:
+        raise EmailServiceError(
+            "Email provider request timed out."
         ) from exc

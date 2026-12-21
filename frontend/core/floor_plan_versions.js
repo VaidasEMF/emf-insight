@@ -107,7 +107,12 @@ function createFloorPlanVersion(
                 Number(planData.imageWidth) || 0,
 
             imageHeight:
-                Number(planData.imageHeight) || 0
+                Number(planData.imageHeight) || 0,
+
+            rotationDeg:
+                Number.isFinite(Number(planData.rotationDeg))
+                    ? Number(planData.rotationDeg)
+                    : 0
         },
 
         scale: {
@@ -449,7 +454,12 @@ function activateNewFloorPlanVersion(
             imageFileName: planData.imageFileName || null,
             imageFileSize: planData.imageFileSize ?? null,
             imageWidth: Number(planData.imageWidth) || 0,
-            imageHeight: Number(planData.imageHeight) || 0
+            imageHeight: Number(planData.imageHeight) || 0,
+
+            rotationDeg:
+                Number.isFinite(Number(planData.rotationDeg))
+                    ? Number(planData.rotationDeg)
+                    : 0
         },
 
         scale: {

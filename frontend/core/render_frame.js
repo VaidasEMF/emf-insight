@@ -392,13 +392,50 @@ function renderFrame() {
         });
 
         try {
-            ctx.drawImage(
-                image,
-                EMFViewport.offsetX,
-                EMFViewport.offsetY,
-                drawWidth,
-                drawHeight
-            );
+            if (
+                EMFViewport.rotationDeg !== 0
+            ) {
+
+                const centerX =
+                    EMFViewport.offsetX +
+                    drawWidth / 2;
+
+                const centerY =
+                    EMFViewport.offsetY +
+                    drawHeight / 2;
+
+                const rotationRad =
+                    EMFViewport.rotationDeg *
+                    Math.PI / 180;
+
+                ctx.translate(
+                    centerX,
+                    centerY
+                );
+
+                ctx.rotate(rotationRad);
+
+                ctx.drawImage(
+                    image,
+                    -drawWidth / 2,
+                    -drawHeight / 2,
+                    drawWidth,
+                    drawHeight
+                );
+
+            }
+            else {
+
+                ctx.drawImage(
+                    image,
+                    EMFViewport.offsetX,
+                    EMFViewport.offsetY,
+                    drawWidth,
+                    drawHeight
+                );
+
+            }
+
         } catch (error) {
             console.error("[DRAW IMAGE FAILED]", {
                 error,

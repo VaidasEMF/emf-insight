@@ -17,6 +17,9 @@ from auth.dependencies import (
 )
 
 from services.notification_service import create_notification
+import httpx
+
+from services.geocoding import geocode_city_center
 
 from services.professional_assessment_access import (
     get_professional_assessment_access,
@@ -69,7 +72,7 @@ def create_professional_request(
             detail="Please verify your email address before submitting a Professional Assessment Request.",
         )
 
-    if not current_user.phone_verified:
+    if not current_user.phone_verified or current_user.pending_phone:
         raise HTTPException(
             status_code=403,
             detail="Please verify your phone number before submitting a Professional Assessment Request.",
@@ -132,6 +135,23 @@ def create_professional_request(
             detail="This Home Project is not linked to a Property.",
         )
 
+    # Verify canonical Property ownership
+    property_record = (
+        db.query(Property)
+        .filter(
+            Property.id == property_id,
+            Property.owner_user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if not property_record:
+        raise HTTPException(
+            status_code=403,
+            detail="Property ownership verification failed.",
+        )
+
+
     # ---------------------------------
     # REQUEST DATA
     # ---------------------------------
@@ -152,11 +172,101 @@ def create_professional_request(
             detail="Home Project data-sharing consent is required.",
         )
 
-    country = body.get("country")
+    # ---------------------------------
+    # VALIDATE PROPERTY RELATIONSHIP
+    # ---------------------------------
+
+    allowed_relationships = {
+    "owner",
+    "tenant",
+    "property_manager",
+    "tenant_manager",  # Legacy compatibility
+    "family_member",
+    "other",
+}
+
+    property_relationship = (
+        body.get("property_relationship") or ""
+    ).strip().lower()
+
+    property_relationship_other = (
+        body.get("property_relationship_other") or ""
+    ).strip()
+
+    if property_relationship not in allowed_relationships:
+        raise HTTPException(
+            status_code=400,
+            detail="Please select your relationship with the property.",
+        )
+
+    if property_relationship == "other" and not property_relationship_other:
+        raise HTTPException(
+            status_code=400,
+            detail="Please specify your relationship with the property.",
+        )
+
+    if property_relationship != "other":
+        property_relationship_other = None
+
+    # Use canonical Property location
+    country = (property_record.country or "").strip()
+    city = (property_record.city or "").strip()
+    postal_code = property_record.postal_code
     region = body.get("region")
-    city = body.get("city")
-    postal_code = body.get("postal_code")
     requested_service = body.get("requested_service")
+
+    street_address = (property_record.address or "").strip()
+    house_number = (property_record.house_number or "").strip()
+
+    if not street_address:
+        raise HTTPException(
+            status_code=400,
+            detail="Please complete the Property street address in Manage Property Details.",
+        )
+
+    if not house_number:
+        raise HTTPException(
+            status_code=400,
+            detail="Please complete the Property house number in Manage Property Details.",
+        )
+
+    if not any(char.isdigit() for char in house_number):
+        raise HTTPException(
+            status_code=400,
+            detail="Property house number must contain at least one digit.",
+        )
+
+
+    # ---------------------------------
+    # VALIDATE PROPERTY CITY
+    # ---------------------------------
+
+    country = (country or "").strip()
+    city = (city or "").strip()
+
+    if not country or not city:
+        raise HTTPException(
+            status_code=400,
+            detail="Country and city are required.",
+        )
+
+    try:
+        coordinates = geocode_city_center(
+            country,
+            city,
+        )
+
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=503,
+            detail="City verification service is temporarily unavailable. Please try again.",
+        )
+
+    if not coordinates:
+        raise HTTPException(
+            status_code=400,
+            detail="City or town could not be recognised in the selected country.",
+        )
 
     # ---------------------------------
     # CHECK EXISTING ACTIVE REQUEST
@@ -173,6 +283,8 @@ def create_professional_request(
                 region,
                 city,
                 postal_code,
+                property_relationship,
+                property_relationship_other,
                 requested_service,
                 status,
                 created_at
@@ -203,6 +315,8 @@ def create_professional_request(
             "region": existing_request["region"],
             "city": existing_request["city"],
             "postal_code": existing_request["postal_code"],
+            "property_relationship": existing_request["property_relationship"],
+            "property_relationship_other": existing_request["property_relationship_other"],
             "requested_service": existing_request["requested_service"],
             "status": existing_request["status"],
             "created_at": existing_request["created_at"],
@@ -223,6 +337,8 @@ def create_professional_request(
                 region,
                 city,
                 postal_code,
+                property_relationship,
+                property_relationship_other,
                 requested_service,
                 status
             )
@@ -234,6 +350,8 @@ def create_professional_request(
                 :region,
                 :city,
                 :postal_code,
+                :property_relationship,
+                :property_relationship_other,
                 :requested_service,
                 'available'
             )
@@ -246,6 +364,8 @@ def create_professional_request(
                 region,
                 city,
                 postal_code,
+                property_relationship,
+                property_relationship_other,
                 requested_service,
                 status,
                 created_at
@@ -258,6 +378,8 @@ def create_professional_request(
             "region": region,
             "city": city,
             "postal_code": postal_code,
+            "property_relationship": property_relationship,
+            "property_relationship_other": property_relationship_other,
             "requested_service": requested_service,
         },
     ).mappings().first()
@@ -338,10 +460,61 @@ def create_professional_request(
         "region": result["region"],
         "city": result["city"],
         "postal_code": result["postal_code"],
+        "property_relationship": result["property_relationship"],
+        "property_relationship_other": result["property_relationship_other"],
         "requested_service": result["requested_service"],
         "status": result["status"],
         "created_at": result["created_at"],
         "already_exists": False,
+    }
+
+# =====================================
+# VALIDATE HOME USER CITY
+# =====================================
+
+@router.get("/professional-requests/validate-city")
+def validate_home_user_city(
+    country: str,
+    city: str,
+    country_code: str | None = None,
+    current_user=Depends(get_current_user),
+):
+    country = country.strip()
+    city = city.strip()
+
+    if not country or not city:
+        raise HTTPException(
+            status_code=400,
+            detail="Country and city are required.",
+        )
+
+    try:
+        coordinates = geocode_city_center(
+            country,
+            city,
+            country_code=country_code,
+        )
+
+    except httpx.HTTPError:
+        return {
+            "status": "unavailable",
+            "message": (
+                "City verification service is temporarily unavailable."
+            ),
+        }
+
+    if not coordinates:
+        return {
+            "status": "not_found",
+            "message": (
+                "City or town could not be recognised "
+                "in the selected country."
+            ),
+        }
+
+    return {
+        "status": "verified",
+        "message": "City successfully verified.",
     }
 
 # =====================

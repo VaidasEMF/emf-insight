@@ -415,58 +415,34 @@ function exportBusinessCsv() {
 // =====================
 // 🔥 RESULTS DASHBOARD
 // =====================
-
 function openResultsDashboard() {
 
     // ==================================================
-    // HOME — FREE RESULTS
-    //
-    // Never call Business Results for a Home Project.
+    // HOME — PROPERTY INSIGHTS
     // ==================================================
 
-    if (
-        window.AppMode?.current === "home"
-    ) {
+    if (window.AppMode?.current === "home") {
 
         if (
-            window.AppMode?.current === "home"
+            typeof window.HomeMeasurements?.start === "function"
         ) {
-
-            if (
-                typeof openPropertyHealthDashboard ===
-                "function"
-            ) {
-
-                openPropertyHealthDashboard();
-
-            }
-            else {
-
-                console.warn(
-                    "Property Health Dashboard function unavailable."
-                );
-
-            }
-
-            return;
+            window.HomeMeasurements.start("propertyInsights");
+        } else {
+            console.warn(
+                "Home Property Insights function unavailable."
+            );
         }
 
         return;
     }
 
-
     // ==================================================
     // BUSINESS
     // ==================================================
 
-    if (
-        typeof openBusinessResults ===
-        "function"
-    ) {
-
+    if (typeof openBusinessResults === "function") {
         openBusinessResults();
         return;
-
     }
 
     console.warn(

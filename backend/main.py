@@ -450,7 +450,22 @@ def _ensure_professional_requests_table(db):
         ALTER TABLE professional_requests
         ADD COLUMN IF NOT EXISTS postal_code VARCHAR(30)
     """)
-)
+    )
+
+    db.execute(text("""
+        ALTER TABLE professional_requests
+        ADD COLUMN IF NOT EXISTS requested_service VARCHAR(100)
+    """))
+
+    db.execute(text("""
+        ALTER TABLE professional_requests
+        ADD COLUMN IF NOT EXISTS property_relationship VARCHAR(50)
+    """))
+
+    db.execute(text("""
+        ALTER TABLE professional_requests
+        ADD COLUMN IF NOT EXISTS property_relationship_other VARCHAR(255)
+    """))
 
 def _ensure_professional_contact_points_tables(db):
     db.execute(text("""

@@ -14454,6 +14454,9 @@ ADMIN PAYMENTS
 
             renderPricing();
 
+            // Refresh Home Workflow prices using the newly selected currency.
+            window.loadHomeWorkflowSelectionPricing?.();
+
             // Refresh currency-dependent account sections
             if (window.currentUser) {
                 loadUser();

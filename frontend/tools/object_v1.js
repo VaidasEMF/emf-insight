@@ -1407,6 +1407,8 @@ function placeObject(evt) {
             window.AppMode?.current === "home" &&
             window.objectTool?.pendingLifestyleDimensions
             ? {
+                rotationDeg: 0,
+
                 lifestylePreset:
                     window.objectTool.pendingLifestyleDimensions.presetKey,
 
@@ -2416,10 +2418,26 @@ function drawHomeMeasurementPointsLayer() {
                 !Number.isFinite(Number(point.y))
             ) return;
 
-            const screen = window.EMFViewport.worldPoint({
-                x: Number(point.x),
-                y: Number(point.y)
-            });
+            // ==================================================
+            // HOME WELLNESS — ROTATE MEASUREMENT POINT WITH ZONE
+            // ==================================================
+
+            const zoneRotationRad =
+                (((Number(zone.rotationDeg) || 0) % 360 + 360) % 360) *
+                Math.PI / 180;
+
+            const cos = Math.cos(zoneRotationRad);
+            const sin = Math.sin(zoneRotationRad);
+
+            const offsetX = Number(point.x) - Number(zone.x);
+            const offsetY = Number(point.y) - Number(zone.y);
+
+            const rotatedPoint = {
+                x: Number(zone.x) + offsetX * cos - offsetY * sin,
+                y: Number(zone.y) + offsetX * sin + offsetY * cos
+            };
+
+            const screen = window.EMFViewport.worldPoint(rotatedPoint);
 
 
             const status = point.status ||
@@ -2689,11 +2707,60 @@ function drawObjects() {
             clientHomeLayers.outdoorSources
         );
 
+    const placedRelationshipLabels = [];
+
+    // Reserve positions occupied by Outdoor "Approximate" labels.
+
+    ctx.font = "9px Inter";
+
+    const approximateLabelWidth =
+        ctx.measureText("Approximate").width + 8;
+
+    allObjects.forEach(obj => {
+
+        const isOutdoor =
+            window.OUTDOOR_SOURCE_TYPES?.includes(obj.type) ||
+            obj.placementType === "outdoor";
+
+        if (
+            !isOutdoor ||
+            obj.spatialConfidence !== "approximate"
+        ) {
+            return;
+        }
+
+        const meta =
+            OBJECT_CONFIGS?.[obj.type];
+
+        if (!meta) return;
+
+        const p =
+            EMFViewport.worldPoint(obj);
+
+        const labelY =
+            p.y + meta.height / 2 + 46;
+
+        placedRelationshipLabels.push({
+
+            left:
+                p.x - approximateLabelWidth / 2,
+
+            right:
+                p.x + approximateLabelWidth / 2,
+
+            top:
+                labelY - 8,
+
+            bottom:
+                labelY + 8
+        });
+
+    });
 
     if (shouldDrawOutdoorRelationships) {
 
         outdoorRelationships.forEach(
-            relationship => {
+            (relationship, relationshipIndex) => {
 
                 const source =
                     propertyOutdoorSources.find(
@@ -2781,12 +2848,15 @@ function drawObjects() {
                         zonePoint.x
                     ) / 2;
 
-
                 const midY =
                     (
                         sourcePoint.y +
                         zonePoint.y
                     ) / 2;
+
+                const labelOffsetY =
+                    (relationshipIndex % 3 - 1) * 22;
+
 
 
                 const zoneMeta =
@@ -2829,23 +2899,67 @@ function drawObjects() {
                         text
                     ).width;
 
+                const labelWidth =
+                    textWidth + 10;
+
+                const labelHeight = 16;
+
+                const candidateOffsets = [
+                    [0, 0],
+                    [0, -22],
+                    [0, 22],
+                    [0, -44],
+                    [0, 44],
+                    [0, -66],
+                    [0, 66],
+                    [-50, 0],
+                    [50, 0]
+                ];
+
+                let labelX = midX;
+                let labelY = midY;
+
+                for (const [offsetX, offsetY] of candidateOffsets) {
+
+                    const candidateX =
+                        midX + offsetX;
+
+                    const candidateY =
+                        midY + offsetY;
+
+                    const candidate = {
+                        left: candidateX - labelWidth / 2,
+                        right: candidateX + labelWidth / 2,
+                        top: candidateY - labelHeight / 2,
+                        bottom: candidateY + labelHeight / 2
+                    };
+
+                    const overlaps =
+                        placedRelationshipLabels.some(existing =>
+                            candidate.left < existing.right &&
+                            candidate.right > existing.left &&
+                            candidate.top < existing.bottom &&
+                            candidate.bottom > existing.top
+                        );
+
+                    if (!overlaps) {
+                        labelX = candidateX;
+                        labelY = candidateY;
+
+                        placedRelationshipLabels.push(candidate);
+
+                        break;
+                    }
+                }
 
                 ctx.fillStyle =
                     "rgba(255,255,255,0.88)";
 
 
                 ctx.fillRect(
-
-                    midX -
-                    textWidth / 2 -
-                    5,
-
-                    midY -
-                    8,
-
-                    textWidth +
-                    10,
-
+                    labelX - textWidth / 2 - 5,
+                    labelY - 8,
+                    textWidth + 10,
                     16
                 );
 
@@ -2856,8 +2970,8 @@ function drawObjects() {
 
                 ctx.fillText(
                     text,
-                    midX,
-                    midY
+                    labelX,
+                    labelY
                 );
 
 
@@ -3025,46 +3139,61 @@ function drawObjects() {
                     Number(obj.measurementZoneDimensions.depth) /
                     metersPerPlanPixel;
 
-                const leftPoint =
-                    EMFViewport.worldPoint({
-                        x: obj.x - zoneWidthPlanPx / 2,
-                        y: obj.y
+                const zoneRotationRad =
+                    (
+                        ((Number(obj.rotationDeg) || 0) % 360 + 360) % 360
+                    ) * Math.PI / 180;
+
+                const cos = Math.cos(zoneRotationRad);
+                const sin = Math.sin(zoneRotationRad);
+
+                const rotateZoneCorner = (offsetX, offsetY) => {
+                    return EMFViewport.worldPoint({
+                        x: obj.x + offsetX * cos - offsetY * sin,
+                        y: obj.y + offsetX * sin + offsetY * cos
                     });
+                };
 
-                const rightPoint =
-                    EMFViewport.worldPoint({
-                        x: obj.x + zoneWidthPlanPx / 2,
-                        y: obj.y
-                    });
+                const halfWidth = zoneWidthPlanPx / 2;
+                const halfDepth = zoneDepthPlanPx / 2;
 
-                const topPoint =
-                    EMFViewport.worldPoint({
-                        x: obj.x,
-                        y: obj.y - zoneDepthPlanPx / 2
-                    });
+                const topLeft =
+                    rotateZoneCorner(-halfWidth, -halfDepth);
 
-                const bottomPoint =
-                    EMFViewport.worldPoint({
-                        x: obj.x,
-                        y: obj.y + zoneDepthPlanPx / 2
-                    });
+                const topRight =
+                    rotateZoneCorner(halfWidth, -halfDepth);
 
-                const zoneWidth =
-                    Math.abs(rightPoint.x - leftPoint.x);
+                const bottomRight =
+                    rotateZoneCorner(halfWidth, halfDepth);
 
-                const zoneHeight =
-                    Math.abs(bottomPoint.y - topPoint.y);
+                const bottomLeft =
+                    rotateZoneCorner(-halfWidth, halfDepth);
 
                 ctx.save();
 
                 ctx.beginPath();
 
-                ctx.rect(
-                    p.x - zoneWidth / 2,
-                    p.y - zoneHeight / 2,
-                    zoneWidth,
-                    zoneHeight
+                ctx.moveTo(
+                    topLeft.x,
+                    topLeft.y
                 );
+
+                ctx.lineTo(
+                    topRight.x,
+                    topRight.y
+                );
+
+                ctx.lineTo(
+                    bottomRight.x,
+                    bottomRight.y
+                );
+
+                ctx.lineTo(
+                    bottomLeft.x,
+                    bottomLeft.y
+                );
+
+                ctx.closePath();
 
                 ctx.fillStyle =
                     "rgba(37, 99, 235, 0.12)";
@@ -3088,6 +3217,111 @@ function drawObjects() {
                 );
 
                 ctx.stroke();
+
+                // ==================================================
+                // HOME WELLNESS — LIFESTYLE ROTATION HANDLE
+                // ==================================================
+
+                if (
+                    window.objectTool?.rotationHandle?.objectId === obj.id
+                ) {
+                    window.objectTool.rotationHandle = null;
+                }
+
+                if (
+                    window.AppMode?.current === "home" &&
+                    tool?.selectedObjectId === obj.id
+                ) {
+                    const topCenter = {
+                        x: (topLeft.x + topRight.x) / 2,
+                        y: (topLeft.y + topRight.y) / 2
+                    };
+
+                    const dx = topCenter.x - p.x;
+                    const dy = topCenter.y - p.y;
+
+                    const length = Math.hypot(dx, dy) || 1;
+
+                    const handle = {
+                        x: topCenter.x + (dx / length) * 28,
+                        y: topCenter.y + (dy / length) * 28
+                    };
+
+                    window.objectTool.rotationHandle = {
+                        objectId: obj.id,
+                        x: handle.x,
+                        y: handle.y,
+                        radius: 14
+                    };
+
+                    ctx.save();
+
+                    ctx.setLineDash([]);
+
+                    // Connector
+                    ctx.beginPath();
+                    ctx.moveTo(topCenter.x, topCenter.y);
+                    ctx.lineTo(handle.x, handle.y);
+                    ctx.strokeStyle = "#2563eb";
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    // Handle background
+                    ctx.beginPath();
+                    ctx.arc(handle.x, handle.y, 11, 0, Math.PI * 2);
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fill();
+                    ctx.strokeStyle = "#2563eb";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    // Rotation arrow
+                    ctx.beginPath();
+                    ctx.arc(
+                        handle.x,
+                        handle.y,
+                        5,
+                        -Math.PI * 0.75,
+                        Math.PI * 0.65
+                    );
+                    ctx.strokeStyle = "#2563eb";
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+
+                    // Arrow head
+                    ctx.beginPath();
+                    ctx.moveTo(handle.x + 3.5, handle.y + 3.5);
+                    ctx.lineTo(handle.x + 6.5, handle.y + 2.5);
+                    ctx.lineTo(handle.x + 5.5, handle.y + 5.5);
+                    ctx.stroke();
+
+                    // Rotation angle indicator — Home Wellness only
+                    if (
+                        window.AppMode?.current === "home" &&
+                        window.objectTool?.rotationState?.object?.id === obj.id
+                    ) {
+                        const angleLabel =
+                            `${Math.round(Number(obj.rotationDeg) || 0)}°`;
+
+                        const labelX = handle.x + 16;
+                        const labelY = handle.y - 30;
+
+                        ctx.fillStyle = "#1e3a8a";
+                        ctx.fillRect(labelX, labelY, 42, 22);
+
+                        ctx.strokeStyle = "#ffffff";
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(labelX, labelY, 42, 22);
+
+                        ctx.fillStyle = "#ffffff";
+                        ctx.font = "bold 12px Arial";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(angleLabel, labelX + 21, labelY + 11);
+                    }
+
+                    ctx.restore();
+                }
 
                 ctx.restore();
             }
@@ -3317,20 +3551,51 @@ function drawObjects() {
 
 
 
-                ctx.drawImage(
+                const shouldRotateLifestyleSymbol =
+                    window.AppMode?.current === "home" &&
+                    (
+                        obj.placementType === "zone" ||
+                        obj.placementMode === "zone"
+                    );
 
-                    img,
+                if (shouldRotateLifestyleSymbol) {
 
-                    p.x -
-                    meta.width / 2,
+                    const rotationRad =
+                        (
+                            (Number(EMFViewport.rotationDeg) || 0) +
+                            (Number(obj.rotationDeg) || 0)
+                        ) * Math.PI / 180;
 
-                    p.y -
-                    meta.height / 2,
+                    ctx.save();
 
-                    meta.width,
+                    ctx.translate(
+                        p.x,
+                        p.y
+                    );
 
-                    meta.height
-                );
+                    ctx.rotate(rotationRad);
+
+                    ctx.drawImage(
+                        img,
+                        -meta.width / 2,
+                        -meta.height / 2,
+                        meta.width,
+                        meta.height
+                    );
+
+                    ctx.restore();
+
+                } else {
+
+                    ctx.drawImage(
+                        img,
+                        p.x - meta.width / 2,
+                        p.y - meta.height / 2,
+                        meta.width,
+                        meta.height
+                    );
+
+                }
 
 
                 ctx.shadowBlur =

@@ -48,9 +48,7 @@ window.EMFViewport = {
 
     activeFloorId: null,
 
-    // ==================================================
-    // UPDATE
-    // ==================================================
+    rotationDeg: 0,
 
     // ==================================================
     // UPDATE
@@ -110,6 +108,29 @@ window.EMFViewport = {
 
         this.imageHeight =
             imageHeight;
+
+        const activePlanVersion =
+            Array.isArray(floor?.planVersions)
+                ? floor.planVersions.find(
+                    version =>
+                        version.id === floor.activePlanVersionId
+                )
+                : null;
+
+        if (window.AppMode?.current === "business") {
+
+            this.rotationDeg =
+                Number.isFinite(Number(floor?.rotationDeg))
+                    ? Number(floor.rotationDeg)
+                    : 0;
+
+        } else {
+
+            this.rotationDeg =
+                Number.isFinite(Number(activePlanVersion?.plan?.rotationDeg))
+                    ? Number(activePlanVersion.plan.rotationDeg)
+                    : 0;
+        }
 
         // ==================================================
         // NO IMAGE
@@ -207,62 +228,36 @@ window.EMFViewport = {
         }
 
         // ==================================================
-        // IMAGE RATIO
+        // ROTATED IMAGE BOUNDS
         // ==================================================
 
-        const imageRatio =
-            imageWidth /
-            imageHeight;
+        const rotationRad =
+            this.rotationDeg * Math.PI / 180;
 
-        const viewportRatio =
-            this.viewportWidth /
-            this.viewportHeight;
+        const absCos =
+            Math.abs(Math.cos(rotationRad));
 
-        // ==================================================
-        // FIT IMAGE INTO VIEWPORT
-        // ==================================================
+        const absSin =
+            Math.abs(Math.sin(rotationRad));
 
-        let baseDrawWidth;
+        const rotatedImageWidth =
+            imageWidth * absCos +
+            imageHeight * absSin;
 
-        let baseDrawHeight;
-
-        if (
-            imageRatio >
-            viewportRatio
-        ) {
-
-            // ----------------------------------------------
-            // IMAGE IS WIDER
-            // ----------------------------------------------
-
-            baseDrawWidth =
-                this.viewportWidth;
-
-            baseDrawHeight =
-                this.viewportWidth /
-                imageRatio;
-        }
-        else {
-
-            // ----------------------------------------------
-            // IMAGE IS TALLER
-            // ----------------------------------------------
-
-            baseDrawHeight =
-                this.viewportHeight;
-
-            baseDrawWidth =
-                this.viewportHeight *
-                imageRatio;
-        }
+        const rotatedImageHeight =
+            imageWidth * absSin +
+            imageHeight * absCos;
 
         // ==================================================
-        // BASE SCALE
+        // FIT ROTATED IMAGE INTO VIEWPORT
         // ==================================================
 
         this.baseScale =
-            baseDrawWidth /
-            imageWidth;
+            Math.min(
+                this.viewportWidth / rotatedImageWidth,
+                this.viewportHeight / rotatedImageHeight
+            );
+
 
         // ==================================================
         // FINAL SCALE
@@ -378,6 +373,27 @@ window.EMFViewport = {
         this.drawHeight =
             this.imageHeight *
             this.scale;
+
+        // ==================================================
+        // ROTATED DRAW BOUNDS
+        // ==================================================
+
+        const rotationRad =
+            this.rotationDeg * Math.PI / 180;
+
+        const absCos =
+            Math.abs(Math.cos(rotationRad));
+
+        const absSin =
+            Math.abs(Math.sin(rotationRad));
+
+        this.rotatedDrawWidth =
+            this.drawWidth * absCos +
+            this.drawHeight * absSin;
+
+        this.rotatedDrawHeight =
+            this.drawWidth * absSin +
+            this.drawHeight * absCos;
 
         // ==================================================
         // RESET PAN AT FIT
@@ -696,11 +712,11 @@ window.EMFViewport = {
         const baseOffsetX =
             (
                 this.viewportWidth -
-                this.drawWidth
+                this.rotatedDrawWidth
             ) / 2;
 
         if (
-            this.drawWidth <=
+            this.rotatedDrawWidth <=
             this.viewportWidth
         ) {
 
@@ -711,7 +727,7 @@ window.EMFViewport = {
 
             const minOffsetX =
                 this.viewportWidth -
-                this.drawWidth;
+                this.rotatedDrawWidth;
 
             const maxOffsetX =
                 0;
@@ -741,11 +757,11 @@ window.EMFViewport = {
         const baseOffsetY =
             (
                 this.viewportHeight -
-                this.drawHeight
+                this.rotatedDrawHeight
             ) / 2;
 
         if (
-            this.drawHeight <=
+            this.rotatedDrawHeight <=
             this.viewportHeight
         ) {
 
@@ -756,7 +772,7 @@ window.EMFViewport = {
 
             const minOffsetY =
                 this.viewportHeight -
-                this.drawHeight;
+                this.rotatedDrawHeight;
 
             const maxOffsetY =
                 0;
@@ -818,22 +834,40 @@ window.EMFViewport = {
     // WORLD → SCREEN
     // ==================================================
 
-    worldToScreen(
-        x,
-        y
-    ) {
+    worldToScreen(x, y) {
+
+        const centerX =
+            this.offsetX +
+            this.drawWidth / 2;
+
+        const centerY =
+            this.offsetY +
+            this.drawHeight / 2;
+
+        const rotationRad =
+            this.rotationDeg * Math.PI / 180;
+
+        const screenX =
+            this.offsetX +
+            x * this.scale;
+
+        const screenY =
+            this.offsetY +
+            y * this.scale;
+
+        const dx = screenX - centerX;
+        const dy = screenY - centerY;
 
         return {
-
             x:
-                this.offsetX +
-                x *
-                this.scale,
+                centerX +
+                dx * Math.cos(rotationRad) -
+                dy * Math.sin(rotationRad),
 
             y:
-                this.offsetY +
-                y *
-                this.scale
+                centerY +
+                dx * Math.sin(rotationRad) +
+                dy * Math.cos(rotationRad)
         };
     },
 
@@ -841,35 +875,49 @@ window.EMFViewport = {
     // SCREEN → WORLD
     // ==================================================
 
-    screenToWorld(
-        x,
-        y
-    ) {
+    screenToWorld(x, y) {
 
-        if (
-            !this.scale
-        ) {
-
+        if (!this.scale) {
             return {
                 x: 0,
                 y: 0
             };
         }
 
-        return {
+        const centerX =
+            this.offsetX +
+            this.drawWidth / 2;
 
+        const centerY =
+            this.offsetY +
+            this.drawHeight / 2;
+
+        const rotationRad =
+            -this.rotationDeg * Math.PI / 180;
+
+        const dx =
+            x - centerX;
+
+        const dy =
+            y - centerY;
+
+        const unrotatedX =
+            centerX +
+            dx * Math.cos(rotationRad) -
+            dy * Math.sin(rotationRad);
+
+        const unrotatedY =
+            centerY +
+            dx * Math.sin(rotationRad) +
+            dy * Math.cos(rotationRad);
+
+        return {
             x:
-                (
-                    x -
-                    this.offsetX
-                ) /
+                (unrotatedX - this.offsetX) /
                 this.scale,
 
             y:
-                (
-                    y -
-                    this.offsetY
-                ) /
+                (unrotatedY - this.offsetY) /
                 this.scale
         };
     },

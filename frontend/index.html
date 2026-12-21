@@ -20181,6 +20181,236 @@
         padding: 14px;
       }
     }
+
+
+    /* Combined Property context and location card */
+    #professionalAssessmentLocationModal .home-request-property-overview {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+      padding: 14px 16px;
+      border: 1px solid #dbe3ed;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    #professionalAssessmentLocationModal .home-request-property-overview>#professionalAssessmentPropertyContext {
+      grid-column: auto;
+      margin: 0;
+      padding: 8px;
+      background: transparent;
+      border: none;
+      align-self: center;
+    }
+
+    #professionalAssessmentLocationModal .home-request-property-overview .home-request-property-location {
+      display: block;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+
+    #professionalAssessmentLocationModal .home-request-property-overview .home-request-property-location button {
+      margin-top: 8px;
+    }
+
+
+
+    #professionalAssessmentLocationModal .home-request-property-location button.secondary-btn:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    @media (max-width: 650px) {
+      #professionalAssessmentLocationModal .home-request-property-overview {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+    }
+
+    /* HOME WELLNESS – FINAL ASSESSMENT PATHS */
+
+    .sidebar .assessment-paths-card {
+      padding: 12px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+    }
+
+    .sidebar .assessment-paths-heading {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .sidebar .assessment-path-btn {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 16px;
+      grid-template-rows: auto auto;
+      align-items: center;
+      column-gap: 8px;
+      row-gap: 6px;
+
+      width: 100%;
+      min-height: 64px;
+      padding: 9px 11px;
+      margin: 0 0 8px 0;
+      box-sizing: border-box;
+
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      color: #1e293b;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sidebar .assessment-path-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .sidebar .assessment-path-btn:hover {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    /* Selected assessment path */
+    .sidebar .assessment-path-btn.active {
+      background: #eff6ff;
+      border: 2px solid #2563eb;
+      border-left: 5px solid #2563eb;
+      color: #1e40af;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+    }
+
+    .sidebar .assessment-path-btn.active .assessment-path-title {
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .sidebar .assessment-path-btn.active .assessment-path-arrow {
+      color: #2563eb;
+      font-weight: 700;
+    }
+
+    .assessment-path-title {
+      grid-column: 1;
+      grid-row: 1;
+      min-width: 0;
+      white-space: nowrap;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 650;
+    }
+
+    .assessment-path-arrow {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      justify-self: end;
+      align-self: center;
+      display: block;
+      font-size: 18px;
+      color: #94a3b8;
+    }
+
+
+
+
+    #homeBtnSimpleReport .assessment-path-price {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    #homeBtnGuidedMeasurement .assessment-path-price {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    #homeBtnGetProfessionalHelp .assessment-path-price {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .assessment-path-price>span[id] {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+    }
+
+    .assessment-path-price small {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      opacity: 0.75;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+
+
+
+    /* FINAL PRICE BADGES AND DESCRIPTIONS */
+
+    .assessment-path-meta {
+      grid-column: 1 / 3;
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto 16px;
+      align-items: center;
+      column-gap: 3px;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .assessment-path-price {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      margin-right: -4px;
+      gap: 2px;
+    }
+
+    .assessment-path-price small {
+      margin-left: -2px;
+      font-size: 10px;
+    }
+
+    #homeBtnSimpleReport .assessment-path-price>span[id] {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    #homeBtnGuidedMeasurement .assessment-path-price>span[id] {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .assessment-path-price small {
+      padding: 0;
+      background: transparent;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+
+    .assessment-path-description {
+      grid-column: 1;
+      grid-row: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 9px;
+      color: #64748b;
+    }
   </style>
 
 
@@ -24024,6 +24254,90 @@
       margin-top: 8px;
       font-size: 11px;
       color: #94a3b8;
+    }
+
+
+
+    /* HOME WELLNESS SETTINGS VIEW */
+
+    .home-settings-view {
+      display: none;
+      width: 100%;
+      min-height: calc(100vh - 140px);
+      padding: 32px;
+      box-sizing: border-box;
+      background: #f7faff;
+      overflow-y: auto;
+    }
+
+    /* HIDE HOME PROJECT WORKSPACE WHILE SETTINGS IS OPEN */
+
+    body.home-settings-open #projectHeader,
+    body.home-settings-open #homeWorkflowBar,
+    body.home-settings-open #homeCurrentFloorCard,
+    body.home-settings-open #homeEmptyPlanState,
+    body.home-settings-open .project-meta,
+    body.home-settings-open .business-workspace-body {
+      display: none !important;
+    }
+
+    .home-settings-container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .home-settings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .home-settings-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .home-settings-header h2 {
+      margin: 0;
+      font-size: 28px;
+      color: #172033;
+    }
+
+    .home-settings-header p {
+      margin: 8px 0 0;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .home-settings-back-btn {
+      padding: 10px 16px;
+      border: 1px solid #dbe3ee;
+      border-radius: 9px;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .home-settings-back-btn:hover {
+      background: #f1f5f9;
+    }
+
+    @media (max-width: 640px) {
+      .home-settings-view {
+        padding: 20px 14px;
+      }
+
+      .home-settings-header {
+        flex-direction: column;
+      }
     }
 
 
@@ -34240,6 +34554,92 @@
       background: #1d4ed8;
     }
 
+    /* Professional Assessment Wizard Notice */
+    .pa-wizard-notice-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483646;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+    }
+
+    .pa-wizard-notice-card {
+      width: 100%;
+      max-width: 430px;
+      padding: 28px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      text-align: center;
+      animation: paNoticeAppear 0.18s ease-out;
+    }
+
+    .pa-wizard-notice-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #eff6ff;
+      color: #2563eb;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .pa-wizard-notice-card h3 {
+      margin: 0 0 10px;
+      color: #172033;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .pa-wizard-notice-card p {
+      margin: 0;
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .pa-wizard-notice-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    .pa-wizard-notice-actions button {
+      min-width: 100px;
+      padding: 11px 26px;
+      border: none;
+      border-radius: 9px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pa-wizard-notice-actions button:hover {
+      background: #1d4ed8;
+    }
+
+    @keyframes paNoticeAppear {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
 
     .pa-access-expired {
       display: inline-block;
@@ -34656,14 +35056,13 @@
 
 
     /* HOME WORKFLOW HEADER — FINAL CONTAINER FIX */
-
     #projectHeader #workspaceAccessSummary {
       display: flex !important;
-      flex: 0 0 auto !important;
-      width: max-content !important;
-      min-width: max-content !important;
-      max-width: none !important;
-      flex-shrink: 0 !important;
+      flex: 0 1 300px !important;
+      width: 300px !important;
+      min-width: 0 !important;
+      max-width: 300px !important;
+      flex-shrink: 1 !important;
     }
 
     #projectHeader #workspaceAccessInfoButton {
@@ -35326,6 +35725,493 @@
       min-height: 0;
       overflow-y: auto;
     }
+
+
+    /* ==========================================
+   PROFESSIONAL ASSESSMENT — FORM DESIGN
+   Scoped only to the Home Wellness request modal
+   ========================================== */
+
+    #professionalAssessmentLocationModal .home-request-step {
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    #professionalAssessmentLocationModal .home-request-section-title {
+      margin: 0 0 12px;
+      color: #172b4d;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    #professionalAssessmentLocationModal .home-request-step>p {
+      margin: 0 0 22px;
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* Form groups */
+
+    #professionalAssessmentLocationModal .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 19px;
+    }
+
+    #professionalAssessmentLocationModal .form-group>label {
+      color: #334155;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    #professionalAssessmentLocationModal .form-group input:not([type="radio"]):not([type="checkbox"]),
+    #professionalAssessmentLocationModal .form-group select,
+    #professionalAssessmentLocationModal .form-group textarea {
+      width: 100%;
+      min-height: 46px;
+      box-sizing: border-box;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #172b4d;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.4;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    #professionalAssessmentLocationModal .form-group input:focus,
+    #professionalAssessmentLocationModal .form-group select:focus,
+    #professionalAssessmentLocationModal .form-group textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+    }
+
+    #professionalAssessmentLocationModal .form-group input[readonly] {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #475569;
+      cursor: default;
+    }
+
+    /* Verification status */
+
+    #professionalAssessmentLocationModal #professionalAssessmentEmailStatus,
+    #professionalAssessmentLocationModal #professionalAssessmentPhoneStatus {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.5;
+    }
+
+    /* Information card */
+
+    #professionalAssessmentLocationModal .home-request-info-card {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border: 1px solid #dbe5f1;
+      border-radius: 11px;
+      background: #f8fbff;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* Manage contact details */
+
+    #professionalAssessmentLocationModal .home-request-step button.secondary-btn {
+      min-height: 42px;
+      margin-top: 14px;
+      padding: 10px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease;
+    }
+
+    #professionalAssessmentLocationModal .home-request-step button.secondary-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    /* Manage Property Details — soft blue style */
+    #professionalAssessmentLocationModal .home-request-step[data-step="1"] .home-request-property-location button.secondary-btn {
+      background: #eff6ff;
+      color: #2563eb;
+      border: 1px solid #bfdbfe;
+      font-weight: 600;
+    }
+
+    #professionalAssessmentLocationModal .home-request-step[data-step="1"] .home-request-property-location button.secondary-btn:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    /* Footer buttons */
+
+    #professionalAssessmentLocationModal .home-request-wizard-footer button {
+      min-height: 42px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Mobile */
+
+    @media (max-width: 600px) {
+      #professionalAssessmentLocationModal .home-request-step {
+        font-size: 13px;
+      }
+
+      #professionalAssessmentLocationModal .home-request-section-title {
+        font-size: 17px;
+      }
+
+      #professionalAssessmentLocationModal .form-group {
+        margin-bottom: 16px;
+      }
+
+      #professionalAssessmentLocationModal .form-group input:not([type="radio"]):not([type="checkbox"]),
+      #professionalAssessmentLocationModal .form-group select,
+      #professionalAssessmentLocationModal .form-group textarea {
+        min-height: 44px;
+        font-size: 16px;
+      }
+
+      #professionalAssessmentLocationModal .home-request-info-card {
+        padding: 13px 14px;
+      }
+    }
+
+
+    /* ==========================================
+   PROFESSIONAL ASSESSMENT — COMPACT LAYOUT
+   ========================================== */
+
+    /* Modal dimensions */
+    #professionalAssessmentLocationModal .professional-assessment-dialog {
+      width: min(880px, calc(100vw - 40px));
+      max-width: 880px;
+      max-height: 88vh;
+      border-radius: 18px;
+    }
+
+    /* Wizard height */
+    #professionalAssessmentLocationModal .home-request-wizard {
+      max-height: 88vh;
+    }
+
+    /* Two-column layout: Step 1 */
+    #professionalAssessmentLocationModal .home-request-step[data-step="1"].active,
+    #professionalAssessmentLocationModal .home-request-step[data-step="2"].active {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 22px;
+      row-gap: 16px;
+      align-content: start;
+    }
+
+    /* Full-width elements in Step 1 */
+    #professionalAssessmentLocationModal .home-request-step[data-step="1"]>h3,
+    #professionalAssessmentLocationModal .home-request-step[data-step="1"]>p,
+    #professionalAssessmentLocationModal #professionalAssessmentPropertyContext,
+    #professionalAssessmentLocationModal #professionalAssessmentAvailability,
+    #professionalAssessmentLocationModal .home-request-step[data-step="1"]>.form-group:has(.professional-assessment-relationship-options) {
+      grid-column: 1 / -1;
+    }
+
+
+    /* Property location card — full width in Step 1 */
+    #professionalAssessmentLocationModal .home-request-step[data-step="1"]>.home-request-property-location {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      column-gap: 16px;
+      row-gap: 8px;
+      padding: 12px 14px;
+      border: 1px solid #dbe3ed;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    #professionalAssessmentLocationModal .home-request-property-location-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px 12px;
+    }
+
+    #professionalAssessmentLocationModal .home-request-property-location-grid .form-group {
+      gap: 3px;
+    }
+
+    #professionalAssessmentLocationModal .home-request-property-location input,
+    #professionalAssessmentLocationModal .home-request-property-location select {
+      background: #ffffff;
+      color: #334155;
+      min-height: 36px;
+      padding: 6px 9px;
+    }
+
+    #professionalAssessmentLocationModal .home-request-property-location button {
+      white-space: nowrap;
+      min-height: 36px;
+      margin: 0 0 1px;
+    }
+
+    @media (max-width: 650px) {
+      #professionalAssessmentLocationModal .home-request-step[data-step="1"]>.home-request-property-location {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      #professionalAssessmentLocationModal .home-request-property-location-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      #professionalAssessmentLocationModal .home-request-property-location button {
+        justify-self: start;
+      }
+    }
+
+
+    /* Full-width elements in Step 2 */
+    #professionalAssessmentLocationModal .home-request-step[data-step="2"]>h3,
+    #professionalAssessmentLocationModal .home-request-step[data-step="2"]>p,
+    #professionalAssessmentLocationModal .home-request-step[data-step="2"]>.home-request-info-card,
+    #professionalAssessmentLocationModal .home-request-step[data-step="2"]>button {
+      grid-column: 1 / -1;
+    }
+
+    /* Consistent form spacing */
+    #professionalAssessmentLocationModal .home-request-step .form-group {
+      min-width: 0;
+      margin-bottom: 0;
+    }
+
+    /* Relationship choices */
+    #professionalAssessmentLocationModal .professional-assessment-relationship-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    #professionalAssessmentLocationModal .professional-assessment-relationship-options label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid #dbe3ed;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Mobile: return to one column */
+    @media (max-width: 650px) {
+      #professionalAssessmentLocationModal .professional-assessment-dialog {
+        width: calc(100vw - 20px);
+        max-height: 94vh;
+      }
+
+      #professionalAssessmentLocationModal .home-request-wizard {
+        max-height: 94vh;
+      }
+
+      #professionalAssessmentLocationModal .home-request-step[data-step="1"].active,
+      #professionalAssessmentLocationModal .home-request-step[data-step="2"].active {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 14px;
+      }
+
+      #professionalAssessmentLocationModal .home-request-step[data-step="1"]>*,
+      #professionalAssessmentLocationModal .home-request-step[data-step="2"]>* {
+        grid-column: 1;
+      }
+
+      #professionalAssessmentLocationModal .professional-assessment-relationship-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+
+    /* ==========================================
+   PROFESSIONAL ASSESSMENT — TIGHTER SPACING
+   ========================================== */
+
+    /* Reduce content area padding */
+    #professionalAssessmentLocationModal .home-request-wizard-body {
+      padding: 18px 32px;
+    }
+
+    /* Compact grid */
+    #professionalAssessmentLocationModal .home-request-step[data-step="1"].active,
+    #professionalAssessmentLocationModal .home-request-step[data-step="2"].active {
+      column-gap: 18px;
+      row-gap: 9px;
+    }
+
+    /* Section heading */
+    #professionalAssessmentLocationModal .home-request-section-title {
+      margin-bottom: 5px;
+      font-size: 18px;
+    }
+
+    /* Introductory text */
+    #professionalAssessmentLocationModal .home-request-step>p {
+      margin: 0 0 7px;
+      line-height: 1.4;
+    }
+
+    /* Property context card */
+    #professionalAssessmentLocationModal #professionalAssessmentPropertyContext {
+      margin: 0 0 2px;
+      padding: 12px 16px;
+    }
+
+    #professionalAssessmentLocationModal #professionalAssessmentPropertyContext .home-request-section-title {
+      margin-bottom: 5px;
+    }
+
+    /* Form groups */
+    #professionalAssessmentLocationModal .home-request-step .form-group {
+      gap: 5px;
+      margin-bottom: 0;
+    }
+
+    #professionalAssessmentLocationModal .home-request-step .form-group>label {
+      font-size: 12px;
+    }
+
+    /* Inputs */
+    #professionalAssessmentLocationModal .home-request-step .form-group input:not([type="radio"]):not([type="checkbox"]),
+    #professionalAssessmentLocationModal .home-request-step .form-group select,
+    #professionalAssessmentLocationModal .home-request-step .form-group textarea {
+      min-height: 40px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    /* Relationship section */
+    #professionalAssessmentLocationModal .professional-assessment-relationship-options {
+      gap: 8px;
+      margin-top: 7px;
+    }
+
+    #professionalAssessmentLocationModal .professional-assessment-relationship-options label {
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    /* Availability message */
+    #professionalAssessmentLocationModal #professionalAssessmentAvailability {
+      margin-top: 2px;
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+
+    /* Step 2 information card */
+    #professionalAssessmentLocationModal .home-request-step[data-step="2"] .home-request-info-card {
+      margin-top: 5px;
+      padding: 11px 14px;
+      font-size: 12px;
+    }
+
+    /* Manage contact button */
+    #professionalAssessmentLocationModal .home-request-step[data-step="2"] button.secondary-btn {
+      margin-top: 5px;
+      min-height: 38px;
+      padding: 8px 14px;
+    }
+
+    /* Smaller screens */
+    @media (max-width: 650px) {
+      #professionalAssessmentLocationModal .home-request-wizard-body {
+        padding: 15px 18px;
+      }
+
+      #professionalAssessmentLocationModal .home-request-step[data-step="1"].active,
+      #professionalAssessmentLocationModal .home-request-step[data-step="2"].active {
+        row-gap: 11px;
+      }
+    }
+
+    .sidebar .assessment-path-btn {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 16px;
+      grid-template-rows: auto auto;
+      align-items: center;
+      column-gap: 8px;
+      row-gap: 4px;
+
+      width: 100%;
+      min-height: 62px;
+      padding: 9px 12px;
+      margin: 0 0 8px 0;
+      box-sizing: border-box;
+
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      color: #1e293b;
+      text-align: left;
+    }
+
+    .assessment-path-title {
+      grid-column: 1;
+      grid-row: 1;
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: normal;
+      font-size: 13px;
+      line-height: 17px;
+      font-weight: 600;
+    }
+
+
+
+    .assessment-path-price small {
+      font-size: 10px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    #homeWorkflowGuidedMeasurementPrice {
+      color: #1d4ed8;
+    }
+
+    .assessment-path-price.free {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .assessment-path-arrow {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      justify-self: end;
+      font-size: 17px;
+      color: #94a3b8;
+    }
   </style>
 
   <div id="paErrorModal">
@@ -35349,6 +36235,32 @@
     </div>
   </div>
   <!-- END PROFESSIONAL ASSESSMENT ERROR MODAL -->
+
+  <!-- PROFESSIONAL ASSESSMENT WIZARD NOTICE MODAL -->
+  <div id="professionalAssessmentNoticeModal" class="pa-wizard-notice-overlay" role="dialog" aria-modal="true"
+    aria-labelledby="professionalAssessmentNoticeTitle">
+
+    <div class="pa-wizard-notice-card">
+
+      <div class="pa-wizard-notice-icon">
+        !
+      </div>
+
+      <h3 id="professionalAssessmentNoticeTitle">
+        Attention
+      </h3>
+
+      <p id="professionalAssessmentNoticeMessage"></p>
+
+      <div class="pa-wizard-notice-actions">
+        <button type="button" onclick="closeProfessionalAssessmentNotice()">
+          OK
+        </button>
+      </div>
+
+    </div>
+  </div>
+  <!-- END PROFESSIONAL ASSESSMENT WIZARD NOTICE MODAL -->
 
   <!-- BUSINESS SURVEY LOADING -->
   <div id="businessLoadingOverlay" style="
@@ -35804,6 +36716,15 @@
             <span class="my-wellness-nav-copy">
               <strong>Notifications</strong>
               <small>Messages &amp; updates</small>
+            </span>
+          </button>
+
+          <button type="button" class="my-wellness-nav-item" data-home-nav="settings"
+            onclick="window.openHomeSettings?.()">
+            <span class="my-wellness-nav-icon">⚙</span>
+            <span class="my-wellness-nav-copy">
+              <strong>Settings</strong>
+              <small>Account &amp; security</small>
             </span>
           </button>
 
@@ -36474,40 +37395,6 @@
 
             </div>
 
-            <!-- ===================== -->
-            <!-- HOME EMF MEASUREMENTS -->
-            <!-- ===================== -->
-
-            <div id="homeMeasurementsSection" class="home-only sidebar-section">
-
-              <div class="sidebar-section-header">
-                📊 Measurements
-              </div>
-
-              <div class="workflow-hint">
-                Measure real EMF levels in your rooms and lifestyle areas.
-              </div>
-
-
-              <button id="btnHomeDrawRooms" class="secondary-btn" type="button" onclick="
-    if (window.AppMode?.current !== 'home') return false;
-
-    console.log('[HOME] Draw Rooms clicked');
-
-    window.startRoomMode?.();
-
-    return false;
-  ">
-                🏠 Draw Rooms
-              </button>
-
-
-              <button id="btnStartHomeMeasurements" class="secondary-btn" type="button"
-                onclick="window.HomeMeasurements?.start()">
-                📏 Start Measurements
-              </button>
-
-            </div>
 
             <!-- ===================== -->
             <!-- 🔥 OUTDOOR SOURCES -->
@@ -36598,34 +37485,83 @@
 
         <div id="homeProfessionalAssessment" class="home-only sidebar-section">
 
-          <div class="sidebar-section-header">
-            Professional Assessment
-          </div>
+          <!-- ASSESSMENT PATHS -->
+          <div class="assessment-paths-card">
 
-          <div class="sidebar-subtitle">
-            Need a deeper assessment? Connect with an EMF professional
-            for on-site measurement and professional analysis.
-          </div>
-
-          <div id="homeProfessionalAssessmentLocked" class="workflow-hint">
-            <strong>Early Professional Network</strong><br>
-            Our professional network is growing.
-            Availability may vary by location as new professionals join.
-          </div>
-
-          <div id="homeProfessionalAssessmentLocked" class="workflow-hint">
-            Add the complete assessment to your Property Health Record with the Full EMF Insight Report.
-          </div>
-          <button id="homeBtnProfessionalAssessment" class="workflow-action-btn" type="button"
-            onclick="openProfessionalAssessmentLocationModal();">
-            <div class="workflow-action-icon">👥</div>
-
-            <div>
-              <div class="workflow-action-title">Request Professional Assessment</div>
-
-              <div class="workflow-action-subtitle">Connect with a qualified EMF professional</div>
+            <div class="assessment-paths-heading">
+              <span>⚡</span>
+              Choose Assessment Path
             </div>
-          </button>
+            <button id="homeBtnSimpleReport" class="assessment-path-btn" type="button" style="display:none;">
+              <span class="assessment-path-title">Simple Report</span>
+              <span class="assessment-path-arrow">›</span>
+              <span class="assessment-path-meta">
+                <span class="assessment-path-price">
+                  <span id="homeWorkflowSimpleReportPrice">...</span>
+                  <small>one-time</small>
+                </span>
+                <span class="assessment-path-description">PHR access</span>
+              </span>
+            </button>
+
+            <button id="homeBtnGuidedMeasurement" class="assessment-path-btn" type="button" style="display:none;">
+              <span class="assessment-path-title">Guided Measurement</span>
+              <span class="assessment-path-arrow">›</span>
+              <span class="assessment-path-meta">
+                <span class="assessment-path-price">
+                  <span id="homeWorkflowGuidedMeasurementPrice">...</span>
+                  <small>/month</small>
+                </span>
+                <span class="assessment-path-description">Self-measure</span>
+              </span>
+            </button>
+
+            <button id="homeBtnGetProfessionalHelp" class="assessment-path-btn" type="button">
+              <span class="assessment-path-title">Find an EMF Expert</span>
+              <span class="assessment-path-arrow">›</span>
+              <span class="assessment-path-meta">
+                <span class="assessment-path-price free">FREE</span>
+                <span class="assessment-path-description">Marketplace</span>
+              </span>
+            </button>
+
+          </div>
+
+          <!-- PROFESSIONAL REQUEST -->
+          <div id="homeProfessionalRequestCard" class="professional-request-card" style="display:none;">
+
+            <div class="professional-request-heading">
+              <span>👥</span>
+              Professional Request
+              <span class="professional-request-status">Submitted</span>
+            </div>
+
+            <div id="homeProfessionalAssessmentLocked" class="workflow-hint">
+            </div>
+
+            <button id="homeBtnProfessionalAssessment" class="professional-request-main-btn" type="button">
+              <span>↗</span>
+              My Request
+              <span>›</span>
+            </button>
+
+            <div class="professional-request-divider"></div>
+
+            <div class="professional-request-footer">
+              Continue with your own assessment:
+            </div>
+
+            <div class="professional-request-quick-actions">
+              <button type="button" onclick="window.HomeMeasurements?.start('report')">
+                Simple Report <span>€15</span>
+              </button>
+
+              <button type="button" onclick="window.HomeMeasurements?.start('guided')">
+                Guided <span>€19/mo</span>
+              </button>
+            </div>
+
+          </div>
 
         </div>
 
@@ -36664,33 +37600,109 @@
                 <section class="home-request-step active" data-step="1">
                   <h3 class="home-request-section-title">Property & Location</h3>
 
-                  <div id="professionalAssessmentPropertyContext" class="home-request-info-card">
-                    <div class="home-request-section-title">Property for this request</div>
-                    <div id="professionalAssessmentPropertyName">My Property</div>
-                    <div id="professionalAssessmentProjectId">Project ID: —</div>
+
+                  <div class="home-request-property-overview">
+
+                    <div id="professionalAssessmentPropertyContext" class="home-request-info-card">
+                      <div class="home-request-section-title">Property for this request</div>
+                      <div id="professionalAssessmentPropertyName">My Property</div>
+                      <div id="professionalAssessmentProjectId">Project ID: —</div>
+                    </div>
+
+                    <div class="home-request-property-location">
+                      <div class="home-request-property-location-grid">
+
+                        <div class="form-group">
+                          <label for="professionalAssessmentCountry">Country</label>
+                          <select id="professionalAssessmentCountry" autocomplete="country" disabled>
+                            <option value="">Select country</option>
+                          </select>
+                        </div>
+
+                        <div class="form-group">
+                          <label for="professionalAssessmentCity">City / Town</label>
+                          <input type="text" id="professionalAssessmentCity" readonly>
+                          <div id="professionalAssessmentCityStatus" class="professional-assessment-city-status"
+                            role="status" aria-live="polite" style="display:none;"></div>
+                        </div>
+
+                        <div class="form-group">
+                          <label for="professionalAssessmentStreetAddress">Street Address</label>
+                          <input type="text" id="professionalAssessmentStreetAddress" readonly>
+                        </div>
+
+                        <div class="form-group">
+                          <label for="professionalAssessmentHouseNumber">House No.</label>
+                          <input type="text" id="professionalAssessmentHouseNumber" readonly>
+                        </div>
+
+                        <div class="form-group">
+                          <label for="professionalAssessmentApartment">Apartment / Unit</label>
+                          <input type="text" id="professionalAssessmentApartment" readonly>
+                        </div>
+
+                        <div class="form-group">
+                          <label for="professionalAssessmentPostalCode">Postal Code</label>
+                          <input type="text" id="professionalAssessmentPostalCode" readonly>
+                        </div>
+
+                      </div>
+
+                      <button type="button" class="secondary-btn" onclick="openProfessionalAssessmentPropertyEditor()">
+                        Manage Property Details
+                      </button>
+                    </div>
+
                   </div>
 
-                  <p>Review the property location that professionals will use for matching.</p>
+
 
                   <div class="form-group">
-                    <label for="professionalAssessmentCountry">Country *</label>
-                    <select id="professionalAssessmentCountry" autocomplete="country"
-                      onchange="checkProfessionalAvailability();">
-                      <option value="">Select country</option>
-                    </select>
+                    <label>Your Relationship with this Property *</label>
+
+                    <div class="professional-assessment-relationship-options">
+
+                      <label>
+                        <input type="radio" name="professionalAssessmentRelationship" value="owner" required
+                          onchange="handleProfessionalAssessmentRelationshipChange()">
+                        Owner
+                      </label>
+
+                      <label>
+                        <input type="radio" name="professionalAssessmentRelationship" value="tenant"
+                          onchange="handleProfessionalAssessmentRelationshipChange()">
+                        Tenant
+                      </label>
+
+                      <label>
+                        <input type="radio" name="professionalAssessmentRelationship" value="property_manager"
+                          onchange="handleProfessionalAssessmentRelationshipChange()">
+                        Property Manager
+                      </label>
+
+                      <label>
+                        <input type="radio" name="professionalAssessmentRelationship" value="family_member"
+                          onchange="handleProfessionalAssessmentRelationshipChange()">
+                        Family Member
+                      </label>
+
+                      <label>
+                        <input type="radio" name="professionalAssessmentRelationship" value="other"
+                          onchange="handleProfessionalAssessmentRelationshipChange()">
+                        Other
+                      </label>
+
+                    </div>
+
+                    <div id="professionalAssessmentRelationshipOtherGroup" style="display:none;">
+                      <label for="professionalAssessmentRelationshipOther">
+                        Please specify your relationship *
+                      </label>
+                      <input type="text" id="professionalAssessmentRelationshipOther"
+                        placeholder="Describe your relationship">
+                    </div>
                   </div>
 
-                  <div class="form-group">
-                    <label for="professionalAssessmentCity">City / Town *</label>
-                    <input type="text" id="professionalAssessmentCity" placeholder="City or town"
-                      autocomplete="address-level2" onblur="checkProfessionalAvailability();">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="professionalAssessmentPostalCode">Postal Code</label>
-                    <input type="text" id="professionalAssessmentPostalCode" placeholder="Optional"
-                      autocomplete="postal-code">
-                  </div>
 
                   <div id="professionalAssessmentAvailability" class="professional-assessment-availability">
                     Enter country and city to check professional availability.
@@ -36701,33 +37713,51 @@
 
                 <!-- STEP 2: CONTACT DETAILS -->
                 <section class="home-request-step" data-step="2">
-                  <h3 class="home-request-section-title">Your Contact Details</h3>
-                  <p>Review the contact details associated with your Home User account. You can edit them for this
-                    request.</p>
 
-                  <div class="form-group">
-                    <label for="professionalAssessmentFirstName">First Name *</label>
-                    <input type="text" id="professionalAssessmentFirstName" autocomplete="given-name">
-                  </div>
+                  <h3 class="home-request-section-title">
+                    Your Contact Details
+                  </h3>
 
-                  <div class="form-group">
-                    <label for="professionalAssessmentLastName">Last Name *</label>
-                    <input type="text" id="professionalAssessmentLastName" autocomplete="family-name">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="professionalAssessmentEmail">Email *</label>
-                    <input type="email" id="professionalAssessmentEmail" autocomplete="email">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="professionalAssessmentPhone">Phone *</label>
-                    <input type="tel" id="professionalAssessmentPhone" autocomplete="tel">
-                  </div>
-
-                  <p class="home-request-info-card">
-                    These details are provided for this request. No email or SMS verification is performed in this step.
+                  <p>
+                    These details are managed in your Home Wellness account.
+                    Please make sure they are correct before submitting your request.
                   </p>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentFirstName">First Name</label>
+                    <input type="text" id="professionalAssessmentFirstName" autocomplete="given-name" readonly>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentLastName">Last Name</label>
+                    <input type="text" id="professionalAssessmentLastName" autocomplete="family-name" readonly>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentEmail">Email</label>
+                    <input type="email" id="professionalAssessmentEmail" autocomplete="email" readonly>
+                    <div id="professionalAssessmentEmailStatus" role="status">
+                      Email verification status not loaded.
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="professionalAssessmentPhone">Phone</label>
+                    <input type="tel" id="professionalAssessmentPhone" autocomplete="tel" readonly>
+                    <div id="professionalAssessmentPhoneStatus" role="status">
+                      Phone verification status not loaded.
+                    </div>
+                  </div>
+
+                  <div class="home-request-info-card">
+                    Your email and phone number must both be verified before
+                    you can submit a Professional Assessment Request.
+                  </div>
+
+                  <button type="button" class="secondary-btn" onclick="openHomeSettings()">
+                    Manage contact details
+                  </button>
+
                 </section>
 
                 <!-- STEP 3: REQUEST DETAILS -->
@@ -38147,6 +39177,25 @@ min-width:max-content;
                     ACCOUNT
                   </div>
 
+
+
+                  <!-- HOME WELLNESS SETTINGS -->
+                  <div class="user-menu-item" id="userSettingsItem" onclick="openHomeSettings()">
+
+                    <span class="user-menu-icon">⚙️</span>
+
+                    <span class="user-menu-content">
+                      <span class="user-menu-title">
+                        Settings
+                      </span>
+
+                      <span class="user-menu-subtitle">
+                        Profile, contact details & security
+                      </span>
+                    </span>
+                  </div>
+
+
                   <!-- PROFILE -->
                   <div class="user-menu-item" id="userProfileItem" onclick="openAccountProfile()">
 
@@ -38184,342 +39233,346 @@ min-width:max-content;
                     </span>
                   </div>
 
-                </div>
-
-                <!-- NOTIFICATIONS -->
-                <div class="user-menu-item" id="userNotificationsItem" onclick="openAccountNotifications()">
-
-                  <span class="user-menu-icon">🔔</span>
-
-                  <span class="user-menu-content">
-
-                    <span class="user-menu-title">
-                      Notifications
-                      <span id="userNotificationsBadge" class="user-notifications-badge" style="display:none;"></span>
-                    </span>
-
-                    <span class="user-menu-subtitle">
-                      Alerts and account updates
-                    </span>
-
-                  </span>
-
-                </div>
 
 
-                <!-- HOME / BUSINESS -->
-                <div class="user-menu-section" id="userWorkspaceAccountSection">
+                  <!-- NOTIFICATIONS -->
+                  <div class="user-menu-item" id="userNotificationsItem" onclick="openAccountNotifications()">
 
-                  <div class="user-menu-section-title" id="userWorkspaceSectionTitle">
-                    HOME WELLNESS
-                  </div>
-
-
-                  <!-- HOME PROPERTY -->
-                  <div class="user-menu-item" id="userPropertyItem" onclick="openMyProperty()">
-
-                    <span class="user-menu-icon">🏠</span>
+                    <span class="user-menu-icon">🔔</span>
 
                     <span class="user-menu-content">
 
                       <span class="user-menu-title">
-                        My Property
+                        Notifications
+                        <span id="userNotificationsBadge" class="user-notifications-badge" style="display:none;"></span>
                       </span>
 
                       <span class="user-menu-subtitle">
-                        Property profile & health record
+                        Alerts and account updates
                       </span>
 
                     </span>
+
                   </div>
 
 
-                  <!-- BUSINESS BRANDING -->
-                  <div class="user-menu-item" id="userBrandingItem" style="display:none;"
-                    onclick="window.location.href='dashboard.html#branding'">
+                  <!-- HOME / BUSINESS -->
+                  <div class="user-menu-section" id="userWorkspaceAccountSection">
 
-                    <span class="user-menu-icon">🎨</span>
+                    <div class="user-menu-section-title" id="userWorkspaceSectionTitle">
+                      HOME WELLNESS
+                    </div>
 
-                    <span class="user-menu-content">
 
-                      <span class="user-menu-title">
-                        Company & Branding
+                    <!-- HOME PROPERTY -->
+                    <div class="user-menu-item" id="userPropertyItem" onclick="openMyProperty()">
+
+                      <span class="user-menu-icon">🏠</span>
+
+                      <span class="user-menu-content">
+
+                        <span class="user-menu-title">
+                          My Property
+                        </span>
+
+                        <span class="user-menu-subtitle">
+                          Property profile & health record
+                        </span>
+
+                      </span>
+                    </div>
+
+
+                    <!-- BUSINESS BRANDING -->
+                    <div class="user-menu-item" id="userBrandingItem" style="display:none;"
+                      onclick="window.location.href='dashboard.html#branding'">
+
+                      <span class="user-menu-icon">🎨</span>
+
+                      <span class="user-menu-content">
+
+                        <span class="user-menu-title">
+                          Company & Branding
+                        </span>
+
+                        <span class="user-menu-subtitle">
+                          Company identity & reporting
+                        </span>
+
+                      </span>
+                    </div>
+                    <div class="user-menu-item" id="userProfessionalRequestsItem"
+                      onclick="window.location.href='dashboard.html#home-professional-requests'">
+
+                      <span class="user-menu-icon">
+                        📋
                       </span>
 
-                      <span class="user-menu-subtitle">
-                        Company identity & reporting
+                      <span class="user-menu-text">
+                        <span class="user-menu-title">
+                          My Professional Requests
+                        </span>
+
+                        <span class="user-menu-subtitle">
+                          Track your professional assessment requests
+                        </span>
                       </span>
 
-                    </span>
+                      </span>
+
+                    </div>
+
+
+                    <!-- PROFESSIONAL CONTACTS -->
+
+                    <div class="user-menu-item" id="userProfessionalContactsItem" style="display:none;"
+                      onclick="window.location.href='dashboard.html#my-contacts'">
+                      <span class="user-menu-icon">👥</span>
+                      <span class="user-menu-content">
+                        <span class="user-menu-title">My Contacts</span>
+                        <span class="user-menu-subtitle">
+                          Reopen authorized client assessments
+                        </span>
+                      </span>
+                    </div>
+
+
+
+
+                    <!-- PROFESSIONAL DASHBOARD -->
+                    <div class="user-menu-item" id="userProfessionalDashboardItem" style="display:none;"
+                      onclick="returnToProfessionalDashboard()">
+                      <span class="user-menu-icon">📊</span>
+                      <span class="user-menu-content">
+                        <span class="user-menu-title">Professional Dashboard</span>
+                        <span class="user-menu-subtitle">
+                          Return to your professional projects
+                        </span>
+                      </span>
+                    </div>
+
+
+                    <!-- BILLING -->
+                    <div class="user-menu-item" id="userBillingItem"
+                      onclick="window.location.href='dashboard.html#billing'">
+
+                      <span class="user-menu-icon">💳</span>
+
+                      <span class="user-menu-content">
+
+                        <span class="user-menu-title">
+                          Billing & Plan
+                        </span>
+
+                        <span class="user-menu-subtitle">
+                          Credits and subscription
+                        </span>
+
+                      </span>
+                    </div>
+
                   </div>
-                  <div class="user-menu-item" id="userProfessionalRequestsItem"
-                    onclick="window.location.href='dashboard.html#home-professional-requests'">
+
+
+                  <!-- SUPPORT -->
+                  <div class="user-menu-section">
+
+                    <div class="user-menu-section-title">
+                      SUPPORT
+                    </div>
+
+                    <div class="user-menu-item" id="userHelpItem" onclick="openDashboardHelp()">
+
+                      <span class="user-menu-icon">❓</span>
+
+                      <span class="user-menu-content">
+
+                        <span class="user-menu-title">
+                          Help & Support
+                        </span>
+
+                        <span class="user-menu-subtitle">
+                          Get help with EMF Insight
+                        </span>
+
+                      </span>
+
+                    </div>
+
+                  </div>
+
+
+                  <div class="user-menu-divider"></div>
+
+
+
+
+
+                  <!-- SIGN OUT -->
+                  <div class="user-menu-item user-menu-item-danger" id="userSignOutItem" onclick="signOut()">
 
                     <span class="user-menu-icon">
-                      📋
+                      🚪
                     </span>
-
-                    <span class="user-menu-text">
-                      <span class="user-menu-title">
-                        My Professional Requests
-                      </span>
-
-                      <span class="user-menu-subtitle">
-                        Track your professional assessment requests
-                      </span>
-                    </span>
-
-                    </span>
-
-                  </div>
-
-
-                  <!-- PROFESSIONAL CONTACTS -->
-
-                  <div class="user-menu-item" id="userProfessionalContactsItem" style="display:none;"
-                    onclick="window.location.href='dashboard.html#my-contacts'">
-                    <span class="user-menu-icon">👥</span>
-                    <span class="user-menu-content">
-                      <span class="user-menu-title">My Contacts</span>
-                      <span class="user-menu-subtitle">
-                        Reopen authorized client assessments
-                      </span>
-                    </span>
-                  </div>
-
-
-
-
-                  <!-- PROFESSIONAL DASHBOARD -->
-                  <div class="user-menu-item" id="userProfessionalDashboardItem" style="display:none;"
-                    onclick="returnToProfessionalDashboard()">
-                    <span class="user-menu-icon">📊</span>
-                    <span class="user-menu-content">
-                      <span class="user-menu-title">Professional Dashboard</span>
-                      <span class="user-menu-subtitle">
-                        Return to your professional projects
-                      </span>
-                    </span>
-                  </div>
-
-
-                  <!-- BILLING -->
-                  <div class="user-menu-item" id="userBillingItem"
-                    onclick="window.location.href='dashboard.html#billing'">
-
-                    <span class="user-menu-icon">💳</span>
 
                     <span class="user-menu-content">
 
                       <span class="user-menu-title">
-                        Billing & Plan
-                      </span>
-
-                      <span class="user-menu-subtitle">
-                        Credits and subscription
-                      </span>
-
-                    </span>
-                  </div>
-
-                </div>
-
-
-                <!-- SUPPORT -->
-                <div class="user-menu-section">
-
-                  <div class="user-menu-section-title">
-                    SUPPORT
-                  </div>
-
-                  <div class="user-menu-item" id="userHelpItem" onclick="openDashboardHelp()">
-
-                    <span class="user-menu-icon">❓</span>
-
-                    <span class="user-menu-content">
-
-                      <span class="user-menu-title">
-                        Help & Support
-                      </span>
-
-                      <span class="user-menu-subtitle">
-                        Get help with EMF Insight
+                        Sign out
                       </span>
 
                     </span>
 
                   </div>
 
-                </div>
 
-
-                <div class="user-menu-divider"></div>
-
+                  <div class="user-menu-divider"></div>
 
 
 
-
-                <!-- SIGN OUT -->
-                <div class="user-menu-item user-menu-item-danger" id="userSignOutItem" onclick="signOut()">
-
-                  <span class="user-menu-icon">
-                    🚪
-                  </span>
-
-                  <span class="user-menu-content">
-
-                    <span class="user-menu-title">
-                      Sign out
-                    </span>
-
-                  </span>
 
                 </div>
 
-
-                <div class="user-menu-divider"></div>
-
-
-
-
-              </div>
-
-              <!-- ==============================
+                <!-- ==============================
                 USER PROFILE MODAL
                 ============================== -->
 
-              <div id="userProfileModal" class="modal-overlay" style="display:none;">
+                <div id="userProfileModal" class="modal-overlay" style="display:none;">
 
-                <div class="modal-content user-profile-modal">
+                  <div class="modal-content user-profile-modal">
 
-                  <div class="user-profile-modal-header">
-                    <div>
-                      <h3>Profile</h3>
-                      <p>Personal information and account identity</p>
+                    <div class="user-profile-modal-header">
+                      <div>
+                        <h3>Profile</h3>
+                        <p>Personal information and account identity</p>
+                      </div>
+
+                      <button type="button" class="user-profile-close" onclick="closeUserProfile()" aria-label="Close">
+                        ×
+                      </button>
                     </div>
 
-                    <button type="button" class="user-profile-close" onclick="closeUserProfile()" aria-label="Close">
-                      ×
-                    </button>
-                  </div>
+                    <div class="user-profile-section">
 
-                  <div class="user-profile-section">
+                      <div class="user-profile-section-title">
+                        PERSONAL INFORMATION
+                      </div>
 
-                    <div class="user-profile-section-title">
-                      PERSONAL INFORMATION
-                    </div>
+                      <div class="user-profile-grid">
 
-                    <div class="user-profile-grid">
+                        <div class="user-profile-field">
+                          <label for="userProfileFirstName">
+                            First name
+                          </label>
+
+                          <input id="userProfileFirstName" type="text" autocomplete="given-name">
+                        </div>
+
+                        <div class="user-profile-field">
+                          <label for="userProfileLastName">
+                            Last name
+                          </label>
+
+                          <input id="userProfileLastName" type="text" autocomplete="family-name">
+                        </div>
+
+                      </div>
 
                       <div class="user-profile-field">
-                        <label for="userProfileFirstName">
-                          First name
+                        <label for="userProfileEmail">
+                          Email address
                         </label>
 
-                        <input id="userProfileFirstName" type="text" autocomplete="given-name">
+                        <input id="userProfileEmail" type="email" autocomplete="email" readonly>
                       </div>
 
                       <div class="user-profile-field">
-                        <label for="userProfileLastName">
-                          Last name
+
+                        <label>
+                          Phone
                         </label>
 
-                        <input id="userProfileLastName" type="text" autocomplete="family-name">
-                      </div>
+                        <div class="user-profile-phone-row">
 
-                    </div>
+                          <input id="userProfilePhoneCountryCode" type="text" placeholder="+370"
+                            autocomplete="tel-country-code" readonly>
 
-                    <div class="user-profile-field">
-                      <label for="userProfileEmail">
-                        Email address
-                      </label>
+                          <input id="userProfilePhone" type="tel" inputmode="numeric" autocomplete="tel"
+                            placeholder="Phone number">
 
-                      <input id="userProfileEmail" type="email" autocomplete="email" readonly>
-                    </div>
-
-                    <div class="user-profile-field">
-
-                      <label>
-                        Phone
-                      </label>
-
-                      <div class="user-profile-phone-row">
-
-                        <input id="userProfilePhoneCountryCode" type="text" placeholder="+370"
-                          autocomplete="tel-country-code" readonly>
-
-                        <input id="userProfilePhone" type="tel" inputmode="numeric" autocomplete="tel"
-                          placeholder="Phone number">
+                        </div>
 
                       </div>
 
                     </div>
 
-                  </div>
+                    <div class="user-profile-actions">
 
-                  <div class="user-profile-actions">
-
-                    <div id="userProfileSaveMessage" class="user-profile-save-message">
-                    </div>
-
-                    <button type="button" class="user-profile-save-btn" onclick="saveUserProfile()">
-                      Save changes
-                    </button>
-
-                  </div>
-
-                  <div class="user-profile-section">
-
-                    <div class="user-profile-section-title">
-                      ACCOUNT INFORMATION
-                    </div>
-
-                    <div class="user-profile-account-grid">
-
-                      <div>
-                        <span>Account type</span>
-                        <strong id="userProfileAccountType">Free</strong>
+                      <div id="userProfileSaveMessage" class="user-profile-save-message">
                       </div>
 
-                      <div>
-                        <span>Member since</span>
-                        <strong id="userProfileMemberSince">—</strong>
-                      </div>
-
-                    </div>
-
-                  </div>
-
-                  <div class="user-profile-danger-section">
-
-                    <div class="user-profile-section-title">
-                      DANGER ZONE
-                    </div>
-
-                    <div class="user-profile-danger-row">
-
-                      <div>
-                        <strong>Delete Account</strong>
-
-                        <p>
-                          Permanently delete your account and data
-                        </p>
-                      </div>
-
-                      <button type="button" class="user-profile-delete-btn"
-                        onclick="closeUserProfile(); openDeleteAccountModal()">
-                        Delete Account
+                      <button type="button" class="user-profile-save-btn" onclick="saveUserProfile()">
+                        Save changes
                       </button>
 
                     </div>
 
+                    <div class="user-profile-section">
+
+                      <div class="user-profile-section-title">
+                        ACCOUNT INFORMATION
+                      </div>
+
+                      <div class="user-profile-account-grid">
+
+                        <div>
+                          <span>Account type</span>
+                          <strong id="userProfileAccountType">Free</strong>
+                        </div>
+
+                        <div>
+                          <span>Member since</span>
+                          <strong id="userProfileMemberSince">—</strong>
+                        </div>
+
+                      </div>
+
+                    </div>
+
+                    <div class="user-profile-danger-section">
+
+                      <div class="user-profile-section-title">
+                        DANGER ZONE
+                      </div>
+
+                      <div class="user-profile-danger-row">
+
+                        <div>
+                          <strong>Delete Account</strong>
+
+                          <p>
+                            Permanently delete your account and data
+                          </p>
+                        </div>
+
+                        <button type="button" class="user-profile-delete-btn"
+                          onclick="closeUserProfile(); openDeleteAccountModal()">
+                          Delete Account
+                        </button>
+
+                      </div>
+
+                    </div>
+
                   </div>
 
                 </div>
 
               </div>
 
+
             </div>
+
 
 
           </div>
@@ -42313,6 +43366,184 @@ gap:8px;
 
         </div>
 
+        <!-- HOME WELLNESS SETTINGS VIEW -->
+        <section id="homeSettingsView" class="home-only home-settings-view" style="display:none;">
+
+          <div class="home-settings-container">
+
+            <div class="home-settings-header">
+              <div>
+                <div class="home-settings-eyebrow">HOME WELLNESS</div>
+                <h2>Settings</h2>
+                <p>Manage your personal information, contact details and account security.</p>
+              </div>
+
+              <button type="button" class="home-settings-back-btn" onclick="closeHomeSettings()">
+                ← Back to Home
+              </button>
+            </div>
+
+            <div id="homeSettingsContent">
+              <div class="user-profile-section" id="homeSettingsProfileSection">
+                <div class="user-profile-section-title">PROFILE & CONTACT DETAILS</div>
+
+                <div class="user-profile-form">
+
+                  <div class="user-profile-form-row">
+                    <div class="user-profile-form-group">
+                      <label for="homeSettingsFirstName">First Name</label>
+                      <input type="text" id="homeSettingsFirstName" autocomplete="given-name">
+                    </div>
+
+                    <div class="user-profile-form-group">
+                      <label for="homeSettingsLastName">Last Name</label>
+                      <input type="text" id="homeSettingsLastName" autocomplete="family-name">
+                    </div>
+                  </div>
+
+                  <div class="user-profile-form-group">
+                    <label for="homeSettingsEmail">Email Address</label>
+                    <input type="email" id="homeSettingsEmail" readonly>
+                    <small>Email changes require a separate verification process.</small>
+                  </div>
+
+                  <div class="user-profile-form-group">
+                    <label>Phone</label>
+
+                    <div style="display:grid; grid-template-columns:180px 1fr; gap:10px;">
+
+                      <div>
+                        <label for="homeSettingsPhoneCountryCode">Country calling code</label>
+                        <select id="homeSettingsPhoneCountryCode" style="width:100%;">
+                          <option value="">Select code</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label for="homeSettingsPhone">Phone number</label>
+                        <input type="tel" id="homeSettingsPhone" inputmode="tel" autocomplete="tel-national"
+                          placeholder="Enter phone number" style="width:100%;">
+                        <small id="homeSettingsPhoneValidation"></small>
+                      </div>
+
+                    </div>
+
+                    <small>Changing your phone number will require verification again.</small>
+                  </div>
+
+                  <div class="user-profile-form-actions">
+                    <button type="button" onclick="saveHomeSettingsProfile()">
+                      Save Changes
+                    </button>
+                    <span id="homeSettingsProfileMessage"></span>
+                  </div>
+
+                </div>
+              </div>
+
+              <div class="user-profile-section" id="homeSettingsEmailSection">
+                <div class="user-profile-section-title">EMAIL VERIFICATION</div>
+
+                <div class="user-profile-form">
+
+                  <div class="user-profile-form-group">
+                    <label>Email Address</label>
+                    <div id="homeSettingsVerificationEmail"></div>
+                  </div>
+
+                  <div class="user-profile-form-group">
+                    <label>Verification Status</label>
+                    <div id="homeSettingsEmailStatus">Loading...</div>
+                  </div>
+
+                  <div class="user-profile-form-group" id="homeSettingsPendingEmailGroup" style="display:none;">
+                    <label>Pending Email Change</label>
+                    <div id="homeSettingsPendingEmail"></div>
+                    <small>Waiting for verification. Your current email address remains active until you confirm the new
+                      one.</small>
+                  </div>
+
+                  <div class="user-profile-form-group">
+                    <label for="homeSettingsNewEmail">Change Email Address</label>
+                    <input type="email" id="homeSettingsNewEmail" autocomplete="email"
+                      placeholder="Enter your new email address">
+                    <small>A verification link will be sent to the new email address.</small>
+                  </div>
+
+                  <div class="user-profile-form-actions">
+                    <button type="button" id="homeSettingsChangeEmailButton" onclick="requestHomeSettingsEmailChange()">
+                      Change Email
+                    </button>
+                    <span id="homeSettingsChangeEmailMessage"></span>
+                  </div>
+
+                  <div class="user-profile-form-actions" id="homeSettingsEmailActions" style="display:none;">
+                    <button type="button" id="homeSettingsResendEmailButton"
+                      onclick="resendHomeSettingsVerificationEmail()">
+                      Resend Verification Email
+                    </button>
+                    <span id="homeSettingsEmailMessage"></span>
+                  </div>
+
+                </div>
+              </div>
+
+              <div class="user-profile-section" id="homeSettingsPhoneSection">
+                <div class="user-profile-section-title">PHONE VERIFICATION</div>
+
+                <div class="user-profile-form">
+
+                  <div class="user-profile-form-group">
+                    <label>Phone Number</label>
+                    <div id="homeSettingsVerificationPhone"></div>
+                  </div>
+
+                  <div class="user-profile-form-group">
+                    <label>Verification Status</label>
+                    <div id="homeSettingsPhoneStatus">Loading...</div>
+                    <small id="homeSettingsPhoneHint"></small>
+                  </div>
+
+                  <div class="user-profile-form-group" id="homeSettingsPhoneCodeGroup" style="display:none;">
+                    <label for="homeSettingsPhoneCode">Verification Code</label>
+                    <input type="text" id="homeSettingsPhoneCode" inputmode="numeric" autocomplete="one-time-code"
+                      maxlength="6" placeholder="Enter 6-digit code">
+                  </div>
+
+                  <div class="user-profile-form-actions">
+                    <button type="button" id="homeSettingsSendPhoneCodeButton" onclick="sendHomeSettingsPhoneCode()">
+                      Send Verification Code
+                    </button>
+
+                    <button type="button" id="homeSettingsConfirmPhoneButton" onclick="confirmHomeSettingsPhoneCode()"
+                      style="display:none;">
+                      Verify Phone Number
+                    </button>
+
+                    <span id="homeSettingsPhoneMessage"></span>
+                  </div>
+
+                </div>
+              </div>
+
+              <div class="user-profile-section" id="homeSettingsSecuritySection">
+                <div class="user-profile-section-title">SECURITY</div>
+              </div>
+
+              <div class="user-profile-section" id="homeSettingsAccountSection">
+                <div class="user-profile-section-title">ACCOUNT INFORMATION</div>
+              </div>
+
+              <div class="user-profile-danger-section" id="homeSettingsDangerSection">
+                <div class="user-profile-section-title">DANGER ZONE</div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
         <!-- ================================================== -->
         <!-- 🔥 BUSINESS WORKSPACE BODY -->
         <!-- ================================================== -->
@@ -42905,6 +44136,30 @@ gap:8px;
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8" />
                       <path d="M16 16L21 21M7.5 10.8H14.1" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" />
+                    </svg>
+
+                  </button>
+
+                  <button type="button" class="canvas-nav-button" id="canvasRotateLeft"
+                    title="Rotate Floor Plan Left 90°" aria-label="Rotate Floor Plan Left 90°">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 10V4H10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                      <path d="M4.5 9A8 8 0 1 1 5 16" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" />
+                    </svg>
+
+                  </button>
+
+                  <button type="button" class="canvas-nav-button" id="canvasRotateRight"
+                    title="Rotate Floor Plan Right 90°" aria-label="Rotate Floor Plan Right 90°">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M14 4H20V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                      <path d="M19.5 9A8 8 0 1 0 19 16" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" />
                     </svg>
 
@@ -45448,6 +46703,56 @@ gap:8px;
 
                   </div>
 
+                  <!-- OPERATING STATE -->
+
+                  <div style="
+    margin-top:14px;
+    font-size:11px;
+    font-weight:700;
+    color:#64748b;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+">
+                    Operating State
+                  </div>
+
+                  <div id="outdoorSourceState" style="
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    column-gap:16px;
+    row-gap:12px;
+    margin-top:10px;
+    font-size:12px;
+    color:#334155;
+    align-items:center;
+">
+
+                    <label style="display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;">
+                      <input type="radio" name="outdoorSourceState" value="ON">
+                      ON
+                    </label>
+
+                    <label style="display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;">
+                      <input type="radio" name="outdoorSourceState" value="OFF">
+                      OFF
+                    </label>
+
+                    <label style="display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;">
+                      <input type="radio" name="outdoorSourceState" value="STANDBY">
+                      STANDBY
+                    </label>
+
+                    <label style="display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;">
+                      <input type="radio" name="outdoorSourceState" value="INTERMITTENT">
+                      INTERMITTENT
+                    </label>
+
+                    <label style="display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;">
+                      <input type="radio" name="outdoorSourceState" value="UNKNOWN">
+                      UNKNOWN
+                    </label>
+
+                  </div>
 
                   <!-- ================================================== -->
                   <!-- LOCATION EXPLANATION -->
@@ -45830,26 +47135,68 @@ gap:8px;
         ">
                       Operating state
                     </div>
-
                     <div id="homeIndoorSourceState" style="
-            display:flex;
-            gap:12px;
-            margin-top:7px;
-            font-size:12px;
-            color:#334155;
-        ">
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    column-gap:16px;
+    row-gap:12px;
+    margin-top:10px;
+    font-size:12px;
+    color:#334155;
+    align-items:center;
+">
 
-                      <label>
+                      <label style="
+        display:flex;
+        align-items:center;
+        gap:6px;
+        white-space:nowrap;
+        cursor:pointer;
+    ">
                         <input type="radio" name="homeIndoorSourceState" value="ON">
                         ON
                       </label>
 
-                      <label>
+                      <label style="
+        display:flex;
+        align-items:center;
+        gap:6px;
+        white-space:nowrap;
+        cursor:pointer;
+    ">
                         <input type="radio" name="homeIndoorSourceState" value="OFF">
                         OFF
                       </label>
 
-                      <label>
+                      <label style="
+        display:flex;
+        align-items:center;
+        gap:6px;
+        white-space:nowrap;
+        cursor:pointer;
+    ">
+                        <input type="radio" name="homeIndoorSourceState" value="STANDBY">
+                        STANDBY
+                      </label>
+
+                      <label style="
+        display:flex;
+        align-items:center;
+        gap:6px;
+        white-space:nowrap;
+        cursor:pointer;
+    ">
+                        <input type="radio" name="homeIndoorSourceState" value="INTERMITTENT">
+                        INTERMITTENT
+                      </label>
+
+                      <label style="
+        display:flex;
+        align-items:center;
+        gap:6px;
+        white-space:nowrap;
+        cursor:pointer;
+    ">
                         <input type="radio" name="homeIndoorSourceState" value="UNKNOWN">
                         UNKNOWN
                       </label>
@@ -46710,7 +48057,7 @@ gap:8px;
   <script src="tools/object_v1.js"></script>
 
   <script src="js/exposure.js"></script>
-
+  <script src="js/home_modeled_exposure.js"></script>
 
 
   <script src="js/render.js"></script>
@@ -47203,7 +48550,7 @@ gap:8px;
     aria-hidden="true">
 
     <div style="
-        width:min(760px, calc(100vw - 32px));
+        width:min(1040px, calc(100vw - 32px));
         background:#ffffff;
         border-radius:20px;
         padding:32px;
@@ -47257,8 +48604,8 @@ gap:8px;
 
       <div style="
         display:grid;
-        grid-template-columns:repeat(2, minmax(0, 1fr));
-        gap:16px;
+grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+gap:16px;
       ">
 
         <!-- SIMPLE REPORT -->
@@ -47351,7 +48698,49 @@ gap:8px;
             <span id="homeWorkflowGuidedMeasurementPrice">Loading price…</span>
           </div>
 
+        </button>
 
+        <!-- GET PROFESSIONAL HELP -->
+
+        <button type="button" onclick="selectHomeWorkflowMode('professional_help')" style="
+            text-align:left;
+            padding:22px;
+            border:1px solid #dbe3ee;
+            border-radius:16px;
+            background:#ffffff;
+            cursor:pointer;
+            color:#172033;
+          ">
+
+          <div style="font-size:26px; margin-bottom:16px;">
+            👨‍💼
+          </div>
+
+          <h3 style="
+            margin:0 0 10px;
+            font-size:18px;
+          ">
+            Get Professional Help
+          </h3>
+
+          <p style="
+            margin:0 0 18px;
+            color:#64748b;
+            font-size:13px;
+            line-height:1.6;
+            font-weight:400;
+          ">
+            Connect with an EMF professional who can assess
+            your property and provide expert recommendations.
+          </p>
+
+          <div style="
+            color:#16845b;
+            font-size:13px;
+            font-weight:700;
+          ">
+            FREE · Submit a professional assessment request
+          </div>
 
         </button>
 
@@ -49657,18 +51046,16 @@ gap:8px;
       const allowedStates = [
         "on",
         "off",
+        "standby",
+        "intermittent",
         "unknown"
       ];
 
-
       const selectedState =
-        stateEl.value;
-
+        String(stateEl.value || "unknown").toLowerCase();
 
       source.state =
-        allowedStates.includes(
-          selectedState
-        )
+        allowedStates.includes(selectedState)
           ? selectedState
           : "unknown";
     }
@@ -58596,6 +59983,667 @@ font-weight:600;
     }
   }
 
+  let homeSettingsPreviousState = null;
+
+  async function openHomeSettings() {
+
+    if (window.AppMode?.current !== "home") {
+      return;
+    }
+
+    // Temporarily hide the Professional Assessment wizard
+    // without closing it or clearing its form data.
+    const assessmentModal = document.getElementById(
+      "professionalAssessmentLocationModal"
+    );
+
+    const assessmentWasOpen =
+      assessmentModal &&
+      assessmentModal.style.display !== "none";
+
+    if (assessmentWasOpen) {
+      assessmentModal.style.display = "none";
+      assessmentModal.setAttribute("aria-hidden", "true");
+    }
+
+    window.homeSettingsReturnToAssessment = assessmentWasOpen;
+
+    const view = document.getElementById("homeSettingsView");
+
+    if (!view) {
+      console.error("HOME SETTINGS VIEW NOT FOUND");
+      return;
+    }
+
+    // Save current Home Wellness screen state.
+    if (!homeSettingsPreviousState) {
+
+      const elements = [
+        document.getElementById("myWellnessDashboard"),
+        document.getElementById("propertyHealthDashboardView"),
+        document.getElementById("projectHeader"),
+        document.getElementById("homeWorkflowBar"),
+        document.getElementById("homeCurrentFloorCard"),
+        document.getElementById("homeEmptyPlanState"),
+        document.querySelector(".project-meta"),
+        document.querySelector(".business-workspace-body"),
+        document.querySelector(".canvas-area")
+      ].filter(Boolean);
+
+      homeSettingsPreviousState = {
+        elements: elements.map(element => ({
+          element,
+          display: element.style.display
+        })),
+        activeNav: document.querySelector('[data-home-nav].active')
+          ?.getAttribute("data-home-nav") || null
+      };
+    }
+
+    // Hide current Home Wellness content.
+    homeSettingsPreviousState.elements.forEach(item => {
+      item.element.style.display = "none";
+    });
+
+    // Show Settings.
+    view.style.display = "block";
+
+
+    // Update active navigation.
+    document.querySelectorAll("[data-home-nav]").forEach(button => {
+      button.classList.remove("active");
+    });
+
+    document.querySelector('[data-home-nav="settings"]')
+      ?.classList.add("active");
+
+    await loadHomeSettingsProfile();
+  }
+
+  function closeHomeSettings() {
+
+    const view = document.getElementById("homeSettingsView");
+
+    if (view) {
+      view.style.display = "none";
+    }
+
+    if (!homeSettingsPreviousState) {
+      return;
+    }
+
+    // Restore previous Home Wellness screen.
+    homeSettingsPreviousState.elements.forEach(item => {
+      item.element.style.display = item.display;
+    });
+
+    // Restore previous active navigation.
+    document.querySelectorAll("[data-home-nav]").forEach(button => {
+      button.classList.remove("active");
+    });
+
+    if (homeSettingsPreviousState.activeNav) {
+      document.querySelector(
+        `[data-home-nav="${homeSettingsPreviousState.activeNav}"]`
+      )?.classList.add("active");
+    }
+
+    // Restore the Professional Assessment wizard
+    // if Settings was opened from the wizard.
+    if (window.homeSettingsReturnToAssessment) {
+      const assessmentModal = document.getElementById(
+        "professionalAssessmentLocationModal"
+      );
+
+      if (assessmentModal) {
+        assessmentModal.style.display = "flex";
+        assessmentModal.setAttribute("aria-hidden", "false");
+      }
+
+      window.homeSettingsReturnToAssessment = false;
+    }
+
+    homeSettingsPreviousState = null;
+  }
+
+  window.openHomeSettings = openHomeSettings;
+  window.closeHomeSettings = closeHomeSettings;
+
+  function validateHomeSettingsPhone() {
+    const countryCode =
+      document.getElementById("homeSettingsPhoneCountryCode")?.value || "";
+
+    const phoneInput =
+      document.getElementById("homeSettingsPhone");
+
+    const validation =
+      document.getElementById("homeSettingsPhoneValidation");
+
+    const phone = phoneInput?.value.trim() || "";
+
+    if (!phone && !countryCode) {
+      if (validation) {
+        validation.textContent = "";
+        validation.className = "";
+      }
+      return { valid: true, phone: "" };
+    }
+
+    let error = "";
+
+    if (!countryCode) {
+      error = "Please select a country calling code.";
+    } else if (!phone) {
+      error = "Please enter your phone number.";
+    } else if (!/^[0-9\s()-]+$/.test(phone)) {
+      error = "Use digits only, with optional spaces, brackets or hyphens.";
+    } else {
+      const digits = phone.replace(/\D/g, "");
+
+      if (digits.length < 7 || digits.length > 15) {
+        error = "Phone number must contain between 7 and 15 digits.";
+      }
+    }
+
+    if (validation) {
+      validation.textContent = error || "✓ OK";
+      validation.className = error ? "error" : "success";
+      validation.style.color = error ? "#dc3545" : "#198754";
+      validation.style.fontWeight = "600";
+    }
+
+    if (phoneInput) {
+      phoneInput.style.borderColor = error ? "#dc3545" : "#198754";
+    }
+
+    return {
+      valid: !error,
+      phone: error ? "" : `+${countryCode}${phone.replace(/\D/g, "")}`
+    };
+  }
+
+  function initializeHomeSettingsPhoneCountryCode() {
+    const codeField =
+      document.getElementById("homeSettingsPhoneCountryCode");
+
+    const professionalCodeField =
+      document.getElementById("professionalProfilePhoneCountryCode");
+
+    if (!codeField || !professionalCodeField) {
+      console.error("HOME SETTINGS PHONE COUNTRY CODE SOURCE NOT FOUND");
+      return;
+    }
+
+    if (codeField.dataset.initialized) return;
+
+    if (!professionalCodeField.dataset.initialized) {
+      initializeProfessionalPhoneCountryCode();
+    }
+
+    Array.from(professionalCodeField.options).forEach(option => {
+      if (!option.value) return;
+
+      codeField.appendChild(option.cloneNode(true));
+    });
+
+    codeField.dataset.initialized = "1";
+
+    codeField.addEventListener("change", validateHomeSettingsPhone);
+
+    document
+      .getElementById("homeSettingsPhone")
+      ?.addEventListener("input", validateHomeSettingsPhone);
+  }
+
+
+  async function loadHomeSettingsProfile() {
+
+    const user = await loadCurrentUser();
+
+    if (!user) {
+      console.error("HOME SETTINGS USER LOAD FAILED");
+      return;
+    }
+
+    const firstName = document.getElementById("homeSettingsFirstName");
+    const lastName = document.getElementById("homeSettingsLastName");
+    const email = document.getElementById("homeSettingsEmail");
+    const phone = document.getElementById("homeSettingsPhone");
+    const phoneCountryCode =
+      document.getElementById("homeSettingsPhoneCountryCode");
+
+    initializeHomeSettingsPhoneCountryCode();
+
+    if (firstName) firstName.value = user.first_name || "";
+    if (lastName) lastName.value = user.last_name || "";
+    if (email) email.value = user.email || "";
+    const phoneToDisplay = user.pending_phone || user.phone || "";
+
+    if (phoneToDisplay.startsWith("+")) {
+      const digits = phoneToDisplay.substring(1);
+
+      const matchingOption = Array.from(
+        phoneCountryCode?.options || []
+      ).filter(option => digits.startsWith(option.value))
+        .sort((a, b) => b.value.length - a.value.length)[0];
+
+      if (matchingOption) {
+        phoneCountryCode.value = matchingOption.value;
+
+        if (phone) {
+          phone.value = digits.substring(matchingOption.value.length);
+        }
+      } else {
+        if (phone) phone.value = digits;
+      }
+    } else {
+      if (phone) phone.value = phoneToDisplay;
+    }
+
+    // Phone verification status
+    const verificationPhone =
+      document.getElementById("homeSettingsVerificationPhone");
+
+    const phoneStatus =
+      document.getElementById("homeSettingsPhoneStatus");
+
+    const phoneHint =
+      document.getElementById("homeSettingsPhoneHint");
+
+    const phoneCodeGroup =
+      document.getElementById("homeSettingsPhoneCodeGroup");
+
+    const sendPhoneButton =
+      document.getElementById("homeSettingsSendPhoneCodeButton");
+
+    const confirmPhoneButton =
+      document.getElementById("homeSettingsConfirmPhoneButton");
+
+    const hasPendingPhone = Boolean(user.pending_phone);
+    const isPhoneVerified = Boolean(user.phone_verified) && !hasPendingPhone;
+    const hasPhone = Boolean(phoneToDisplay);
+
+    if (verificationPhone) {
+      verificationPhone.textContent = phoneToDisplay || "No phone number added";
+    }
+
+    if (phoneStatus) {
+      phoneStatus.textContent = isPhoneVerified
+        ? "✓ Verified"
+        : hasPendingPhone
+          ? "New phone number awaiting verification"
+          : "Not verified";
+
+      phoneStatus.classList.toggle("success", isPhoneVerified);
+    }
+
+    if (phoneHint) {
+      phoneHint.textContent = hasPendingPhone
+        ? "Your previous phone number remains active until this new number is verified."
+        : "";
+    }
+
+    if (sendPhoneButton) {
+      sendPhoneButton.style.display =
+        isPhoneVerified || !hasPhone ? "none" : "inline-block";
+    }
+
+    if (phoneCodeGroup) {
+      phoneCodeGroup.style.display = "none";
+    }
+
+    if (confirmPhoneButton) {
+      confirmPhoneButton.style.display = "none";
+    }
+
+    // Email verification status
+    const verificationEmail =
+      document.getElementById("homeSettingsVerificationEmail");
+
+    const emailStatus =
+      document.getElementById("homeSettingsEmailStatus");
+
+    const emailActions =
+      document.getElementById("homeSettingsEmailActions");
+
+    const emailMessage =
+      document.getElementById("homeSettingsEmailMessage");
+
+    const pendingEmailGroup =
+      document.getElementById("homeSettingsPendingEmailGroup");
+
+    const pendingEmailDisplay =
+      document.getElementById("homeSettingsPendingEmail");
+
+    const newEmailInput =
+      document.getElementById("homeSettingsNewEmail");
+
+    const changeEmailMessage =
+      document.getElementById("homeSettingsChangeEmailMessage");
+
+    const isEmailVerified = Boolean(user.email_verified_at);
+
+    if (verificationEmail) {
+      verificationEmail.textContent = user.email || "";
+    }
+
+    if (emailStatus) {
+      emailStatus.textContent = isEmailVerified
+        ? "✓ Verified"
+        : "Not verified";
+
+      emailStatus.classList.toggle("success", isEmailVerified);
+    }
+
+    if (emailActions) {
+      emailActions.style.display = isEmailVerified ? "none" : "flex";
+    }
+
+    // Pending email change
+    const pendingEmail = user.pending_email || "";
+
+    if (pendingEmailGroup) {
+      pendingEmailGroup.style.display = pendingEmail ? "block" : "none";
+    }
+
+    if (pendingEmailDisplay) {
+      pendingEmailDisplay.textContent = pendingEmail;
+    }
+
+    if (newEmailInput) {
+      newEmailInput.value = pendingEmail;
+    }
+
+    if (emailMessage) {
+      emailMessage.textContent = "";
+      emailMessage.classList.remove("success");
+    }
+
+    if (changeEmailMessage) {
+      changeEmailMessage.textContent = "";
+      changeEmailMessage.classList.remove("success");
+    }
+  }
+
+  async function resendHomeSettingsVerificationEmail() {
+    const button = document.getElementById(
+      "homeSettingsResendEmailButton"
+    );
+
+    const message = document.getElementById(
+      "homeSettingsEmailMessage"
+    );
+
+    if (!button || !message) return;
+
+    button.disabled = true;
+    message.textContent = "Sending verification email...";
+    message.classList.remove("success");
+
+    try {
+      const response = await fetch(
+        `${API}/me/email-verification/request`,
+        {
+          method: "POST",
+          headers: getAuthHeaders()
+        }
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || "Unable to send verification email."
+        );
+      }
+
+      message.textContent =
+        data.message || "Verification email sent successfully.";
+
+      message.classList.add("success");
+
+    } catch (error) {
+      console.error("EMAIL VERIFICATION REQUEST ERROR", error);
+
+      message.textContent = error.message ||
+        "Unable to send verification email.";
+
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function requestHomeSettingsEmailChange() {
+    const input = document.getElementById("homeSettingsNewEmail");
+    const button = document.getElementById("homeSettingsChangeEmailButton");
+    const message = document.getElementById("homeSettingsChangeEmailMessage");
+
+    if (!input || !button || !message) return;
+
+    const newEmail = input.value.trim().toLowerCase();
+
+    message.textContent = "";
+    message.classList.remove("success");
+
+    if (!newEmail) {
+      message.textContent = "Please enter your new email address.";
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+      message.textContent = "Please enter a valid email address.";
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Sending verification email...";
+
+    try {
+      const response = await fetch(
+        `${API}/me/email-change/request`,
+        {
+          method: "POST",
+          headers: {
+            ...getAuthHeaders(),
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            new_email: newEmail
+          })
+        }
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || "Unable to request email change."
+        );
+      }
+
+      message.textContent =
+        data.message || "Verification email sent to your new address.";
+
+      message.classList.add("success");
+
+      const pendingEmailGroup = document.getElementById(
+        "homeSettingsPendingEmailGroup"
+      );
+
+      const pendingEmailDisplay = document.getElementById(
+        "homeSettingsPendingEmail"
+      );
+
+      if (pendingEmailGroup) {
+        pendingEmailGroup.style.display = "block";
+      }
+
+      if (pendingEmailDisplay) {
+        pendingEmailDisplay.textContent = data.pending_email || newEmail;
+      }
+
+    } catch (error) {
+      console.error("EMAIL CHANGE REQUEST ERROR", error);
+
+      message.textContent =
+        error.message || "Unable to request email change.";
+
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function sendHomeSettingsPhoneCode() {
+    const message = document.getElementById("homeSettingsPhoneMessage");
+    const codeGroup = document.getElementById("homeSettingsPhoneCodeGroup");
+    const confirmButton = document.getElementById("homeSettingsConfirmPhoneButton");
+    const sendButton = document.getElementById("homeSettingsSendPhoneCodeButton");
+
+    if (message) {
+      message.textContent = "";
+      message.classList.remove("success");
+    }
+
+    try {
+      const response = await fetch(`${API}/me/phone-verification/request`, {
+        method: "POST",
+        headers: getAuthHeaders()
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Could not send verification SMS.");
+      }
+
+      if (codeGroup) codeGroup.style.display = "block";
+      if (confirmButton) confirmButton.style.display = "inline-block";
+
+      if (message) {
+        message.textContent = data.message || "Verification code sent by SMS.";
+        message.classList.add("success");
+      }
+    } catch (error) {
+      if (message) {
+        message.textContent = error.message || "Could not send verification SMS.";
+      }
+    }
+  }
+
+
+  async function confirmHomeSettingsPhoneCode() {
+    const codeInput = document.getElementById("homeSettingsPhoneCode");
+    const message = document.getElementById("homeSettingsPhoneMessage");
+    const code = codeInput?.value.trim() || "";
+
+    if (message) {
+      message.textContent = "";
+      message.classList.remove("success");
+    }
+
+    if (!/^\d{6}$/.test(code)) {
+      if (message) {
+        message.textContent = "Please enter a valid 6-digit verification code.";
+      }
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API}/me/phone-verification/confirm`, {
+        method: "POST",
+        headers: {
+          ...getAuthHeaders(),
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ code })
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Phone verification failed.");
+      }
+
+      if (message) {
+        message.textContent = "Phone number successfully verified.";
+        message.classList.add("success");
+      }
+
+      if (codeInput) codeInput.value = "";
+
+      await loadHomeSettingsProfile();
+
+    } catch (error) {
+      if (message) {
+        message.textContent = error.message || "Phone verification failed.";
+      }
+    }
+  }
+
+  async function saveHomeSettingsProfile() {
+    const firstName =
+      document.getElementById("homeSettingsFirstName")?.value.trim() || "";
+
+    const lastName =
+      document.getElementById("homeSettingsLastName")?.value.trim() || "";
+
+    const phoneValidation = validateHomeSettingsPhone();
+
+    if (!phoneValidation.valid) {
+      return;
+    }
+
+    const phone = phoneValidation.phone;
+
+    const message =
+      document.getElementById("homeSettingsProfileMessage");
+
+    if (message) {
+      message.textContent = "";
+      message.classList.remove("success");
+    }
+
+    if (!firstName) {
+      if (message) message.textContent = "Please enter your first name.";
+      return;
+    }
+
+    if (!lastName) {
+      if (message) message.textContent = "Please enter your last name.";
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API}/me/profile`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          first_name: firstName,
+          last_name: lastName,
+          phone: phone
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Profile save failed: ${response.status}`);
+      }
+
+      await loadHomeSettingsProfile();
+
+      if (message) {
+        message.textContent = "Profile saved successfully.";
+        message.classList.add("success");
+      }
+
+    } catch (error) {
+      console.error("HOME SETTINGS PROFILE SAVE ERROR", error);
+
+      if (message) {
+        message.textContent = "Could not save your profile. Please try again.";
+      }
+    }
+  }
+
   function openAccountProfile() {
     if (window.AppMode?.current === "business") {
       if (typeof window.openProfessionalProfile === "function") {
@@ -59497,6 +61545,67 @@ font-weight:600;
     );
   }
 
+  function openProfessionalAssessmentPropertyEditor() {
+    if (typeof openCreateProjectNamePopup !== "function") {
+      console.error("Property editor function is not available.");
+      alert("Unable to open Property Details. Please try again.");
+      return;
+    }
+
+    professionalAssessmentCurrentStep = 1;
+
+    openCreateProjectNamePopup("home", { mode: "edit" });
+  }
+
+  function refreshProfessionalAssessmentPropertyLocation() {
+    const property = window.AppState?.property || {};
+
+    const fields = {
+      professionalAssessmentCity: property.city || "",
+      professionalAssessmentPostalCode: property.postalCode || "",
+      professionalAssessmentStreetAddress: property.address || "",
+      professionalAssessmentHouseNumber: property.houseNumber || "",
+      professionalAssessmentApartment: property.unit || ""
+    };
+
+    Object.entries(fields).forEach(([id, value]) => {
+      const field = document.getElementById(id);
+
+      if (field) {
+        field.value = value;
+      }
+    });
+
+    const countryField = document.getElementById(
+      "professionalAssessmentCountry"
+    );
+
+    if (countryField) {
+      const country = (property.country || "").trim().toLowerCase();
+
+      const matchingOption = Array.from(countryField.options).find(option =>
+        option.textContent.trim().toLowerCase() === country
+      );
+
+      countryField.value = matchingOption?.value || "";
+    }
+
+    const propertyNameElement = document.getElementById(
+      "professionalAssessmentPropertyName"
+    );
+
+    if (propertyNameElement) {
+      propertyNameElement.textContent = property.name || "My Property";
+    }
+
+    if (property.city && property.country) {
+      checkProfessionalAvailability();
+    }
+  }
+
+  window.refreshProfessionalAssessmentPropertyLocation =
+    refreshProfessionalAssessmentPropertyLocation;
+
   async function openProfessionalAssessmentLocationModal() {
 
     const modal =
@@ -59546,6 +61655,15 @@ font-weight:600;
     const propertyPostalCode =
       currentProperty?.postalCode || "";
 
+    const propertyAddress =
+      currentProperty?.address || "";
+
+    const propertyHouseNumber =
+      currentProperty?.houseNumber || "";
+
+    const propertyUnit =
+      currentProperty?.unit || "";
+
     const countryField =
       document.getElementById(
         "professionalAssessmentCountry"
@@ -59559,6 +61677,21 @@ font-weight:600;
     const postalCodeField =
       document.getElementById(
         "professionalAssessmentPostalCode"
+      );
+
+    const addressField =
+      document.getElementById(
+        "professionalAssessmentStreetAddress"
+      );
+
+    const houseNumberField =
+      document.getElementById(
+        "professionalAssessmentHouseNumber"
+      );
+
+    const apartmentField =
+      document.getElementById(
+        "professionalAssessmentApartment"
       );
 
     if (countryField && propertyCountry) {
@@ -59580,8 +61713,24 @@ font-weight:600;
       cityField.value = propertyCity;
     }
 
+    if (propertyCity && countryField?.value) {
+      checkProfessionalAvailability();
+    }
+
     if (postalCodeField) {
       postalCodeField.value = propertyPostalCode;
+    }
+
+    if (addressField) {
+      addressField.value = propertyAddress;
+    }
+
+    if (houseNumberField) {
+      houseNumberField.value = propertyHouseNumber;
+    }
+
+    if (apartmentField) {
+      apartmentField.value = propertyUnit;
     }
 
     const propertyNameElement =
@@ -59636,6 +61785,7 @@ font-weight:600;
     const user = await loadCurrentUser();
 
     if (user) {
+
       const contactFields = {
         professionalAssessmentFirstName: user.first_name || "",
         professionalAssessmentLastName: user.last_name || "",
@@ -59648,8 +61798,59 @@ font-weight:600;
 
         if (field) {
           field.value = value;
+          field.readOnly = true;
         }
       });
+
+      // EMAIL VERIFICATION
+      const emailVerified = Boolean(user.email_verified_at);
+
+      const emailStatus = document.getElementById(
+        "professionalAssessmentEmailStatus"
+      );
+
+      if (emailStatus) {
+        emailStatus.textContent = emailVerified
+          ? "✓ Email address verified"
+          : "⚠ Email address not verified";
+
+        emailStatus.style.color = emailVerified
+          ? "#198754"
+          : "#dc3545";
+      }
+
+      // PHONE VERIFICATION
+      const phoneVerified =
+        Boolean(user.phone_verified) &&
+        !Boolean(user.pending_phone);
+
+      window.professionalAssessmentContactVerification = {
+        emailVerified,
+        phoneVerified,
+        pendingPhone: Boolean(user.pending_phone),
+        phonePresent: Boolean(user.phone)
+      };
+
+      const phoneStatus = document.getElementById(
+        "professionalAssessmentPhoneStatus"
+      );
+
+      if (phoneStatus) {
+
+        if (user.pending_phone) {
+          phoneStatus.textContent =
+            "⚠ New phone number is awaiting verification.";
+
+        } else {
+          phoneStatus.textContent = phoneVerified
+            ? "✓ Phone number verified"
+            : "⚠ Phone number not verified";
+        }
+
+        phoneStatus.style.color = phoneVerified
+          ? "#198754"
+          : "#dc3545";
+      }
     }
 
     modal.setAttribute(
@@ -62378,12 +64579,75 @@ font-weight:600;
     const request =
       window.homeProfessionalRequest;
 
+
+    const simpleReportButton =
+      document.getElementById("homeBtnSimpleReport");
+
+    if (simpleReportButton) {
+      simpleReportButton.onclick = async function () {
+        const modal = document.getElementById(
+          "homeWorkflowSelectionModal"
+        );
+
+        if (!modal) return;
+
+        modal.dataset.selectedMode = "simple_report";
+
+        const confirmed =
+          await window.confirmHomeWorkflowMode?.();
+
+        if (!confirmed) return;
+
+
+      };
+    }
+
+    const guidedMeasurementButton =
+      document.getElementById("homeBtnGuidedMeasurement");
+
+    if (guidedMeasurementButton) {
+      guidedMeasurementButton.onclick = async function () {
+        const modal = document.getElementById(
+          "homeWorkflowSelectionModal"
+        );
+
+        if (!modal) return;
+
+        modal.dataset.selectedMode = "guided_measurement";
+
+        const confirmed =
+          await window.confirmHomeWorkflowMode?.();
+
+        if (!confirmed) return;
+
+        await window.HomeMeasurements?.start("method");
+      };
+    }
+
+    const professionalHelpButton =
+      document.getElementById("homeBtnGetProfessionalHelp");
+
+    if (professionalHelpButton) {
+      professionalHelpButton.onclick = function () {
+        window.openProfessionalAssessmentLocationModal();
+      };
+    }
+
     // ========================================================
     // NOT HOME WORKSPACE
     // ========================================================
 
     if (!homeWorkspace) {
       button.style.display = "none";
+
+      if (simpleReportButton) {
+        simpleReportButton.style.display = "none";
+      }
+
+      if (guidedMeasurementButton) {
+        guidedMeasurementButton.style.display = "none";
+      }
+
       lockedMessage.textContent = "";
       return;
     }
@@ -62393,6 +64657,14 @@ font-weight:600;
     // ========================================================
 
     if (request) {
+
+      if (simpleReportButton) {
+        simpleReportButton.style.display = "";
+      }
+
+      if (guidedMeasurementButton) {
+        guidedMeasurementButton.style.display = "";
+      }
 
       lockedMessage.classList.add(
         "request-submitted"
@@ -62509,6 +64781,48 @@ font-weight:600;
     lockedMessage.classList.remove(
       "request-submitted"
     );
+
+    const project =
+      window.AppState?.project;
+
+    const floors =
+      Array.isArray(project?.floors)
+        ? project.floors
+        : [];
+
+    const assessmentReady =
+      floors.some(floor =>
+        floor &&
+        !!floor.image &&
+        Array.isArray(floor.zones) &&
+        floor.zones.length > 0
+      );
+
+    if (!assessmentReady) {
+      lockedMessage.textContent =
+        "Complete your Property setup first: upload a Floor Plan and add at least one Lifestyle Zone.";
+
+      button.style.display = "none";
+
+      if (simpleReportButton) {
+        simpleReportButton.style.display = "none";
+      }
+
+      if (guidedMeasurementButton) {
+        guidedMeasurementButton.style.display = "none";
+      }
+
+      return;
+    }
+
+    // Show assessment paths for a ready Home Project.
+    if (simpleReportButton) {
+      simpleReportButton.style.display = "";
+    }
+
+    if (guidedMeasurementButton) {
+      guidedMeasurementButton.style.display = "";
+    }
 
     lockedMessage.textContent =
       "Request a professional assessment for this Property.";
@@ -62953,29 +65267,30 @@ font-weight:600;
       "professionalAssessmentLocationConsent"
     );
 
-    // Form values
-    const countryCode = countryEl
-      ? countryEl.value.trim()
-      : "";
+    // Canonical Property data (read-only in this wizard)
+    const property = window.AppState?.property || {};
 
-    const countryName = countryEl?.selectedOptions?.[0]
-      ?.textContent.trim() || "";
-
-    const city = cityEl
-      ? cityEl.value.trim()
-      : "";
-
-    const postalCode = postalCodeEl
-      ? postalCodeEl.value.trim()
-      : "";
+    const countryCode = countryEl?.value.trim() || "";
+    const countryName = property.country?.trim() || "";
+    const city = property.city?.trim() || "";
+    const postalCode = property.postalCode?.trim() || "";
+    const streetAddress = property.address?.trim() || "";
+    const houseNumber = property.houseNumber?.trim() || "";
+    const apartment = property.unit?.trim() || "";
 
     const consent =
       consentEl?.checked === true;
 
-    // Validate country and city
-    if (!countryCode || !city) {
+    // Validate canonical Property location
+    if (
+      !countryCode ||
+      !countryName ||
+      !city ||
+      !streetAddress ||
+      !houseNumber
+    ) {
       alert(
-        "Please enter your country and city/town."
+        "Please complete your Property location in Manage Property Details."
       );
       return;
     }
@@ -63036,6 +65351,19 @@ font-weight:600;
       return;
     }
 
+    // Property relationship
+    const relationship =
+      document.querySelector(
+        'input[name="professionalAssessmentRelationship"]:checked'
+      )?.value || "";
+
+    const relationshipOther =
+      relationship === "other"
+        ? document.getElementById(
+          "professionalAssessmentRelationshipOther"
+        )?.value.trim() || ""
+        : "";
+
     try {
 
       const response = await fetch(
@@ -63052,6 +65380,7 @@ font-weight:600;
             project_id: projectId,
 
             // ISO 3166-1 alpha-2 country code
+            // ISO 3166-1 alpha-2 country code
             country_code: countryCode,
 
             // Human-readable country name
@@ -63062,8 +65391,15 @@ font-weight:600;
             // Optional
             postal_code: postalCode,
 
-            requested_service: "professional_assessment",
+            // Exact Property address
+            street_address: streetAddress,
+            house_number: houseNumber,
+            apartment: apartment,
+            // Property relationship
+            property_relationship: relationship,
+            property_relationship_other: relationshipOther,
 
+            requested_service: "professional_assessment",
             // Explicit consent records
             location_sharing_accepted: consentEl.checked === true,
             marketplace_data_sharing_accepted: marketplaceConsent.checked === true
@@ -63293,11 +65629,44 @@ font-weight:600;
     }
 
     // PROPERTY & LOCATION
+
+    const relationship = document.querySelector(
+      'input[name="professionalAssessmentRelationship"]:checked'
+    );
+
+    const relationshipLabels = {
+      owner: "Owner",
+      tenant: "Tenant",
+      property_manager: "Property Manager",
+      family_member: "Family Member",
+      other: "Other"
+    };
+
+    const relationshipLabel = relationship
+      ? relationshipLabels[relationship.value] || relationship.value
+      : "—";
+
+    const relationshipOther =
+      relationship?.value === "other"
+        ? getValue("professionalAssessmentRelationshipOther")
+        : "";
+
     renderReview("professionalAssessmentReviewProperty", [
-      ["Property", document.getElementById("professionalAssessmentPropertyName")?.textContent?.trim() || "—"],
+      [
+        "Property",
+        document.getElementById("professionalAssessmentPropertyName")
+          ?.textContent?.trim() || "—"
+      ],
       ["Country", getSelectedText("professionalAssessmentCountry")],
       ["City / Town", getValue("professionalAssessmentCity")],
-      ["Postal Code", getValue("professionalAssessmentPostalCode")]
+      ["Street Address", getValue("professionalAssessmentStreetAddress")],
+      ["House Number", getValue("professionalAssessmentHouseNumber")],
+      ["Apartment / Unit", getValue("professionalAssessmentApartment")],
+      ["Postal Code", getValue("professionalAssessmentPostalCode")],
+      ["Relationship with Property", relationshipLabel],
+      ...(relationshipOther
+        ? [["Relationship Details", relationshipOther]]
+        : [])
     ]);
 
     // CONTACT DETAILS
@@ -63319,9 +65688,250 @@ font-weight:600;
   // HOME PROFESSIONAL ASSESSMENT — WIZARD NAVIGATION
   // =======================================================
 
+  function handleProfessionalAssessmentRelationshipChange() {
+
+    const selected = document.querySelector(
+      'input[name="professionalAssessmentRelationship"]:checked'
+    );
+
+    const otherGroup = document.getElementById(
+      "professionalAssessmentRelationshipOtherGroup"
+    );
+
+    const otherInput = document.getElementById(
+      "professionalAssessmentRelationshipOther"
+    );
+
+    const isOther = selected?.value === "other";
+
+    if (otherGroup) {
+      otherGroup.style.display = isOther ? "block" : "none";
+    }
+
+    if (otherInput) {
+      otherInput.required = isOther;
+
+      if (!isOther) {
+        otherInput.value = "";
+      }
+    }
+  }
+
+
+  let professionalAssessmentCityValidationRequest = 0;
+  let professionalAssessmentCityValidationStatus = "idle";
+
+  function showProfessionalAssessmentCityStatus(status) {
+    const statusEl = document.getElementById(
+      "professionalAssessmentCityStatus"
+    );
+
+    if (!statusEl) return;
+
+    const messages = {
+      verified: {
+        text: "OK",
+        color: "#2e7d32"
+      },
+      not_found: {
+        text: "City not recognised",
+        color: "#c62828"
+      },
+      unavailable: {
+        text: "Could not verify – retry",
+        color: "#ed8b00"
+      }
+    };
+
+    const result = messages[status];
+
+    if (!result) {
+      statusEl.textContent = "";
+      statusEl.style.display = "none";
+      return;
+    }
+
+    statusEl.textContent = result.text;
+    statusEl.style.color = result.color;
+    statusEl.style.fontSize = "13px";
+    statusEl.style.marginTop = "5px";
+    statusEl.style.display = "block";
+  }
+
+  async function validateProfessionalAssessmentCity() {
+    const countryField = document.getElementById(
+      "professionalAssessmentCountry"
+    );
+    const cityField = document.getElementById(
+      "professionalAssessmentCity"
+    );
+
+    const country =
+      countryField?.selectedOptions?.[0]?.textContent.trim() || "";
+    const countryCode = countryField?.value.trim() || "";
+    const city = cityField?.value.trim() || "";
+
+    const requestId = ++professionalAssessmentCityValidationRequest;
+
+    professionalAssessmentCityValidationStatus = "idle";
+    showProfessionalAssessmentCityStatus("idle");
+
+    if (!country || !city) {
+      return false;
+    }
+
+    try {
+      const response = await fetch(
+        `${API}/professional-requests/validate-city?country=${encodeURIComponent(country)}&country_code=${encodeURIComponent(countryCode)}&city=${encodeURIComponent(city)}`,
+        {
+          method: "GET",
+          headers: getAuthHeaders(),
+          cache: "no-store"
+        }
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.detail || "City verification failed.");
+      }
+
+      // Ignore outdated responses.
+      if (
+        requestId !== professionalAssessmentCityValidationRequest ||
+        country !== (countryField?.selectedOptions?.[0]?.textContent.trim() || "") ||
+        city !== (cityField?.value.trim() || "")
+      ) {
+        return false;
+      }
+
+      const status = [
+        "verified",
+        "not_found",
+        "unavailable"
+      ].includes(data.status)
+        ? data.status
+        : "unavailable";
+
+      professionalAssessmentCityValidationStatus = status;
+      showProfessionalAssessmentCityStatus(status);
+
+      return status === "verified";
+
+    } catch (error) {
+      console.error("Home city validation failed:", error);
+
+      if (requestId !== professionalAssessmentCityValidationRequest) {
+        return false;
+      }
+
+      professionalAssessmentCityValidationStatus = "unavailable";
+      showProfessionalAssessmentCityStatus("unavailable");
+
+      return false;
+    }
+  }
+
+  function showProfessionalAssessmentNotice(message, title = "Attention") {
+    const modal = document.getElementById(
+      "professionalAssessmentNoticeModal"
+    );
+
+    const titleElement = document.getElementById(
+      "professionalAssessmentNoticeTitle"
+    );
+
+    const messageElement = document.getElementById(
+      "professionalAssessmentNoticeMessage"
+    );
+
+    if (!modal || !titleElement || !messageElement) {
+      console.error("Professional Assessment notice modal not found.");
+      return;
+    }
+
+    titleElement.textContent = title;
+    messageElement.textContent = message;
+
+    modal.style.display = "flex";
+  }
+
+  function closeProfessionalAssessmentNotice() {
+    const modal = document.getElementById(
+      "professionalAssessmentNoticeModal"
+    );
+
+    if (modal) {
+      modal.style.display = "none";
+    }
+  }
+
+
+  async function validateProfessionalAssessmentPropertyLocation() {
+
+    handleProfessionalAssessmentRelationshipChange();
+
+    const fields = [
+      {
+        id: "professionalAssessmentCountry",
+        message: "Please select a country."
+      },
+      {
+        id: "professionalAssessmentCity",
+        message: "Please enter your city or town."
+      },
+      {
+        id: "professionalAssessmentStreetAddress",
+        message: "Please enter the street address."
+      },
+      {
+        id: "professionalAssessmentHouseNumber",
+        message: "Please enter the house number."
+      }
+    ];
+
+    for (const field of fields) {
+
+      const element = document.getElementById(field.id);
+
+      if (!element || !element.value.trim()) {
+        alert(field.message);
+        element?.focus();
+        return false;
+      }
+    }
+
+    const relationship = document.querySelector(
+      'input[name="professionalAssessmentRelationship"]:checked'
+    );
+
+    if (!relationship) {
+      showProfessionalAssessmentNotice(
+        "Please select your relationship with the property.",
+        "Property relationship required"
+      );
+      return false;
+    }
+
+    if (relationship.value === "other") {
+
+      const otherInput = document.getElementById(
+        "professionalAssessmentRelationshipOther"
+      );
+
+      if (!otherInput?.value.trim()) {
+        alert("Please specify your relationship with the property.");
+        otherInput?.focus();
+        return false;
+      }
+    }
+
+    return true;
+  }
+
   let professionalAssessmentCurrentStep = 1;
 
-  function goToProfessionalAssessmentStep(direction) {
+  async function goToProfessionalAssessmentStep(direction) {
 
     const totalSteps = 4;
 
@@ -63330,6 +65940,59 @@ font-weight:600;
 
     if (nextStep < 1 || nextStep > totalSteps) {
       return;
+    }
+
+    // Validate Property & Location before continuing to Step 2
+    if (
+      direction > 0 &&
+      professionalAssessmentCurrentStep === 1
+    ) {
+      const isValid =
+        await validateProfessionalAssessmentPropertyLocation();
+
+      if (!isValid) {
+        return;
+      }
+    }
+
+    // Validate contact verification before continuing from Step 2
+    if (
+      direction > 0 &&
+      professionalAssessmentCurrentStep === 2
+    ) {
+      const verification =
+        window.professionalAssessmentContactVerification;
+
+      if (!verification) {
+        alert(
+          "Unable to verify your contact details. Please reopen the request and try again."
+        );
+        return;
+      }
+
+      if (!verification.emailVerified) {
+        showProfessionalAssessmentNotice(
+          "Please verify your email address in Home Wellness Settings before continuing.",
+          "Email verification required"
+        );
+        return;
+      }
+
+      if (!verification.phonePresent) {
+        showProfessionalAssessmentNotice(
+          "Please add a phone number in Home Wellness Settings before continuing.",
+          "Phone number required"
+        );
+        return;
+      }
+
+      if (verification.pendingPhone || !verification.phoneVerified) {
+        showProfessionalAssessmentNotice(
+          "Please verify your phone number in Home Wellness Settings before continuing.",
+          "Phone verification required"
+        );
+        return;
+      }
     }
 
     if (nextStep === 4) {
@@ -63405,6 +66068,7 @@ font-weight:600;
           : "none";
     }
   }
+
   function updateProfessionalAssessmentSubmitState() {
 
     const locationConsent =
@@ -67847,7 +70511,7 @@ z-index:2;
       const canvasNavigation = document.getElementById("canvasNavigation");
 
       if (canvasNavigation) {
-        canvasNavigation.style.display = "none";
+        canvasNavigation.style.display = "flex";
       }
 
       if (assessmentBackButton) assessmentBackButton.style.display = "none";

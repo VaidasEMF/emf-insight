@@ -1185,6 +1185,21 @@ async function createProject(options = {}) {
     }
 
     // ==================================================
+    // RESTORE CANONICAL PROPERTY CONTEXT
+    // AFTER NEW HOME PROPERTY CREATION
+    // ==================================================
+
+    if (
+        projectType === "home" &&
+        !isPhrProjectCreation &&
+        typeof loadHomeProperties === "function"
+    ) {
+        await loadHomeProperties(
+            AppState.property.id
+        );
+    }
+
+    // ==================================================
     // REFRESH PHR PROJECT LIST
     // ==================================================
 
@@ -3889,6 +3904,21 @@ function openCreateProjectNamePopup(projectType, options = {}) {
             }
 
             const validateField = () => {
+
+                if (field.id === "homePropertyCityInput" && isEditMode) {
+
+                    const error = getHomePropertyFieldError(field);
+
+                    if (error) {
+                        setHomeFieldError(field, error);
+                        field.style.borderColor = "#dc2626";
+                    } else {
+                        setHomeFieldError(field, "");
+                    }
+
+                    return;
+                }
+
                 setHomePropertyFieldValidation(field, true);
             };
 
@@ -4157,6 +4187,149 @@ function openCreateProjectNamePopup(projectType, options = {}) {
 
 
 
+            // ==========================================
+            // VERIFY PROPERTY CITY BEFORE SAVING
+            // EDIT MODE ONLY
+            // ==========================================
+
+            if (isEditMode) {
+
+                const countryField =
+                    document.getElementById("homePropertyCountryInput");
+
+                const cityField =
+                    document.getElementById("homePropertyCityInput");
+
+                const country =
+                    countryField?.selectedOptions?.[0]?.textContent.trim() || "";
+
+                const countryCode =
+                    typeof getCountryCode === "function"
+                        ? getCountryCode(country)
+                        : "";
+
+                const city =
+                    cityField?.value.trim() || "";
+
+                let cityError =
+                    cityField.parentElement.querySelector(
+                        ".home-profile-field-error"
+                    );
+
+                if (!cityError) {
+                    cityError = document.createElement("div");
+                    cityError.className = "home-profile-field-error";
+                    cityField.parentElement.appendChild(cityError);
+                }
+
+                // Clear previous geographic validation state.
+                const clearCityState = () => {
+                    cityError.textContent = "";
+                    cityError.style.display = "none";
+
+                    cityField.classList.remove(
+                        "home-profile-field-valid",
+                        "home-profile-field-invalid"
+                    );
+
+                    cityField.style.borderColor = "";
+                    cityField.setAttribute("aria-invalid", "false");
+                };
+
+                // Apply geographic validation error.
+                const showCityError = (message) => {
+                    cityError.textContent = message;
+                    cityError.style.display = "block";
+                    cityError.style.color = "#dc2626";
+                    cityError.style.fontSize = "12px";
+                    cityError.style.marginTop = "4px";
+
+                    cityField.classList.remove(
+                        "home-profile-field-valid"
+                    );
+
+                    cityField.classList.add(
+                        "home-profile-field-invalid"
+                    );
+
+                    cityField.style.borderColor = "#dc2626";
+                    cityField.setAttribute("aria-invalid", "true");
+
+                    cityField.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+
+                    cityField.focus();
+                };
+
+                // Clear stale status before server verification.
+                clearCityState();
+
+                if (!countryCode) {
+                    showCityError(
+                        "Unable to identify the selected country."
+                    );
+                    return;
+                }
+
+                try {
+
+                    const response = await fetch(
+                        `${API}/professional-requests/validate-city?country=${encodeURIComponent(country)}&country_code=${encodeURIComponent(countryCode)}&city=${encodeURIComponent(city)}`,
+                        {
+                            method: "GET",
+                            headers: getAuthHeaders(),
+                            cache: "no-store"
+                        }
+                    );
+
+                    const data = await response.json().catch(() => ({}));
+
+                    if (!response.ok || data.status !== "verified") {
+
+                        showCityError(
+                            data.message ||
+                            data.detail ||
+                            "City could not be verified. Please check the city and country."
+                        );
+
+                        return;
+                    }
+
+                    // Geographic verification successful.
+                    cityError.textContent = "";
+                    cityError.style.display = "none";
+
+                    cityField.classList.remove(
+                        "home-profile-field-invalid"
+                    );
+
+                    cityField.classList.add(
+                        "home-profile-field-valid"
+                    );
+
+                    cityField.style.borderColor = "#16a34a";
+                    cityField.setAttribute("aria-invalid", "false");
+
+                    cityError.textContent = "OK";
+                    cityError.style.display = "block";
+                    cityError.style.color = "#16a34a";
+
+                } catch (error) {
+
+                    console.error(
+                        "[PROPERTY CITY VALIDATION] Failed:",
+                        error
+                    );
+
+                    showCityError(
+                        "City verification service is temporarily unavailable. Please try again."
+                    );
+
+                    return;
+                }
+            }
 
 
             // ==================================================
@@ -4234,6 +4407,9 @@ function openCreateProjectNamePopup(projectType, options = {}) {
                         ...window.AppState.property,
                         ...result.property
                     };
+
+                    // Refresh Property location in the Professional Assessment wizard.
+                    window.refreshProfessionalAssessmentPropertyLocation?.();
 
                     // Refresh the CURRENT PROPERTY card with updated Property data.
                     updateHomeCurrentPropertyCard(
@@ -8394,6 +8570,14 @@ async function loadProject(
                         data.property
                     );
                 }
+
+                AppState.property.id =
+                    data.property?.property_id ||
+                    data.property?.id ||
+                    project.propertyId ||
+                    null;
+
+                project.propertyId = AppState.property.id;
 
                 AppState.propertyHealthRecord =
                     data.propertyHealthRecord || null;

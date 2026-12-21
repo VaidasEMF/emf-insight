@@ -3815,7 +3815,10 @@ def update_property_profile(
 
     project_id = payload.get("projectId")
 
-    if not isinstance(project_id, int) or isinstance(project_id, bool):
+    if (
+        not isinstance(project_id, int)
+        or isinstance(project_id, bool)
+    ):
         raise HTTPException(
             status_code=400,
             detail="Valid Project ID is required",
@@ -3836,6 +3839,7 @@ def update_property_profile(
             status_code=404,
             detail="Related Home Project not found",
         )
+
 
     previous_country = property_record.country
     previous_city = property_record.city
@@ -3894,6 +3898,7 @@ def update_property_profile(
             except Exception:
                 # Do not retain coordinates from the previous location.
                 pass
+
     # ======================================
     # UPDATE RELATED HOME PROJECT NAME
     # ======================================
@@ -3902,10 +3907,10 @@ def update_property_profile(
 
     project_data = dict(project_record.data or {})
     project_data["name"] = property_record.name
-
     project_record.data = project_data
 
     try:
+
         db.commit()
         db.refresh(property_record)
 

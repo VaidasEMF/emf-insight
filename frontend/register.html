@@ -723,12 +723,23 @@
                     }
 
 
-                    showMessage(
-                        accountType === "professional"
-                            ? "Professional account created successfully. Redirecting to sign in..."
-                            : "Account created successfully. Redirecting to sign in...",
-                        "success"
-                    );
+                    if (data.verification_email_sent) {
+
+                        showMessage(
+                            accountType === "professional"
+                                ? "Professional account created successfully. Please check your email and verify your address before submitting a Professional Assessment Request."
+                                : "Account created successfully. Please check your email and verify your address.",
+                            "success"
+                        );
+
+                    } else {
+
+                        showMessage(
+                            "Your account was created, but we could not send the verification email. Please sign in and request a new verification email from Settings.",
+                            "error"
+                        );
+
+                    }
 
 
                     setTimeout(

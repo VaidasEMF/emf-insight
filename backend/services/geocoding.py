@@ -84,7 +84,11 @@ def _matches_nominatim_place_name(
         if name
     )
 
-def _geocode_with_photon(country: str, city: str):
+def _geocode_with_photon(
+    country: str,
+    city: str,
+    country_code: str | None = None,
+):
     url = "https://photon.komoot.io/api/"
 
     params = {
@@ -125,6 +129,14 @@ def _geocode_with_photon(country: str, city: str):
         if not result_country:
             continue
 
+        if country_code:
+            result_country_code = (
+                properties.get("countrycode") or ""
+            ).strip().casefold()
+
+            if result_country_code != country_code.strip().casefold():
+                continue
+
         # Require an exact place-name match.
         result_name = properties.get("name")
 
@@ -134,7 +146,7 @@ def _geocode_with_photon(country: str, city: str):
         if not _matches_photon_place_name(city, result_name):
             continue
 
-                # Accept settlements only, never streets or other objects.
+        # Accept settlements only, never streets or other objects.
         if properties.get("osm_key") != "place":
             continue
 
@@ -166,7 +178,11 @@ def _geocode_with_photon(country: str, city: str):
     return None
 
 
-def geocode_city_center(country: str, city: str):
+def geocode_city_center(
+    country: str,
+    city: str,
+    country_code: str | None = None,
+):
 
     if not country or not city:
         return None
@@ -202,7 +218,11 @@ def geocode_city_center(country: str, city: str):
         results = response.json()
 
     except (httpx.TimeoutException, httpx.NetworkError):
-        return _geocode_with_photon(country, city)
+        return _geocode_with_photon(
+            country,
+            city,
+            country_code=country_code,
+        )
 
     expected_country = _normalize_country(country)
 
@@ -212,18 +232,27 @@ def geocode_city_center(country: str, city: str):
         if not _matches_nominatim_place_name(city, result):
             continue
 
-        # Require the result to belong to the requested country.
+               # Require the result to belong to the requested country.
         address = result.get("address") or {}
-        result_country = address.get("country")
 
-        if not result_country:
-            continue
+        if country_code:
+            result_country_code = (
+                address.get("country_code") or ""
+            ).strip().casefold()
 
-        if (
-            _normalize_country(result_country)
-            != expected_country
-        ):
-            continue
+            if result_country_code != country_code.strip().casefold():
+                continue
+        else:
+            result_country = address.get("country")
+
+            if not result_country:
+                continue
+
+            if (
+                _normalize_country(result_country)
+                != expected_country
+            ):
+                continue
 
         return {
             "latitude": float(result["lat"]),
@@ -235,4 +264,8 @@ def geocode_city_center(country: str, city: str):
     # 2. FALLBACK GEOCODING - PHOTON
     # =====================================
 
-    return _geocode_with_photon(country, city)
+    return _geocode_with_photon(
+        country,
+        city,
+        country_code=country_code,
+    )

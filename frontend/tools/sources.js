@@ -720,6 +720,28 @@ function showIndoorDistancePopup(
     window.activePopupSource =
         source;
 
+    // ==================================================
+    // OPERATING STATE
+    // ==================================================
+
+    const stateContainer =
+        document.getElementById(
+            "outdoorSourceState"
+        );
+
+    const currentState =
+        String(source.state || "UNKNOWN").toUpperCase();
+
+    stateContainer
+        ?.querySelectorAll(
+            'input[name="outdoorSourceState"]'
+        )
+        .forEach(radio => {
+
+            radio.checked =
+                radio.value === currentState;
+        });
+
     window.lastPlacedSource =
         source;
 
@@ -955,12 +977,22 @@ function showIndoorDistancePopup(
     // ==================================================
     // SOURCE STATE
     // ==================================================
+    const isHomeSource =
+        window.AppMode?.current === "home";
 
-    const allowedStates = [
-        "on",
-        "off",
-        "unknown"
-    ];
+    const allowedStates = isHomeSource
+        ? [
+            "on",
+            "off",
+            "standby",
+            "intermittent",
+            "unknown"
+        ]
+        : [
+            "on",
+            "off",
+            "unknown"
+        ];
 
 
     if (
@@ -1034,66 +1066,50 @@ function showIndoorDistancePopup(
     stateBlock.innerHTML =
         `
 
-            <div
-                style="
-                    font-size:11px;
-                    line-height:14px;
+        <div
+            style="
+                font-size:11px;
+                line-height:14px;
+                font-weight:700;
+                color:#334155;
+                margin-bottom:6px;
+            "
+        >
+            Source State
+        </div>
 
-                    font-weight:700;
+        <select
+            id="indoorSourceState"
+            aria-label="Source State"
+            style="
+                width:100%;
+                height:34px;
+                box-sizing:border-box;
+                padding:5px 10px;
+                border:1px solid #cbd5e1;
+                border-radius:7px;
+                background:#ffffff;
+                color:#1e293b;
+                font-size:12px;
+                font-weight:500;
+                outline:none;
+                cursor:pointer;
+            "
+        >
 
-                    color:#334155;
+            <option value="on">ON</option>
 
-                    margin-bottom:6px;
-                "
-            >
-                Source State
-            </div>
+            <option value="off">OFF</option>
 
+            <option value="standby">STANDBY</option>
 
-            <select
-                id="indoorSourceState"
+            <option value="intermittent">INTERMITTENT</option>
 
-                aria-label="Source State"
+            <option value="unknown">UNKNOWN</option>
 
-                style="
-                    width:100%;
-                    height:34px;
+        </select>
 
-                    box-sizing:border-box;
-
-                    padding:5px 10px;
-
-                    border:1px solid #cbd5e1;
-                    border-radius:7px;
-
-                    background:#ffffff;
-
-                    color:#1e293b;
-
-                    font-size:12px;
-                    font-weight:500;
-
-                    outline:none;
-
-                    cursor:pointer;
-                "
-            >
-
-                <option value="on">
-                    ON
-                </option>
-
-                <option value="off">
-                    OFF
-                </option>
-
-                <option value="unknown">
-                    UNKNOWN
-                </option>
-
-            </select>
-
-        `;
+    `;
 
 
     const stateEl =
@@ -1107,18 +1123,66 @@ function showIndoorDistancePopup(
         stateEl.value =
             source.state;
 
-        stateEl.onchange =
-            function () {
+        stateEl.onchange = async function () {
 
-                source.state =
-                    this.value;
+            const previousState = source.state;
+            const newState = this.value;
+
+            source.state = newState;
+
+            console.log(
+                "INDOOR SOURCE STATE CHANGED",
+                {
+                    previousState,
+                    newState
+                }
+            );
+
+            // Business Source behavior remains unchanged.
+            if (!isHomeSource) {
+                return;
+            }
+
+            try {
+
+                const saved = await saveProject();
+
+                if (saved !== true) {
+
+                    source.state = previousState;
+                    this.value = previousState;
+
+                    console.error(
+                        "[HOME SOURCE] State save failed."
+                    );
+
+                    alert(
+                        "Source state could not be saved. Please try again."
+                    );
+
+                    return;
+                }
 
                 console.log(
-                    "INDOOR SOURCE STATE CHANGED",
-                    source.state
+                    "[HOME SOURCE] State saved:",
+                    newState
                 );
 
-            };
+            } catch (error) {
+
+                source.state = previousState;
+                this.value = previousState;
+
+                console.error(
+                    "[HOME SOURCE] State save error:",
+                    error
+                );
+
+                alert(
+                    "Source state could not be saved. Please try again."
+                );
+            }
+        };
 
     }
 
@@ -5516,6 +5580,32 @@ function saveOutdoorSourceSettings() {
         return;
     }
 
+    // ==================================================
+    // OPERATING STATE
+    // ==================================================
+
+    const stateContainer =
+        document.getElementById(
+            "outdoorSourceState"
+        );
+
+    const selectedState =
+        stateContainer?.querySelector(
+            'input[name="outdoorSourceState"]:checked'
+        )?.value || "UNKNOWN";
+
+    const allowedStates = [
+        "ON",
+        "OFF",
+        "STANDBY",
+        "INTERMITTENT",
+        "UNKNOWN"
+    ];
+
+    source.state =
+        allowedStates.includes(selectedState)
+            ? selectedState.toLowerCase()
+            : "unknown";
 
     // ==================================================
     // DISTANCE

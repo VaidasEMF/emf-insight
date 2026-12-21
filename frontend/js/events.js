@@ -1641,6 +1641,57 @@ function handleMouseDown(evt) {
     if (
         window.objectTool
     ) {
+        // ==================================================
+        // HOME WELLNESS — START LIFESTYLE ROTATION
+        // ==================================================
+
+        const rotationHandle =
+            window.objectTool?.rotationHandle;
+
+        if (
+            window.AppMode?.current === "home" &&
+            rotationHandle &&
+            Number.isFinite(rotationHandle.x) &&
+            Number.isFinite(rotationHandle.y)
+        ) {
+            const rect = window.canvas.getBoundingClientRect();
+
+            const mouseX = evt.clientX - rect.left;
+            const mouseY = evt.clientY - rect.top;
+
+            const distance = Math.hypot(
+                mouseX - rotationHandle.x,
+                mouseY - rotationHandle.y
+            );
+
+            if (distance <= rotationHandle.radius) {
+                const floor = getCurrentFloor?.();
+
+                const zone = floor?.zones?.find(
+                    item => item.id === rotationHandle.objectId
+                );
+
+                if (zone) {
+                    window.objectTool.selectedObjectId = zone.id;
+                    window.objectTool.draggingObject = null;
+
+                    window.objectTool.rotationState = {
+                        object: zone,
+                        startRotationDeg: Number(zone.rotationDeg) || 0,
+                        startPointerAngle: Math.atan2(
+                            p.y - zone.y,
+                            p.x - zone.x
+                        )
+                    };
+
+                    window.canvas.style.cursor = "grabbing";
+
+                    evt.preventDefault();
+                    requestRender?.();
+                    return;
+                }
+            }
+        }
 
         const hitObject =
             window.getObjectAtPoint?.(
@@ -3368,6 +3419,45 @@ function handleMouseMove(evt) {
             canvas
         );
 
+    // ==================================================
+    // HOME WELLNESS — LIFESTYLE ROTATION MOVE
+    // ==================================================
+
+    const rotationState =
+        window.objectTool?.rotationState;
+
+    if (
+        rotationState?.object &&
+        window.AppMode?.current === "home"
+    ) {
+        const zone = rotationState.object;
+
+        const currentAngle = Math.atan2(
+            p.y - zone.y,
+            p.x - zone.x
+        );
+
+        let rotationDeg =
+            rotationState.startRotationDeg +
+            (currentAngle - rotationState.startPointerAngle) *
+            180 / Math.PI;
+
+        if (evt.shiftKey) {
+            rotationDeg =
+                Math.round(rotationDeg / 15) * 15;
+        }
+
+        zone.rotationDeg =
+            ((rotationDeg % 360) + 360) % 360;
+
+        window.objectTool.rotationState.currentRotationDeg =
+            zone.rotationDeg;
+
+        requestRender?.();
+
+        return;
+    }
+
     const pendingLifestyle =
         window.objectTool?.pendingLifestyleDimensions;
 
@@ -4780,6 +4870,9 @@ function handleMouseUp() {
     const wasDraggingObject =
         !!window.objectTool?.draggingObject;
 
+    const wasRotatingLifestyle =
+        !!window.objectTool?.rotationState;
+
     const wasDraggingSource =
         !!draggingSource;
 
@@ -4824,9 +4917,9 @@ function handleMouseUp() {
         window.objectTool
     ) {
 
-        window.objectTool
-            .draggingObject =
-            false;
+        window.objectTool.draggingObject = false;
+
+        window.objectTool.rotationState = null;
     }
 
 
@@ -4844,7 +4937,8 @@ function handleMouseUp() {
 
     if (
         wasDraggingObject ||
-        wasDraggingSource
+        wasDraggingSource ||
+        wasRotatingLifestyle
     ) {
 
         saveProject?.();
@@ -4971,6 +5065,12 @@ const canvasZoomInButton =
 const canvasZoomOutButton =
     document.getElementById("canvasZoomOut");
 
+const canvasRotateLeftButton =
+    document.getElementById("canvasRotateLeft");
+
+const canvasRotateRightButton =
+    document.getElementById("canvasRotateRight");
+
 const canvasFitScreenButton =
     document.getElementById("canvasFitScreen");
 
@@ -5018,6 +5118,86 @@ function zoomCanvas(factor) {
 
     window.requestRender?.();
 }
+async function rotateFloorPlan(direction) {
+
+    const mode = window.AppMode?.current;
+
+    if (mode !== "home" && mode !== "business") {
+        return;
+    }
+
+    const project = window.AppState?.project;
+    const floor = window.getCurrentFloor?.();
+    const viewport = window.EMFViewport;
+
+    if (!project || !floor || !viewport) {
+        console.error("[FLOOR ROTATION] Project or viewport unavailable.");
+        return;
+    }
+
+    const delta = direction === "left" ? -90 : 90;
+
+    let currentRotation = 0;
+    let activeVersion = null;
+
+    if (mode === "home") {
+
+        activeVersion = floor.planVersions?.find(
+            version =>
+                version.id === floor.activePlanVersionId &&
+                version.status === "active"
+        );
+
+        if (!activeVersion?.plan) {
+            console.error("[FLOOR ROTATION] Active plan version unavailable.");
+            return;
+        }
+
+        currentRotation =
+            Number(activeVersion.plan.rotationDeg) || 0;
+
+    } else {
+
+        currentRotation =
+            Number(floor.rotationDeg) || 0;
+    }
+
+    const nextRotation =
+        ((currentRotation + delta) % 360 + 360) % 360;
+
+    // Save rotation in the appropriate data model.
+    if (mode === "home") {
+        activeVersion.plan.rotationDeg = nextRotation;
+    } else {
+        floor.rotationDeg = nextRotation;
+    }
+
+    // Refresh shared viewport.
+    viewport.update(
+        viewport.viewportWidth,
+        viewport.viewportHeight,
+        floor
+    );
+
+    window.requestRender?.();
+
+    console.log("[FLOOR ROTATION]", {
+        mode,
+        floorId: floor.id,
+        previousRotation: currentRotation,
+        rotationDeg: nextRotation
+    });
+
+    // Persist using the existing mode-specific save flow.
+    const saveResult =
+        mode === "home"
+            ? await window.HomeMeasurements?.saveHomeProject?.()
+            : await window.saveProject?.();
+
+    if (saveResult !== true) {
+        console.error("[FLOOR ROTATION] Project save failed.");
+    }
+}
 
 
 canvasSelectButton?.addEventListener(
@@ -5038,6 +5218,16 @@ canvasZoomInButton?.addEventListener(
 canvasZoomOutButton?.addEventListener(
     "click",
     () => zoomCanvas(1 / 1.2)
+);
+
+canvasRotateLeftButton?.addEventListener(
+    "click",
+    () => rotateFloorPlan("left")
+);
+
+canvasRotateRightButton?.addEventListener(
+    "click",
+    () => rotateFloorPlan("right")
 );
 
 canvasFitScreenButton?.addEventListener(

@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import (
     APIRouter,
@@ -26,7 +26,25 @@ from auth.passwords import (
     verify_password,
 )
 
+from pydantic import BaseModel
+
+import hmac
+
+class EmailVerificationConfirmRequest(BaseModel):
+    token: str
+
+class EmailChangeRequest(BaseModel):
+    new_email: str
+
+class PhoneVerificationConfirmRequest(BaseModel):
+    code: str
+
 router = APIRouter()
+
+APP_BASE_URL = os.getenv(
+    "APP_BASE_URL",
+    "https://app.emfinsight.com"
+).rstrip("/")
 
 from auth.dependencies import require_admin
 from services.user_deletion import delete_user_data
@@ -34,6 +52,13 @@ from models.notification import Notification
 from services.notification_service import create_notification
 
 from models.project import Project
+from services.email_service import send_email, EmailServiceError
+from services.sms_service import send_sms, SMSServiceError
+import hashlib
+import secrets
+from models.contact_verification_token import ContactVerificationToken
+from pydantic import BaseModel
+
 
 # =====================
 # ME
@@ -561,6 +586,21 @@ LIMIT 1
         "first_name": current_user.first_name,
         "last_name": current_user.last_name,
         "phone": current_user.phone,
+
+        "email_verified": current_user.email_verified,
+        "email_verified_at": (
+            current_user.email_verified_at.isoformat()
+            if current_user.email_verified_at else None
+        ),
+        "pending_email": current_user.pending_email,
+
+        "phone_verified": current_user.phone_verified,
+        "phone_verified_at": (
+            current_user.phone_verified_at.isoformat()
+            if current_user.phone_verified_at else None
+        ),
+        "pending_phone": current_user.pending_phone,
+
         "country": getattr(current_user, "country", None),
         "city": getattr(current_user, "city", None),
 
@@ -649,6 +689,580 @@ LIMIT 1
         ),
     }
 
+@router.post("/me/email-verification/request")
+def request_email_verification(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if current_user.email_verified:
+        return {
+            "message": "Email address is already verified."
+        }
+
+    now = datetime.now(timezone.utc)
+
+    latest_token = (
+        db.query(ContactVerificationToken)
+        .filter(
+            ContactVerificationToken.user_id == current_user.id,
+            ContactVerificationToken.contact_type == "email",
+            ContactVerificationToken.purpose == "verification",
+        )
+        .order_by(ContactVerificationToken.created_at.desc())
+        .first()
+    )
+    if latest_token:
+        # Apply cooldown only to tokens that were not revoked.
+        if latest_token.revoked_at is None:
+            resend_after = (
+                latest_token.created_at + timedelta(seconds=60)
+            )
+
+            if now < resend_after:
+                raise HTTPException(
+                    status_code=429,
+                    detail="Please wait before requesting another verification email."
+                )
+
+        if (
+            latest_token.used_at is None
+            and latest_token.revoked_at is None
+            and latest_token.expires_at > now
+        ):
+            latest_token.revoked_at = now
+
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+    verification_token = ContactVerificationToken(
+        user_id=current_user.id,
+        contact_type="email",
+        purpose="verification",
+        contact_value=current_user.email,
+        token_hash=token_hash,
+        expires_at=now + timedelta(minutes=30),
+        attempt_count=0,
+    )
+
+    db.add(verification_token)
+    db.commit()
+
+    verification_url = (
+        f"{APP_BASE_URL}/verify-email.html"
+        f"?token={token}"
+    )
+
+    try:
+        send_email(
+            to_email=current_user.email,
+            subject="EMF Insight – Verify your email",
+            text_content=f"""Hello,
+
+Please verify your email address by opening this link:
+
+{verification_url}
+
+This link is valid for 30 minutes.
+
+If you did not request this email, you can safely ignore it.
+
+EMF Insight Team
+"""
+        )
+
+    except EmailServiceError as exc:
+        print("EMAIL VERIFICATION ERROR:", str(exc))
+        verification_token.revoked_at = datetime.now(timezone.utc)
+        db.commit()
+
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to send the verification email. Please try again later."
+        )
+
+    return {
+        "message": "Verification email sent successfully."
+    }
+
+@router.post("/me/email-verification/confirm")
+def confirm_email_verification(
+    request: EmailVerificationConfirmRequest,
+    db: Session = Depends(get_db),
+):
+    token_hash = hashlib.sha256(
+        request.token.encode("utf-8")
+    ).hexdigest()
+
+    verification_token = (
+        db.query(ContactVerificationToken)
+        .filter(
+            ContactVerificationToken.token_hash == token_hash,
+            ContactVerificationToken.contact_type == "email",
+            ContactVerificationToken.purpose.in_([
+                "verification",
+                "change",
+            ]),
+        )
+        .with_for_update()
+        .first()
+    )
+
+    if not verification_token:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or expired verification link."
+        )
+
+    now = datetime.now(timezone.utc)
+
+    if (
+        verification_token.used_at is not None
+        or verification_token.revoked_at is not None
+        or verification_token.expires_at <= now
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or expired verification link."
+        )
+
+    if verification_token.attempt_count >= 5:
+        raise HTTPException(
+            status_code=429,
+            detail="Maximum verification attempts exceeded."
+        )
+
+    verification_token.attempt_count += 1
+
+    user = (
+        db.query(User)
+        .filter(User.id == verification_token.user_id)
+        .with_for_update()
+        .first()
+    )
+
+    if not user:
+        verification_token.revoked_at = now
+        db.commit()
+
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid verification request."
+        )
+
+    # Initial email verification
+    if verification_token.purpose == "verification":
+
+        if user.email != verification_token.contact_value:
+            verification_token.revoked_at = now
+            db.commit()
+
+            raise HTTPException(
+                status_code=400,
+                detail="The email address has changed. Request a new verification link."
+            )
+
+        user.email_verified = True
+        user.email_verified_at = now
+
+    # Email address change verification
+    elif verification_token.purpose == "change":
+
+        if user.pending_email != verification_token.contact_value:
+            verification_token.revoked_at = now
+            db.commit()
+
+            raise HTTPException(
+                status_code=400,
+                detail="This email change request is no longer valid."
+            )
+
+        existing_user = (
+            db.query(User)
+            .filter(
+                func.lower(User.email)
+                == verification_token.contact_value.lower(),
+                User.id != user.id,
+            )
+            .first()
+        )
+
+        if existing_user:
+            verification_token.revoked_at = now
+            user.pending_email = None
+            db.commit()
+
+            raise HTTPException(
+                status_code=409,
+                detail="This email address is already in use."
+            )
+
+        user.email = verification_token.contact_value
+        user.pending_email = None
+        user.email_verified = True
+        user.email_verified_at = now
+
+    verification_token.used_at = now
+
+    db.commit()
+
+    return {
+        "message": (
+            "Email address verified successfully."
+            if verification_token.purpose == "verification"
+            else "Email address changed and verified successfully."
+        )
+    }
+
+# ==========================================
+# PHONE VERIFICATION
+# ==========================================
+
+@router.post("/me/phone-verification/request")
+def request_phone_verification(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if current_user.phone_verified and not current_user.pending_phone:
+        return {
+            "message": "Phone number is already verified."
+        }
+
+    phone = (
+        current_user.pending_phone
+        or current_user.phone
+        or ""
+    ).strip()
+
+    if not phone:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a phone number first."
+        )
+
+    # Require international E.164-style format.
+    if not phone.startswith("+") or not phone[1:].isdigit():
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter the phone number in international format, e.g. +353..."
+        )
+
+    now = datetime.now(timezone.utc)
+
+    purpose = (
+        "change"
+        if current_user.pending_phone
+        else "verification"
+    )
+
+    latest_token = (
+        db.query(ContactVerificationToken)
+        .filter(
+            ContactVerificationToken.user_id == current_user.id,
+            ContactVerificationToken.contact_type == "phone",
+            ContactVerificationToken.purpose == purpose,
+        )
+        .order_by(ContactVerificationToken.created_at.desc())
+        .first()
+    )
+
+    if latest_token:
+        resend_after = latest_token.created_at + timedelta(seconds=60)
+
+        if now < resend_after:
+            raise HTTPException(
+                status_code=429,
+                detail="Please wait before requesting another verification SMS."
+            )
+
+        if (
+            latest_token.used_at is None
+            and latest_token.revoked_at is None
+            and latest_token.expires_at > now
+        ):
+            latest_token.revoked_at = now
+
+    code = f"{secrets.randbelow(1000000):06d}"
+    code_hash = hashlib.sha256(
+        code.encode("utf-8")
+    ).hexdigest()
+
+    verification_token = ContactVerificationToken(
+        user_id=current_user.id,
+        contact_type="phone",
+        purpose=purpose,
+        contact_value=phone,
+        token_hash=code_hash,
+        expires_at=now + timedelta(minutes=5),
+        attempt_count=0,
+    )
+
+    db.add(verification_token)
+    db.commit()
+
+    try:
+        send_sms(
+            recipient=phone,
+            content=(
+                f"Your EMF Insight verification code is {code}. "
+                "It expires in 5 minutes."
+            )
+        )
+
+    except SMSServiceError:
+        verification_token.revoked_at = datetime.now(timezone.utc)
+        db.commit()
+
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to send the verification SMS. Please try again later."
+        )
+
+    return {
+        "message": "Verification SMS sent successfully."
+    }
+
+
+# ==========================================
+# EMAIL CHANGE REQUEST
+# ==========================================
+
+@router.post("/me/email-change/request")
+def request_email_change(
+    request: EmailChangeRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    new_email = (request.new_email or "").strip().lower()
+
+    if not new_email or "@" not in new_email:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a valid email address."
+        )
+
+    if new_email == (current_user.email or "").strip().lower():
+        raise HTTPException(
+            status_code=400,
+            detail="This is already your current email address."
+        )
+
+    existing_user = (
+        db.query(User)
+        .filter(User.email == new_email)
+        .first()
+    )
+
+    if existing_user:
+        raise HTTPException(
+            status_code=409,
+            detail="This email address is already in use."
+        )
+
+    pending_owner = (
+        db.query(User)
+        .filter(
+            User.pending_email == new_email,
+            User.id != current_user.id,
+        )
+        .first()
+    )
+
+    if pending_owner:
+        raise HTTPException(
+            status_code=409,
+            detail="This email address is already pending verification."
+        )
+
+    now = datetime.now(timezone.utc)
+
+    # Revoke previous unused email-change tokens.
+    previous_tokens = (
+        db.query(ContactVerificationToken)
+        .filter(
+            ContactVerificationToken.user_id == current_user.id,
+            ContactVerificationToken.contact_type == "email",
+            ContactVerificationToken.purpose == "change",
+            ContactVerificationToken.used_at.is_(None),
+            ContactVerificationToken.revoked_at.is_(None),
+        )
+        .all()
+    )
+
+    for previous_token in previous_tokens:
+        previous_token.revoked_at = now
+
+    current_user.pending_email = new_email
+
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(
+        token.encode("utf-8")
+    ).hexdigest()
+
+    verification_token = ContactVerificationToken(
+        user_id=current_user.id,
+        contact_type="email",
+        purpose="change",
+        contact_value=new_email,
+        token_hash=token_hash,
+        expires_at=now + timedelta(minutes=30),
+        attempt_count=0,
+    )
+
+    db.add(verification_token)
+    db.commit()
+
+    verification_url = (
+        f"{APP_BASE_URL}/verify-email.html"
+        f"?token={token}"
+    )
+
+    try:
+        send_email(
+            to_email=new_email,
+            subject="EMF Insight - Confirm your new email address",
+            text_content=f"""Hello {current_user.first_name or ""},
+
+Please confirm your new email address by opening this link:
+
+{verification_url}
+
+This link is valid for 30 minutes.
+
+Your current email address will remain active until you confirm this change.
+
+EMF Insight Team
+"""
+        )
+
+    except EmailServiceError as exc:
+        print("EMAIL CHANGE REQUEST ERROR:", str(exc))
+
+        verification_token.revoked_at = datetime.now(timezone.utc)
+
+        if current_user.pending_email == new_email:
+            current_user.pending_email = None
+
+        db.commit()
+
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to send the email change verification message. Please try again later."
+        )
+
+    return {
+        "message": "Verification email sent to your new address.",
+        "pending_email": new_email,
+    }
+
+
+@router.post("/me/phone-verification/confirm")
+def confirm_phone_verification(
+    request: PhoneVerificationConfirmRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    code = request.code.strip()
+
+    if not code.isdigit() or len(code) != 6:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a valid 6-digit verification code."
+        )
+
+    now = datetime.now(timezone.utc)
+
+    expected_phone = (
+        current_user.pending_phone
+        or current_user.phone
+        or ""
+    ).strip()
+
+    if not expected_phone:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a phone number first."
+        )
+
+    purpose = (
+        "change"
+        if current_user.pending_phone
+        else "verification"
+    )
+
+    verification_token = (
+        db.query(ContactVerificationToken)
+        .filter(
+            ContactVerificationToken.user_id == current_user.id,
+            ContactVerificationToken.contact_type == "phone",
+            ContactVerificationToken.purpose == purpose,
+            ContactVerificationToken.contact_value == expected_phone,
+            ContactVerificationToken.used_at.is_(None),
+            ContactVerificationToken.revoked_at.is_(None),
+        )
+        .order_by(ContactVerificationToken.created_at.desc())
+        .with_for_update()
+        .first()
+    )
+
+    if not verification_token:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or expired verification code. Request a new code."
+        )
+
+    if verification_token.expires_at <= now:
+        raise HTTPException(
+            status_code=400,
+            detail="Verification code has expired. Request a new code."
+        )
+
+    if verification_token.attempt_count >= 5:
+        raise HTTPException(
+            status_code=429,
+            detail="Maximum verification attempts exceeded. Request a new code."
+        )
+
+    submitted_hash = hashlib.sha256(
+        code.encode("utf-8")
+    ).hexdigest()
+
+    if not hmac.compare_digest(
+        submitted_hash,
+        verification_token.token_hash
+    ):
+        verification_token.attempt_count += 1
+
+        if verification_token.attempt_count >= 5:
+            verification_token.revoked_at = now
+
+        db.commit()
+
+        if verification_token.attempt_count >= 5:
+            raise HTTPException(
+                status_code=429,
+                detail="Maximum verification attempts exceeded. Request a new code."
+            )
+
+        raise HTTPException(
+            status_code=400,
+            detail="Incorrect verification code."
+        )
+
+    # Activate the pending phone number only after successful verification.
+    if current_user.pending_phone:
+        current_user.phone = current_user.pending_phone
+        current_user.pending_phone = None
+
+    current_user.phone_verified = True
+    current_user.phone_verified_at = now
+
+    verification_token.used_at = now
+
+    db.commit()
+
+    return {
+        "message": "Phone number verified successfully."
+    }
 
 # =====================
 # MY PAYMENT HISTORY
@@ -1045,55 +1659,41 @@ def delete_me(
 # =====================
 # UPDATE PROFILE
 # =====================
-
-
 @router.post("/me/profile")
 def update_profile(
     body: dict,
-    current_user=Depends(
-        get_current_user,
-    ),
-    db: Session = Depends(
-        get_db,
-    ),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
+    if "first_name" in body:
+        current_user.first_name = body["first_name"]
 
-    current_user.first_name = body.get(
-        "first_name",
-        current_user.first_name
-    )
+    if "last_name" in body:
+        current_user.last_name = body["last_name"]
 
-    current_user.last_name = body.get(
-        "last_name",
-        current_user.last_name
-    )
+    if "phone" in body:
+        new_phone = (body.get("phone") or "").strip()
+        current_phone = (current_user.phone or "").strip()
+        pending_phone = (current_user.pending_phone or "").strip()
 
-    current_user.phone = body.get(
-        "phone",
-        current_user.phone
-    )
+        if new_phone == current_phone:
+            current_user.pending_phone = None
+        elif new_phone != pending_phone:
+            current_user.pending_phone = new_phone or None
+    # Update company fields only when explicitly supplied.
+    # This prevents profile saves from clearing existing company data.
+    if "company_name" in body:
+        current_user.company_name = body["company_name"]
 
-    current_user.company_name = body.get(
-        "company_name",
-        "",
-    )
+    if "company_email" in body:
+        current_user.company_email = body["company_email"]
 
-    current_user.company_email = body.get(
-        "company_email",
-        "",
-    )
-
-    current_user.company_website = body.get(
-        "company_website",
-        "",
-    )
+    if "company_website" in body:
+        current_user.company_website = body["company_website"]
 
     db.commit()
 
-    return {
-        "status": "ok",
-    }
-
+    return {"status": "ok"}
 @router.post("/me/change-password")
 def change_password(
     body: dict,

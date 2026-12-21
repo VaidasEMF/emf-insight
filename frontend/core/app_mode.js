@@ -4334,6 +4334,37 @@ function updateWorkspaceUI(options = {}) {
     const isBusinessMode =
         mode === "business" || isProfessionalHomeDemo;
 
+    // --------------------------------------------------
+    // ACCOUNT MENU — HOME WELLNESS / PROFESSIONAL
+    // --------------------------------------------------
+
+    const settingsItem =
+        document.getElementById("userSettingsItem");
+
+    const profileItem =
+        document.getElementById("userProfileItem");
+
+    const securityItem =
+        document.getElementById("userSecurityItem");
+
+    const isHomeWellnessMode =
+        mode === "home" && !isProfessionalHomeDemo;
+
+    if (settingsItem) {
+        settingsItem.style.display =
+            isHomeWellnessMode ? "flex" : "none";
+    }
+
+    if (profileItem) {
+        profileItem.style.display =
+            isHomeWellnessMode ? "none" : "flex";
+    }
+
+    if (securityItem) {
+        securityItem.style.display =
+            isHomeWellnessMode ? "none" : "flex";
+    }
+
     const homeButton =
         document.getElementById("workspaceHomeButton");
 
@@ -4987,11 +5018,9 @@ function updateWorkspaceUI(options = {}) {
         }
 
         canvasNavigation.style.display =
-            mode === "business"
-                ? (window.getCurrentFloor?.()?.image ? "flex" : "none")
-                : mode === "home" && hasHomeFloorPlan
-                    ? "flex"
-                    : "none";
+            (mode === "business" || mode === "home") && hasActiveProject
+                ? "flex"
+                : "none";
     }
 
     // PROFESSIONAL ASSESSMENT ACCESS BADGE
@@ -5432,6 +5461,11 @@ function updateWorkspaceUI(options = {}) {
     document
         .querySelectorAll(".home-only")
         .forEach(el => {
+
+            // Settings visibility is controlled separately.
+            if (el.id === "homeSettingsView") {
+                return;
+            }
 
             if (
                 el.id === "propertyHealthDashboardView" ||
@@ -11038,6 +11072,11 @@ window.openRealHomeWorkspace = async function () {
 // ==================================================
 
 window.returnToHomeWorkspace = async function () {
+
+    // Close Home Wellness Settings before restoring the workspace.
+    if (typeof window.closeHomeSettings === "function") {
+        window.closeHomeSettings();
+    }
 
     // Clear Professional Assessment workspace marker when returning Home.
     sessionStorage.removeItem("requestedWorkspace");

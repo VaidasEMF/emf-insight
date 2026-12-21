@@ -1540,6 +1540,10 @@ margin-top:8px;
                 title: "Measurement Results",
                 subtitle: "Review your saved readings and measurement progress."
             },
+            propertyInsights: {
+                title: "Property Insights",
+                subtitle: "Understand your property's EMF environment and Lifestyle Area exposure."
+            },
             historicalCycle: {
                 title: "Measurement Cycle History",
                 subtitle: "Read-only view of a previous Measurement Cycle."
@@ -1619,7 +1623,8 @@ margin-top:8px;
             "historicalCycle",
             "report",
             "deeperUnderstanding",
-            "deeperReport"
+            "deeperReport",
+            "propertyInsights"
         ].includes(activePage)
             ? document.getElementById("homeGuidedRightPanelContent")
             : workspace.querySelector("#homeMeasurementsPageContent");
@@ -3701,6 +3706,42 @@ ${window.AppState?.project?.homeMeasurementState
 
     </div >
             `,
+            propertyInsights: `
+    <div style="max-width:1000px;margin:0 auto;padding:6px 0;">
+
+        <h2 style="margin:0 0 6px;">
+            Property Insights
+        </h2>
+
+        <p style="font-size:13px;color:#64748b;margin:0 0 18px;">
+            Understand your property's EMF environment and Lifestyle Area exposure.
+        </p>
+
+        <div id="homePropertyInsightsContent">
+            Loading Property Insights...
+        </div>
+
+        <div style="margin-top:20px;">
+            <button
+                type="button"
+                id="homePropertyInsightsUnlock"
+                style="
+                    width:100%;
+                    padding:14px;
+                    border:0;
+                    border-radius:9px;
+                    background:#087f8c;
+                    color:#ffffff;
+                    font-weight:700;
+                    cursor:pointer;
+                "
+            >
+                Unlock PDF Report – €15
+            </button>
+        </div>
+
+    </div>
+`,
             report: `
             < h2 > Simple Property EMF Report</h2 >
 
@@ -5748,8 +5789,12 @@ ${window.AppState?.project?.homeMeasurementState
             showPage("historicalCycle");
         } else if (initialPage === "report") {
             showPage("report");
+        } else if (initialPage === "propertyInsights") {
+            showPage("propertyInsights");
         } else if (initialPage === "method") {
             showPage("method");
+        } else if (initialPage === "guided") {
+            showPage("guided");
         } else if (measurementState === "completed") {
             showPage("completed");
         } else if (
@@ -7008,27 +7053,86 @@ ${window.AppState?.project?.homeMeasurementState
 
     window.HomeMeasurements = window.HomeMeasurements || {};
     window.HomeMeasurements.pointOpeners = new Map();
+
     function restoreWorkspace() {
+
+        const project = window.AppState?.project;
 
         console.log("[RESTORE CHECK]", {
             appMode: window.AppMode?.current,
-            status: window.AppState?.project?.homeMeasurementState?.status,
-            project: !!window.AppState?.project
+            workflow: project?.homeWorkflow?.type,
+            status: project?.homeMeasurementState?.status,
+            project: !!project
         });
 
         if (window.AppMode?.current !== HOME_MODE) return;
+        if (!project) return;
+
+        const workflowType =
+            project.homeWorkflow?.type || "not_selected";
+
+        const canvasArea =
+            document.querySelector(".canvas-area");
+
+        const guidedPanel =
+            document.getElementById("homeGuidedRightPanel");
+
+        // NO WORKFLOW SELECTED
+        if (workflowType === "not_selected") {
+
+            guidedPanel?.style && (
+                guidedPanel.style.display = "none"
+            );
+
+            canvasArea?.classList.remove("home-guided-layout");
+            canvasArea?.classList.remove("historical-read-only");
+
+            console.log(
+                "[HOME MEASUREMENTS] No workflow selected. Workspace not restored."
+            );
+
+            return;
+        }
+
+        // SIMPLE PROPERTY REPORT
+        if (workflowType === "simple_report") {
+
+            canvasArea?.classList.remove("historical-read-only");
+
+            loadHomeDeeperAnalyses().then(() => {
+
+                if (
+                    window.AppState?.project !== project ||
+                    project.homeWorkflow?.type !== "simple_report"
+                ) {
+                    return;
+                }
+
+                openWorkspace("report");
+
+                console.log(
+                    "[HOME MEASUREMENTS] Simple Report restored."
+                );
+            }).catch(error => {
+                console.error(
+                    "[HOME MEASUREMENTS] Simple Report restore failed:",
+                    error
+                );
+            });
+
+            return;
+        }
+
+        // GUIDED MEASUREMENT
+        if (workflowType !== "guided_measurement") {
+            return;
+        }
 
         const status =
-            window.AppState?.project?.homeMeasurementState?.status;
+            project.homeMeasurementState?.status;
 
         // NEW / NOT YET MEASURED HOME PROJECT
-        // Show the Guided Measurement panel without
-        // creating or modifying measurement state.
-
         if (!["setup", "guided", "review", "completed"].includes(status)) {
-
-            const canvasArea =
-                document.querySelector(".canvas-area");
 
             canvasArea?.classList.add("home-guided-layout");
             canvasArea?.classList.remove("historical-read-only");
@@ -7041,31 +7145,41 @@ ${window.AppState?.project?.homeMeasurementState
         }
 
         // RESTORE EXISTING MEASUREMENT WORKSPACE
-
         loadHomeDeeperAnalyses().then(() => {
 
+            if (
+                window.AppState?.project !== project ||
+                project.homeWorkflow?.type !== "guided_measurement"
+            ) {
+                return;
+            }
+
             if (window.HomeMeasurements?.selectedHistoricalCycle) {
+
+                canvasArea?.classList.add("home-guided-layout");
+                canvasArea?.classList.add("historical-read-only");
 
                 console.log(
                     "[HOME MEASUREMENTS] Historical cycle view preserved."
                 );
-
-                const canvasArea =
-                    document.querySelector(".canvas-area");
-
-                canvasArea?.classList.add("home-guided-layout");
-                canvasArea?.classList.add("historical-read-only");
 
                 return;
             }
 
             openWorkspace();
 
-            console.log("[HOME MEASUREMENTS] Workspace restored", {
+            console.log("[HOME MEASUREMENTS] Guided workspace restored.", {
                 status
             });
+
+        }).catch(error => {
+            console.error(
+                "[HOME MEASUREMENTS] Guided workspace restore failed:",
+                error
+            );
         });
     }
+
 
     window.drawHomeGuidedActiveLifestyleArea = function () {
         const isHomeMode = window.AppMode?.current === "home";

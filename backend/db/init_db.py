@@ -4,7 +4,7 @@ from pathlib import Path
 from sqlalchemy import text
 
 from .database import engine
-from .base import Base
+from db.base import Base
 
 # IMPORT MODELS
 from models.user import User
@@ -12,6 +12,7 @@ from models.project import Project
 from models.report import Report
 from models.pricing import Pricing
 from models.report_credit_ledger import ReportCreditLedger
+from models.contact_verification_token import ContactVerificationToken
 from models.notification import Notification
 from models.project_version import ProjectVersion
 
@@ -428,6 +429,25 @@ def init_db():
                     """
                 )
             )
+
+            # ==========================================
+            # PROFESSIONAL REQUEST ADDITIONAL COLUMNS
+            # ==========================================
+
+            connection.execute(text("""
+                ALTER TABLE professional_requests
+                ADD COLUMN IF NOT EXISTS requested_service VARCHAR(100)
+            """))
+
+            connection.execute(text("""
+                ALTER TABLE professional_requests
+                ADD COLUMN IF NOT EXISTS property_relationship VARCHAR(50)
+            """))
+
+            connection.execute(text("""
+                ALTER TABLE professional_requests
+                ADD COLUMN IF NOT EXISTS property_relationship_other VARCHAR(255)
+            """))
 
             # =====================
             # PROFESSIONAL ASSESSMENT LINK

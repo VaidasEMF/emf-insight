@@ -49,6 +49,44 @@ function updateHomeWorkflow() {
             .includes(workflowType);
 
 
+    // ================================
+    // WORKFLOW PATH BUTTONS
+    // ================================
+
+    const simpleReportButton =
+        document.getElementById("homeBtnSimpleReport");
+
+    const guidedMeasurementButton =
+        document.getElementById("homeBtnGuidedMeasurement");
+
+    if (simpleReportButton) {
+        const isSelected = workflowType === "simple_report";
+
+        simpleReportButton.classList.toggle(
+            "active",
+            isSelected
+        );
+
+        simpleReportButton.setAttribute(
+            "aria-pressed",
+            String(isSelected)
+        );
+    }
+
+    if (guidedMeasurementButton) {
+        const isSelected = workflowType === "guided_measurement";
+
+        guidedMeasurementButton.classList.toggle(
+            "active",
+            isSelected
+        );
+
+        guidedMeasurementButton.setAttribute(
+            "aria-pressed",
+            String(isSelected)
+        );
+    }
+
 
     const businessModeItem =
         document.getElementById(
@@ -87,24 +125,7 @@ function updateHomeWorkflow() {
             "homeWorkflowModeLabel"
         );
 
-    if (workflowModeLabel) {
 
-        workflowModeLabel.textContent =
-            workflowType === "simple_report"
-                ? "Simple Property Report"
-                : workflowType === "guided_measurement"
-                    ? "Guided Measurement"
-                    : "";
-
-        workflowModeLabel.style.whiteSpace = "nowrap";
-        workflowModeLabel.style.lineHeight = "1.2";
-        workflowModeLabel.style.textAlign = "left";
-
-        workflowModeLabel.style.display =
-            project.type === "home" && hasSelectedWorkflow
-                ? "inline-flex"
-                : "none";
-    }
 
     if (workflowModeLabel) {
         workflowModeLabel.textContent =
@@ -190,25 +211,34 @@ function updateHomeWorkflow() {
     const canvasArea =
         document.querySelector(".canvas-area");
 
+
     const isGuidedMode =
         workflowType === "guided_measurement";
+
+    const isSimpleReportMode =
+        workflowType === "simple_report";
 
     const canOpenGuidedPanel =
         isGuidedMode &&
         hasScale &&
         hasLifestyle;
 
+    const shouldShowRightPanel =
+        isSimpleReportMode ||
+        canOpenGuidedPanel;
+
     if (guidedPanel) {
         guidedPanel.style.display =
-            canOpenGuidedPanel ? "" : "none";
+            shouldShowRightPanel ? "" : "none";
     }
 
     if (canvasArea) {
         canvasArea.classList.toggle(
             "home-guided-layout",
-            canOpenGuidedPanel
+            shouldShowRightPanel
         );
     }
+
 
     // Open Measurement Setup only once
     // when the required conditions are met.
@@ -508,7 +538,7 @@ function updateHomeWorkflow() {
     );
 }
 
-
+window.updateHomeWorkflow = updateHomeWorkflow;
 
 function unlockPremiumReport() {
 
@@ -7793,13 +7823,25 @@ window.getRoomMeasurementStats =
 
 window.loadHomeWorkflowSelectionPricing = async function () {
 
-    const simplePriceElement = document.getElementById(
-        "homeWorkflowSimpleReportPrice"
+    const workflowModal = document.getElementById(
+        "homeWorkflowSelectionModal"
     );
 
-    const guidedPriceElement = document.getElementById(
-        "homeWorkflowGuidedMeasurementPrice"
+    const simplePriceElement = workflowModal?.querySelector(
+        "#homeWorkflowSimpleReportPrice"
     );
+
+    const guidedPriceElement = workflowModal?.querySelector(
+        "#homeWorkflowGuidedMeasurementPrice"
+    );
+
+    const simpleSidebarPriceElement =
+        document.getElementById("homeBtnSimpleReport")
+            ?.querySelector("#homeWorkflowSimpleReportPrice");
+
+    const guidedSidebarPriceElement =
+        document.getElementById("homeBtnGuidedMeasurement")
+            ?.querySelector("#homeWorkflowGuidedMeasurementPrice");
 
     const unlockPriceElement = document.getElementById(
         "homeGuidedMeasurementPrice"
@@ -7865,6 +7907,16 @@ window.loadHomeWorkflowSelectionPricing = async function () {
 
         if (guidedPriceElement) {
             guidedPriceElement.textContent =
+                formatPrice(guidedProduct);
+        }
+
+        if (simpleSidebarPriceElement) {
+            simpleSidebarPriceElement.textContent =
+                formatPrice(simpleProduct);
+        }
+
+        if (guidedSidebarPriceElement) {
+            guidedSidebarPriceElement.textContent =
                 formatPrice(guidedProduct);
         }
 
@@ -7963,8 +8015,12 @@ window.openHomeWorkflowSelection = function (allowChange = false) {
         '[onclick="selectHomeWorkflowMode(\'guided_measurement\')"]'
     );
 
+    const professionalCard = modal.querySelector(
+        '[onclick="selectHomeWorkflowMode(\'professional_help\')"]'
+    );
+
     // Selection indicators for workflow cards.
-    [simpleCard, guidedCard].forEach(card => {
+    [simpleCard, guidedCard, professionalCard].forEach(card => {
         if (!card) return;
 
         card.style.position = "relative";
@@ -8013,6 +8069,11 @@ window.openHomeWorkflowSelection = function (allowChange = false) {
     if (guidedCard) {
         guidedCard.style.border = "2px solid #bfdbfe";
         guidedCard.style.background = "#f5f9ff";
+    }
+
+    if (professionalCard) {
+        professionalCard.style.border = "1px solid #dbe3ee";
+        professionalCard.style.background = "#ffffff";
     }
 
     modal.style.display = "flex";
@@ -8094,7 +8155,7 @@ window.selectHomeWorkflowMode = function (mode) {
     if (!modal) return false;
 
     if (
-        !["simple_report", "guided_measurement"].includes(mode)
+        !["simple_report", "guided_measurement", "professional_help"].includes(mode)
     ) {
         console.error(
             "[HOME WORKFLOW] Invalid mode:",
@@ -8115,8 +8176,12 @@ window.selectHomeWorkflowMode = function (mode) {
         '[onclick="selectHomeWorkflowMode(\'guided_measurement\')"]'
     );
 
+    const professionalCard = modal.querySelector(
+        '[onclick="selectHomeWorkflowMode(\'professional_help\')"]'
+    );
+
     // Selection indicators for workflow cards.
-    [simpleCard, guidedCard].forEach(card => {
+    [simpleCard, guidedCard, professionalCard].forEach(card => {
         if (!card) return;
 
         card.style.position = "relative";
@@ -8158,12 +8223,13 @@ window.selectHomeWorkflowMode = function (mode) {
     });
 
     // Update active selection indicators.
-    [simpleCard, guidedCard].forEach(card => {
+    [simpleCard, guidedCard, professionalCard].forEach(card => {
         if (!card) return;
 
-        const selected = card === (
-            mode === "simple_report" ? simpleCard : guidedCard
-        );
+        const selected =
+            (mode === "simple_report" && card === simpleCard) ||
+            (mode === "guided_measurement" && card === guidedCard) ||
+            (mode === "professional_help" && card === professionalCard);
 
         const indicator = card.querySelector(
             ".home-workflow-selection-indicator"
@@ -8204,6 +8270,18 @@ window.selectHomeWorkflowMode = function (mode) {
             : "#ffffff";
     }
 
+    if (professionalCard) {
+        const selected = mode === "professional_help";
+
+        professionalCard.style.border = selected
+            ? "2px solid #2563eb"
+            : "1px solid #dbe3ee";
+
+        professionalCard.style.background = selected
+            ? "#eff6ff"
+            : "#ffffff";
+    }
+
     const openButton = document.getElementById(
         "homeWorkflowOpenButton"
     );
@@ -8222,6 +8300,130 @@ window.selectHomeWorkflowMode = function (mode) {
     return true;
 };
 
+window.showHomeWorkflowAlert = function (title, message) {
+
+    document.getElementById("homeWorkflowAlertModal")?.remove();
+
+    const modal = document.createElement("div");
+    modal.id = "homeWorkflowAlertModal";
+
+    modal.style.cssText = `
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        box-sizing: border-box;
+        background: rgba(15,23,42,0.28);
+        backdrop-filter: blur(6px);
+        z-index: 999999;
+    `;
+
+    const dialog = document.createElement("div");
+
+    dialog.style.cssText = `
+        width: 480px;
+        max-width: calc(100vw - 32px);
+        box-sizing: border-box;
+        background: #ffffff;
+        border: 1px solid #dbe3ec;
+        border-radius: 14px;
+        box-shadow: 0 18px 45px rgba(15,23,42,.18);
+        overflow: hidden;
+    `;
+
+    dialog.innerHTML = `
+        <div style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 18px 12px;
+            border-bottom: 1px solid #eef2f7;
+        ">
+            <div style="
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                font-size: 17px;
+                font-weight: 700;
+                color: #0f172a;
+            ">
+                <span>⚠️</span>
+                <span id="homeWorkflowAlertTitle"></span>
+            </div>
+
+            <button
+                type="button"
+                id="homeWorkflowAlertClose"
+                aria-label="Close"
+                style="
+                    width: 30px;
+                    height: 30px;
+                    padding: 0;
+                    border: 0;
+                    background: transparent;
+                    color: #64748b;
+                    font-size: 22px;
+                    cursor: pointer;
+                "
+            >×</button>
+        </div>
+
+        <div style="padding: 16px 18px 18px;">
+            <div
+                id="homeWorkflowAlertMessage"
+                style="
+                    font-size: 14px;
+                    line-height: 1.5;
+                    color: #1e293b;
+                "
+            ></div>
+        </div>
+
+        <div style="
+            display: flex;
+            justify-content: flex-end;
+            padding: 0 18px 16px;
+        ">
+            <button
+                type="button"
+                id="homeWorkflowAlertOk"
+                style="
+                    min-width: 90px;
+                    height: 38px;
+                    padding: 7px 14px;
+                    border: 1px solid #2563eb;
+                    border-radius: 8px;
+                    background: #2563eb;
+                    color: #ffffff;
+                    font-size: 12px;
+                    font-weight: 600;
+                    cursor: pointer;
+                "
+            >OK</button>
+        </div>
+    `;
+
+    modal.appendChild(dialog);
+    document.body.appendChild(modal);
+
+    dialog.querySelector("#homeWorkflowAlertTitle").textContent = title;
+    dialog.querySelector("#homeWorkflowAlertMessage").textContent = message;
+
+    const close = () => modal.remove();
+
+    dialog.querySelector("#homeWorkflowAlertClose").onclick = close;
+    dialog.querySelector("#homeWorkflowAlertOk").onclick = close;
+
+    modal.onclick = event => {
+        if (event.target === modal) close();
+    };
+
+    dialog.querySelector("#homeWorkflowAlertOk").focus();
+
+    return true;
+};
 
 // =====================================================
 // CONFIRM WORKFLOW MODE — SAVE AND OPEN
@@ -8248,10 +8450,36 @@ window.confirmHomeWorkflowMode = async function () {
     const mode = modal?.dataset.selectedMode;
 
     if (
-        !["simple_report", "guided_measurement"].includes(mode)
+        !["simple_report", "guided_measurement", "professional_help"].includes(mode)
     ) {
-        alert("Please select a workflow first.");
+        window.showHomeWorkflowAlert(
+            "Selection required",
+            "Please select an option first."
+        );
         return false;
+    }
+
+    // Professional Help is a separate request flow.
+    // It must not be saved as the project's workflow mode.
+    if (mode === "professional_help") {
+
+        if (typeof window.openProfessionalAssessmentLocationModal !== "function") {
+            alert("Professional Assessment Request is currently unavailable."); window.showHomeWorkflowAlert(
+                "Currently unavailable",
+                "Professional Assessment Request is currently unavailable."
+            );
+            return false;
+        }
+
+        if (modal) {
+            modal.style.display = "none";
+            modal.setAttribute("aria-hidden", "true");
+            delete modal.dataset.selectedMode;
+        }
+
+        window.openProfessionalAssessmentLocationModal();
+
+        return true;
     }
 
     const previousWorkflow = project.homeWorkflow;
@@ -8371,6 +8599,11 @@ window.confirmHomeWorkflowMode = async function () {
         window.updateHomeLocks?.();
         window.requestRender?.();
 
+        // Open the content belonging to the newly selected workflow.
+        if (mode === "simple_report") {
+            await window.HomeMeasurements?.start("report");
+        }
+
         console.log(
             "[HOME WORKFLOW] Mode confirmed and saved",
             {
@@ -8390,9 +8623,9 @@ window.confirmHomeWorkflowMode = async function () {
             error
         );
 
-        alert(
-            error.message ||
-            "Could not save your workflow selection."
+        window.showHomeWorkflowAlert(
+            "Unable to save",
+            error.message || "Could not save your workflow selection."
         );
 
         if (openButton) {

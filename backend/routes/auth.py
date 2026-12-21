@@ -1,5 +1,7 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import secrets
+import hashlib
+import os
 
 from fastapi import (
     APIRouter,
@@ -18,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from db.database import SessionLocal
 from models.user import User
+from models.contact_verification_token import ContactVerificationToken
 
 from auth.passwords import (
     hash_password,
@@ -33,6 +36,12 @@ from services.email_service import (
     send_email,
     EmailServiceError,
 )
+
+APP_BASE_URL = os.getenv(
+    "APP_BASE_URL",
+    "https://app.emfinsight.com"
+).rstrip("/")
+
 router = APIRouter()
 
 
@@ -131,6 +140,61 @@ def get_current_user(
 
     return user
 
+def send_registration_verification_email(user, db):
+
+    now = datetime.now(timezone.utc)
+
+    token = secrets.token_urlsafe(32)
+
+    token_hash = hashlib.sha256(
+        token.encode("utf-8")
+    ).hexdigest()
+
+    verification_token = ContactVerificationToken(
+        user_id=user.id,
+        contact_type="email",
+        purpose="verification",
+        contact_value=user.email,
+        token_hash=token_hash,
+        expires_at=now + timedelta(minutes=30),
+        attempt_count=0,
+    )
+
+    db.add(verification_token)
+    db.commit()
+
+    verification_url = (
+        f"{APP_BASE_URL}/verify-email.html"
+        f"?token={token}"
+    )
+
+    try:
+        send_email(
+            to_email=user.email,
+            subject="EMF Insight - Verify your email",
+            text_content=f"""Hello {user.first_name},
+
+Please verify your email address by opening this link:
+
+{verification_url}
+
+This link is valid for 30 minutes.
+
+If you did not create this account, you can safely ignore this email.
+
+EMF Insight Team
+"""
+        )
+
+        return True
+
+    except EmailServiceError as exc:
+        print("REGISTRATION EMAIL ERROR:", str(exc))
+
+        verification_token.revoked_at = datetime.now(timezone.utc)
+        db.commit()
+
+        return False
 
 # =====================
 # REGISTER
@@ -183,8 +247,15 @@ def register(
         user
     )
 
+    verification_email_sent = send_registration_verification_email(
+        user,
+        db
+    )
+
     return {
         "message": "User created",
+        "email_verification_required": True,
+        "verification_email_sent": verification_email_sent,
     }
 
 # =====================
@@ -269,11 +340,18 @@ def register_professional(
 
     db.commit()
 
+    verification_email_sent = send_registration_verification_email(
+        professional,
+        db
+    )
+
     return {
         "message": "Professional account created",
         "user_id": professional.id,
         "role": professional.role,
         "plan": professional.plan,
+        "email_verification_required": True,
+        "verification_email_sent": verification_email_sent,
     }
 # =====================
 # LOGIN
@@ -435,7 +513,7 @@ def forgot_password(
     db.commit()
 
     reset_url = (
-        "https://app.emfinsight.com/reset-password.html"
+        f"{APP_BASE_URL}/reset-password.html"
         f"?token={token}"
     )
 
