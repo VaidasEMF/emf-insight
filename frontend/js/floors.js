@@ -2053,6 +2053,10 @@ function updateHomeEmptyPlanState() {
             "homeBtnScale"
         );
 
+    const homeScaleActions =
+        document.getElementById(
+            "homeScaleActions"
+        );
 
     // ==================================================
     // HOME ONLY
@@ -2144,6 +2148,16 @@ function updateHomeEmptyPlanState() {
     const hasPlan =
         !!floor.image;
 
+    const homePlanActions =
+        document.getElementById(
+            "homePlanActions"
+        );
+
+    if (homePlanActions) {
+        homePlanActions.style.display =
+            hasPlan ? "none" : "block";
+    }
+
     const canvasArea =
         document.querySelector(".canvas-area");
 
@@ -2218,10 +2232,21 @@ function updateHomeEmptyPlanState() {
 
         }
 
+        if (homeScaleActions) {
+
+            homeScaleActions.style.display =
+                floor.scaleConfirmed === true
+                    ? "none"
+                    : "block";
+
+        }
+
         if (homeScale) {
 
             homeScale.style.display =
-                "flex";
+                floor.scaleConfirmed === true
+                    ? "none"
+                    : "flex";
 
         }
 

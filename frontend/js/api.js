@@ -7858,7 +7858,21 @@ async function refreshHomeReportEntitlement() {
         window.homeSimpleReportExpiresAt =
             me.home_simple_report_expires_at || null;
 
+        window.homeSimpleReportPurchased =
+            me.home_simple_report_purchased === true;
+
+        window.homeSimpleReportUsageStatus =
+            me.home_simple_report_usage_status || null;
+
+        window.homeSimpleReportId =
+            me.home_simple_report_id || null;
+
+        window.homeSimpleReportProjectId =
+            String(projectId);
+
         // MEASURE MY PROPERTY SUBSCRIPTION
+        window.homeMeasureMonthlyProjectId = String(projectId);
+
         window.homeMeasureMonthlyActive =
             me.home_measure_monthly_active === true;
 
@@ -8404,6 +8418,87 @@ async function loadProject(
                     )
             }
         );
+
+        // ==================================================
+        // HOME WELLNESS — WIFI EMISSION PROFILE MIGRATION
+        // ==================================================
+
+        if (currentWorkspace === "home" && projectType === "home") {
+
+            let migratedWifiProfiles = 0;
+
+            project.floors.forEach(floor => {
+
+                if (!Array.isArray(floor.sources)) return;
+
+                floor.sources.forEach(source => {
+
+                    if (
+                        source.type !== OBJECT_TYPES.WIFI_ROUTER ||
+                        source.emissionProfile
+                    ) {
+                        return;
+                    }
+
+                    source.emissionProfile = {
+                        methodologyVersion: "1.0",
+                        modelStatus: "uncharacterized",
+
+                        emissionCategories: [
+                            "rf"
+                        ],
+
+                        components: [],
+
+                        radioConfiguration: {
+                            architecture: "unknown",
+                            radios: []
+                        },
+
+                        antennaConfiguration: {
+                            type: "unknown",
+                            gainDbi: null,
+                            radiationPattern: null,
+                            orientation: "unknown"
+                        },
+
+                        transmissionProfile: {
+                            operatingMode: "unknown",
+                            dutyCycle: null,
+                            activityPattern: "unknown",
+                            temporalVariability: "unknown"
+                        },
+
+                        evidence: {
+                            source: "not_available",
+                            manufacturer: null,
+                            model: null,
+                            documentation: [],
+                            confidence: "unknown"
+                        },
+
+                        uncertainty: {
+                            level: "high",
+                            reasons: [
+                                "wifi_emission_parameters_unknown"
+                            ]
+                        }
+                    };
+
+                    migratedWifiProfiles++;
+                });
+            });
+
+            if (migratedWifiProfiles > 0) {
+                console.log(
+                    "[WIFI EMISSION PROFILE MIGRATION]",
+                    {
+                        projectId: loadedProjectId,
+                        migratedWifiProfiles
+                    }
+                );
+            }
+        }
 
         // ==================================================
         // CANONICAL ACTIVE PROJECT

@@ -1573,6 +1573,49 @@ margin-top:8px;
             activePage === "deeperReport"
         );
 
+        console.log("[PROPERTY INSIGHTS MODE]", {
+            activePage,
+            workflow: window.AppState?.project?.homeWorkflow?.type,
+            modeEnabled: canvasArea?.classList.contains(
+                "home-property-insights-mode"
+            )
+        });
+
+        // PROPERTY INSIGHTS — FULL WORKSPACE MODE
+        // Guided Measurement keeps the existing right-side panel.
+        canvasArea?.classList.toggle(
+            "home-property-insights-mode",
+            activePage === "propertyInsights"
+        );
+
+        // SIMPLE REPORT — FULL MAIN WORKSPACE
+        canvasArea?.classList.toggle(
+            "home-simple-report-mode",
+            activePage === "report" &&
+            window.AppState?.project?.homeWorkflow?.type === "simple_report"
+        );
+
+        // SIMPLE REPORT — hide the Guided right panel.
+        // Guided Measurement keeps its existing right panel.
+        const guidedPanel = document.getElementById("homeGuidedRightPanel");
+
+        if (guidedPanel) {
+            guidedPanel.style.display =
+                window.AppState?.project?.homeWorkflow?.type === "simple_report"
+                    ? "none"
+                    : "";
+        }
+
+        console.log("[HOME PAGE PANEL]", {
+            activePage,
+            workflow: window.AppState?.project?.homeWorkflow?.type,
+            panelDisplay: document.getElementById("homeGuidedRightPanel")
+                ? getComputedStyle(
+                    document.getElementById("homeGuidedRightPanel")
+                ).display
+                : "not found"
+        });
+
         const project = window.AppState?.project;
         const measurementState = project?.homeMeasurementState;
 
@@ -1614,20 +1657,65 @@ margin-top:8px;
 
         const title = workspace.querySelector("#homeMeasurementsPageTitle");
         const subtitle = workspace.querySelector("#homeMeasurementsPageSubtitle");
-        const content = [
-            "method",
-            "profile",
-            "guided",
-            "completed",
-            "results",
-            "historicalCycle",
-            "report",
-            "deeperUnderstanding",
-            "deeperReport",
-            "propertyInsights"
-        ].includes(activePage)
-            ? document.getElementById("homeGuidedRightPanelContent")
-            : workspace.querySelector("#homeMeasurementsPageContent");
+
+        // PROPERTY INSIGHTS — DEDICATED MAIN WORKSPACE
+        let propertyInsightsWorkspace =
+            document.getElementById("homePropertyInsightsWorkspace");
+
+        if (activePage === "propertyInsights") {
+            const canvasWrap = document.getElementById("canvasWrap");
+
+            if (!canvasWrap) {
+                console.error("[PROPERTY INSIGHTS] Canvas workspace unavailable.");
+                return;
+            }
+
+            if (!propertyInsightsWorkspace) {
+                propertyInsightsWorkspace = document.createElement("div");
+
+                propertyInsightsWorkspace.id = "homePropertyInsightsWorkspace";
+
+                propertyInsightsWorkspace.style.cssText = `
+            position:absolute;
+            inset:0;
+            z-index:500;
+            display:none;
+            overflow-y:auto;
+            box-sizing:border-box;
+            padding:24px;
+            background:#ffffff;
+        `;
+
+                propertyInsightsWorkspace.innerHTML = `
+            <div id="homePropertyInsightsPageContent"></div>
+        `;
+
+                canvasWrap.appendChild(propertyInsightsWorkspace);
+            }
+        }
+
+        if (propertyInsightsWorkspace) {
+            propertyInsightsWorkspace.style.display =
+                activePage === "propertyInsights" ? "block" : "none";
+        }
+
+        const content = activePage === "propertyInsights"
+            ? propertyInsightsWorkspace?.querySelector(
+                "#homePropertyInsightsPageContent"
+            )
+            : [
+                "method",
+                "profile",
+                "guided",
+                "completed",
+                "results",
+                "historicalCycle",
+                "report",
+                "deeperUnderstanding",
+                "deeperReport"
+            ].includes(activePage)
+                ? document.getElementById("homeGuidedRightPanelContent")
+                : workspace.querySelector("#homeMeasurementsPageContent");
 
         if (!title || !subtitle || !content) {
             console.error("[HOME MEASUREMENTS] Page elements missing.");
@@ -3707,37 +3795,40 @@ ${window.AppState?.project?.homeMeasurementState
     </div >
             `,
             propertyInsights: `
-    <div style="max-width:1000px;margin:0 auto;padding:6px 0;">
+    <div style="
+        max-width:1100px;
+        margin:0 auto;
+        padding:8px 0 24px;
+    ">
 
-        <h2 style="margin:0 0 6px;">
+        <h2 style="margin:0 0 6px;font-size:23px;">
             Property Insights
         </h2>
 
-        <p style="font-size:13px;color:#64748b;margin:0 0 18px;">
-            Understand your property's EMF environment and Lifestyle Area exposure.
+        <p style="
+            font-size:13px;
+            color:#64748b;
+            margin:0 0 20px;
+        ">
+            Understand your property's EMF environment.
         </p>
 
         <div id="homePropertyInsightsContent">
             Loading Property Insights...
         </div>
 
-        <div style="margin-top:20px;">
-            <button
-                type="button"
-                id="homePropertyInsightsUnlock"
-                style="
-                    width:100%;
-                    padding:14px;
-                    border:0;
-                    border-radius:9px;
-                    background:#087f8c;
-                    color:#ffffff;
-                    font-weight:700;
-                    cursor:pointer;
-                "
-            >
-                Unlock PDF Report – €15
-            </button>
+        <div style="
+            margin-top:16px;
+            padding:14px 16px;
+            background:#f1f5f9;
+            border-radius:9px;
+            color:#64748b;
+            font-size:12px;
+            line-height:1.6;
+        ">
+            This is a general property information preview.
+            Detailed exposure analysis and personalised
+            recommendations are available in the full report.
         </div>
 
     </div>
@@ -3935,6 +4026,2516 @@ ${window.AppState?.project?.homeMeasurementState
                 ${pageContent[activePage] || pageContent.overview}
             </div >
             `;
+
+
+        // ==================================================
+        // PROPERTY INSIGHTS — COMPLETE PROPERTY OVERVIEW
+        // ==================================================
+
+        if (activePage === "propertyInsights") {
+
+            const project = window.AppState?.project;
+
+            const insightsContainer = content.querySelector(
+                "#homePropertyInsightsContent"
+            );
+
+            if (insightsContainer && project) {
+
+                const workflowType =
+                    project.homeWorkflow?.type || "not_selected";
+
+                const escapeHtml = value =>
+                    String(value ?? "").replace(
+                        /[&<>"']/g,
+                        char => ({
+                            "&": "&amp;",
+                            "<": "&lt;",
+                            ">": "&gt;",
+                            '"': "&quot;",
+                            "'": "&#39;"
+                        })[char]
+                    );
+
+                const floors = workflowType === "guided_measurement"
+                    ? (
+                        window.getHomeMeasurementFloors?.() ||
+                        (Array.isArray(project.floors) ? project.floors : [])
+                    )
+                    : (
+                        Array.isArray(project.floors) ? project.floors : []
+                    );
+
+                const zones = floors.flatMap(floor =>
+                    Array.isArray(floor?.zones)
+                        ? floor.zones
+                        : []
+                );
+
+                const indoorSources = floors.flatMap(floor =>
+                    Array.isArray(floor?.sources)
+                        ? floor.sources
+                        : []
+                );
+
+                const outdoorSources = Array.isArray(project.outdoorSources)
+                    ? project.outdoorSources
+                    : [];
+
+                const allSources = [
+                    ...indoorSources,
+                    ...outdoorSources
+                ];
+
+                const indoorTypes = [
+                    { label: "WiFi Router", types: ["wifi_router"] },
+                    { label: "Bluetooth", types: ["bluetooth"] },
+                    { label: "Smart Meter", types: ["smart_meter"] },
+                    { label: "Panel", types: ["electrical_panel"] }
+                ];
+
+                const outdoorTypes = [
+                    { label: "Tower", types: ["mobile_tower"] },
+                    { label: "Solar", types: ["solar_inverter", "solar"] },
+                    { label: "EV Charger", types: ["ev_charger"] },
+                    { label: "Heat Pump", types: ["heat_pump"] },
+                    { label: "Battery", types: ["battery_storage"] },
+                    { label: "Power Lines", types: ["power_lines"] },
+                    { label: "Substation", types: ["electrical_substation"] },
+                    { label: "Generator", types: ["generator"] }
+                ];
+
+                const renderSourceRows = (sources, definitions) => {
+                    const units =
+                        window.getProjectUnits?.() ||
+                        project?.units ||
+                        "m";
+
+                    const isFeet = ["ft", "feet", "foot", "imperial"].includes(
+                        String(units).toLowerCase()
+                    );
+
+                    const heightUnit = isFeet ? "ft" : "m";
+
+                    const rows = definitions.flatMap(item => {
+                        const matchingSources = sources.filter(source =>
+                            item.types.includes(
+                                String(source?.type || "").toLowerCase()
+                            )
+                        );
+
+                        if (!matchingSources.length) {
+                            return [{
+                                label: item.label,
+                                state: "—",
+                                height: "—",
+                                empty: true
+                            }];
+                        }
+
+                        return matchingSources.map((source, index) => {
+                            const rawState = String(
+                                source?.state || "UNKNOWN"
+                            ).toUpperCase();
+
+                            const state = [
+                                "ON",
+                                "OFF",
+                                "STANDBY",
+                                "INTERMITTENT",
+                                "UNKNOWN"
+                            ].includes(rawState)
+                                ? rawState
+                                : "UNKNOWN";
+
+                            const stateStyles = {
+                                ON: {
+                                    background: "#dcfce7",
+                                    color: "#166534",
+                                    dot: "#16a34a"
+                                },
+                                OFF: {
+                                    background: "#f1f5f9",
+                                    color: "#475569",
+                                    dot: "#64748b"
+                                },
+                                STANDBY: {
+                                    background: "#dbeafe",
+                                    color: "#1d4ed8",
+                                    dot: "#3b82f6"
+                                },
+                                INTERMITTENT: {
+                                    background: "#fef3c7",
+                                    color: "#92400e",
+                                    dot: "#d97706"
+                                },
+                                UNKNOWN: {
+                                    background: "#f1f5f9",
+                                    color: "#475569",
+                                    dot: "#94a3b8"
+                                }
+                            };
+
+                            const stateStyle = stateStyles[state];
+
+                            const rawHeight = source?.sourceHeightM;
+
+                            const height =
+                                rawHeight !== null &&
+                                    rawHeight !== undefined &&
+                                    rawHeight !== "" &&
+                                    Number.isFinite(Number(rawHeight))
+                                    ? isFeet
+                                        ? `${(
+                                            Number(rawHeight) * 3.280839895
+                                        ).toFixed(2)} ${heightUnit}`
+                                        : `${Number(rawHeight).toFixed(2)} ${heightUnit}`
+                                    : "Not provided";
+
+                            return {
+                                label: matchingSources.length > 1
+                                    ? `${item.label} ${index + 1}`
+                                    : item.label,
+                                state,
+                                stateStyle,
+                                height,
+                                empty: false
+                            };
+                        });
+                    });
+
+                    return `
+        <div style="
+            display:grid;
+            grid-template-columns:minmax(0,1fr) 105px 110px;
+            gap:8px;
+            padding:0 0 10px;
+            border-bottom:1px solid #e2e8f0;
+            color:#64748b;
+            font-size:10px;
+            font-weight:600;
+            text-transform:uppercase;
+            letter-spacing:0.04em;
+        ">
+            <span>Source</span>
+            <span style="text-align:right;">Operating State</span>
+            <span style="text-align:right;">Source Height</span>
+        </div>
+
+        ${rows.map(row => `
+            <div style="
+                display:grid;
+                grid-template-columns:minmax(0,1fr) 105px 110px;
+                align-items:center;
+                gap:8px;
+                padding:12px 0;
+                border-bottom:1px solid #f1f5f9;
+                font-size:12px;
+            ">
+                <span style="
+                    color:#1e293b;
+                    font-weight:600;
+                    overflow-wrap:anywhere;
+                ">
+                    ${escapeHtml(row.label)}
+                </span>
+
+                <span style="
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+">
+    ${row.state === "—"
+                            ? `<span style="
+            color:#94a3b8;
+            font-size:12px;
+        ">—</span>`
+                            : (() => {
+                                const badge = row.stateStyle || {
+                                    background: "#f1f5f9",
+                                    color: "#475569",
+                                    dot: "#94a3b8"
+                                };
+
+                                return `
+                <span style="
+                    display:inline-flex;
+                    align-items:center;
+                    gap:6px;
+                    padding:4px 9px;
+                    border-radius:20px;
+                    background:${badge.background};
+                    color:${badge.color};
+                    font-size:10px;
+                    font-weight:700;
+                    white-space:nowrap;
+                ">
+                    <span style="
+                        width:6px;
+                        height:6px;
+                        border-radius:50%;
+                        background:${badge.dot};
+                    "></span>
+                    ${row.state}
+                </span>
+            `;
+                            })()}
+</span>
+
+                <span style="
+                    text-align:right;
+                    color:#475569;
+                    white-space:nowrap;
+                ">
+                    ${row.height}
+                </span>
+            </div>
+        `).join("")}
+    `;
+                };
+
+                const workflowLabel =
+                    workflowType === "simple_report"
+                        ? "Simple Property Report"
+                        : workflowType === "guided_measurement"
+                            ? "Guided Measurement"
+                            : "Workflow not selected";
+
+                const projectName = escapeHtml(
+                    project.name || "Home Property"
+                );
+
+                const firstFloor = floors[0];
+
+                const floorImage =
+                    firstFloor?.image?.src || null;
+
+                const floorPlanHtml = floorImage
+                    ? `
+                <img
+                    src="${escapeHtml(floorImage)}"
+                    alt="Property Floor Plan"
+                    style="
+                        display:block;
+                        width:100%;
+                        max-height:360px;
+                        object-fit:contain;
+                        border-radius:7px;
+                        background:#f8fafc;
+                    "
+                />
+            `
+                    : `
+                <div style="
+                    min-height:180px;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    background:#f8fafc;
+                    border-radius:7px;
+                    color:#94a3b8;
+                    font-size:13px;
+                ">
+                    Floor Plan Preview Unavailable
+                </div>
+            `;
+
+                const floorPlanPreviewHtml =
+                    workflowType === "simple_report" && floorImage
+                        ? `
+                    <div style="
+                        position:relative;
+                        width:100%;
+                        overflow:hidden;
+                        border-radius:8px;
+                        background:#f1f5f9;
+                    ">
+                        <div style="
+                            filter:blur(8px);
+                            opacity:0.85;
+                            pointer-events:none;
+                            user-select:none;
+                        ">
+                            ${floorPlanHtml}
+                        </div>
+
+                        <div style="
+                            position:absolute;
+                            inset:0;
+                            display:flex;
+                            align-items:center;
+                            justify-content:center;
+                            padding:16px;
+                            background:rgba(255,255,255,0.08);
+                        ">
+                            <div style="
+                                width:min(88%,340px);
+                                padding:17px;
+                                border-radius:13px;
+                                background:rgba(255,255,255,0.90);
+                                box-shadow:0 8px 30px rgba(15,23,42,0.12);
+                                text-align:center;
+                            ">
+                                <div style="
+                                    font-size:22px;
+                                    margin-bottom:5px;
+                                ">🔒</div>
+
+                                <strong style="
+                                    display:block;
+                                    font-size:14px;
+                                    line-height:1.35;
+                                ">
+                                    Detailed heatmap available
+                                    in Full Property Report
+                                </strong>
+
+                                <span style="
+                                    display:block;
+                                    margin-top:6px;
+                                    color:#64748b;
+                                    font-size:12px;
+                                    line-height:1.4;
+                                ">
+                                    Full exposure visualization
+                                    and detailed property analysis.
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    `
+                        : floorPlanHtml;
+
+                // GUIDED MEASUREMENT — ACTUAL COVERAGE
+
+                const guidedAllPoints = zones.flatMap(zone =>
+                    Array.isArray(zone.measurementPoints)
+                        ? zone.measurementPoints
+                        : []
+                );
+
+                const guidedMeasuredPoints = guidedAllPoints.filter(point =>
+                    point.status === "measured"
+                );
+
+                const guidedCoveragePercent = guidedAllPoints.length
+                    ? Math.round(
+                        (guidedMeasuredPoints.length / guidedAllPoints.length) * 100
+                    )
+                    : 0;
+
+                const guidedMeasurementTypes = ["rf", "electric", "magnetic"]
+                    .filter(type =>
+                        guidedMeasuredPoints.some(point => {
+                            const value = point.readings?.[type];
+
+                            return value !== null &&
+                                value !== undefined &&
+                                value !== "" &&
+                                Number.isFinite(Number(value));
+                        })
+                    );
+
+                const guidedMeasurementTypeLabels = {
+                    rf: "RF",
+                    electric: "Electric",
+                    magnetic: "Magnetic"
+                };
+
+                const guidedMeasuredTypesLabel = guidedMeasurementTypes.length
+                    ? guidedMeasurementTypes
+                        .map(type => guidedMeasurementTypeLabels[type])
+                        .join(", ")
+                    : "No readings yet";
+
+
+                const renderLifestyleAreas = () => {
+                    if (!zones.length) {
+                        return `
+            <p style="font-size:13px;color:#94a3b8;">
+                No Lifestyle Areas added yet.
+            </p>
+        `;
+                    }
+
+                    const units =
+                        window.getProjectUnits?.() ||
+                        project?.units ||
+                        "m";
+
+                    const isFeet = ["ft", "feet", "foot", "imperial"].includes(
+                        String(units).toLowerCase()
+                    );
+
+                    const heightUnit = isFeet ? "ft" : "m";
+                    const isGuided = workflowType === "guided_measurement";
+
+                    const columns = isGuided
+                        ? "minmax(0, 1fr) 75px 90px 75px 65px"
+                        : "minmax(0, 1fr) 110px 125px";
+
+                    return `
+        <div style="
+            display:grid;
+            grid-template-columns:${columns};
+            align-items:center;
+            gap:8px;
+            padding:0 0 10px;
+            border-bottom:1px solid #e2e8f0;
+            color:#64748b;
+            font-size:10px;
+            font-weight:600;
+            text-transform:uppercase;
+            letter-spacing:0.04em;
+        ">
+            <span>Lifestyle Area</span>
+            <span style="text-align:right;">Time Spent</span>
+            <span style="text-align:right;">Occupant Height</span>
+            ${isGuided ? `
+                <span style="text-align:right;">Measured</span>
+                <span style="text-align:right;">Coverage</span>
+            ` : ""}
+        </div>
+
+        ${zones.map(zone => {
+                        const name = escapeHtml(
+                            zone.lifestylePresetLabel ||
+                            zone.name ||
+                            zone.zoneType ||
+                            "Lifestyle Area"
+                        );
+
+                        const hours =
+                            zone.hours ??
+                            zone.hoursPerDay;
+
+                        const timeLabel =
+                            hours !== null &&
+                                hours !== undefined &&
+                                hours !== "" &&
+                                Number.isFinite(Number(hours))
+                                ? `${Number(hours)} h/day`
+                                : "Not confirmed";
+
+                        const height = zone.occupantHeightM;
+
+                        const heightLabel =
+                            height !== null &&
+                                height !== undefined &&
+                                height !== "" &&
+                                Number.isFinite(Number(height))
+                                ? isFeet
+                                    ? `${(Number(height) * 3.280839895).toFixed(2)} ft`
+                                    : `${Number(height).toFixed(2)} m`
+                                : "Not provided";
+
+                        const zonePoints = Array.isArray(zone.measurementPoints)
+                            ? zone.measurementPoints
+                            : [];
+
+                        const zoneMeasuredPoints = zonePoints.filter(
+                            point => point.status === "measured"
+                        );
+
+                        const zoneCoverage = zonePoints.length
+                            ? Math.round(
+                                (zoneMeasuredPoints.length / zonePoints.length) * 100
+                            )
+                            : 0;
+
+                        return `
+                <div style="
+                    display:grid;
+                    grid-template-columns:${columns};
+                    align-items:center;
+                    gap:8px;
+                    padding:13px 0;
+                    border-bottom:1px solid #f1f5f9;
+                    font-size:12px;
+                ">
+                    <span style="
+                        color:#1e293b;
+                        font-weight:600;
+                        min-width:0;
+                        overflow-wrap:anywhere;
+                    ">
+                        ${name}
+                    </span>
+
+                    <span style="
+                        color:#475569;
+                        text-align:right;
+                        white-space:nowrap;
+                    ">
+                        ${timeLabel}
+                    </span>
+
+                    <span style="
+                        color:#475569;
+                        text-align:right;
+                        white-space:nowrap;
+                    ">
+                        ${heightLabel}
+                    </span>
+
+                    ${isGuided ? `
+                        <span style="
+                            color:#17324d;
+                            text-align:right;
+                            white-space:nowrap;
+                            font-weight:600;
+                        ">
+                            ${zoneMeasuredPoints.length}/${zonePoints.length}
+                        </span>
+
+                        <span style="
+                            color:#087653;
+                            text-align:right;
+                            white-space:nowrap;
+                            font-weight:700;
+                        ">
+                            ${zoneCoverage}%
+                        </span>
+                    ` : ""}
+                </div>
+            `;
+                    }).join("")}
+    `;
+                };
+
+
+                const currentUser = window.currentUser || {};
+
+                // ACTIVE HOME PROJECT
+                const activeProjectId =
+                    project?.project_id ||
+                    project?.id ||
+                    null;
+
+                // PROJECT-SPECIFIC ENTITLEMENT
+                const entitlementMatchesProject =
+                    activeProjectId !== null &&
+                    window.homeSimpleReportProjectId !== null &&
+                    window.homeSimpleReportProjectId !== undefined &&
+                    String(activeProjectId) ===
+                    String(window.homeSimpleReportProjectId);
+
+                const simpleReportPurchased =
+                    entitlementMatchesProject &&
+                    window.homeSimpleReportPurchased === true;
+
+                const simpleReportUsed =
+                    entitlementMatchesProject &&
+                    window.homeSimpleReportUsageStatus === "used";
+
+                const simpleReportId =
+                    entitlementMatchesProject
+                        ? window.homeSimpleReportId || null
+                        : null;
+
+                const simpleReportProjectId =
+                    activeProjectId;
+
+                const simpleReportExpiresAt =
+                    entitlementMatchesProject
+                        ? window.homeSimpleReportExpiresAt || null
+                        : null;
+
+                const simpleReportExpiresDate = simpleReportExpiresAt
+                    ? new Date(simpleReportExpiresAt)
+                    : null;
+
+                const simpleReportDaysRemaining =
+                    simpleReportExpiresDate &&
+                        !Number.isNaN(simpleReportExpiresDate.getTime())
+                        ? Math.max(
+                            0,
+                            Math.ceil(
+                                (
+                                    simpleReportExpiresDate.getTime() -
+                                    Date.now()
+                                ) /
+                                (1000 * 60 * 60 * 24)
+                            )
+                        )
+                        : null;
+
+                const simpleReportExpiryLabel =
+                    simpleReportExpiresDate &&
+                        !Number.isNaN(simpleReportExpiresDate.getTime())
+                        ? simpleReportExpiresDate.toLocaleDateString()
+                        : "Not available";
+
+                const reportButtonLabel = simpleReportPurchased
+                    ? (simpleReportUsed
+                        ? "View Generated Property Report"
+                        : "Generate My Simple Report")
+                    : "Unlock Simple Report";
+
+                const showSimpleReportUnlock =
+                    workflowType === "simple_report";
+
+                const guidedState =
+                    project.homeMeasurementState?.status || "setup";
+
+                const measurementPointCount = zones.reduce(
+                    (total, zone) =>
+                        total +
+                        (
+                            Array.isArray(zone.measurementPoints)
+                                ? zone.measurementPoints.length
+                                : 0
+                        ),
+                    0
+                );
+
+                const isGuided =
+                    workflowType === "guided_measurement";
+
+                const currentGuidedProjectId = String(
+                    project.project_id ?? project.id ?? ""
+                );
+
+                const isGuidedSubscriptionActive =
+                    window.homeMeasureMonthlyActive === true &&
+                    String(window.homeMeasureMonthlyProjectId || "") ===
+                    currentGuidedProjectId;
+
+                const guidedNextPaymentDate = window.homeMeasureMonthlyNextPaymentAt
+                    ? new Date(window.homeMeasureMonthlyNextPaymentAt)
+                    : null;
+
+                const guidedNextPaymentLabel =
+                    guidedNextPaymentDate &&
+                        !Number.isNaN(guidedNextPaymentDate.getTime())
+                        ? guidedNextPaymentDate.toLocaleDateString()
+                        : "Not available";
+
+                const guidedCancelAtPeriodEnd =
+                    window.homeMeasureMonthlyCancelAtPeriodEnd === true;
+
+                const guidedBillingDateLabel = guidedCancelAtPeriodEnd
+                    ? "Access ends"
+                    : "Next payment";
+
+                const measurementSection = isGuided
+                    ? isGuidedSubscriptionActive
+                        ? `
+            <section style="
+    border:1px solid #d5e5e9;
+    border-radius:12px;
+    padding:20px;
+    background:#ffffff;
+    margin-top:16px;
+    box-shadow:0 2px 8px rgba(15,45,80,0.04);
+">
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:10px;
+        margin-bottom:8px;
+    ">
+        <span style="
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            width:26px;
+            height:26px;
+            border-radius:50%;
+            background:#e6f5f2;
+            color:#07856f;
+            font-size:15px;
+            font-weight:700;
+            flex-shrink:0;
+        ">✓</span>
+
+        <h3 style="
+            margin:0;
+            font-size:16px;
+            font-weight:650;
+            color:#102f5e;
+        ">
+            Guided Measurement Active
+        </h3>
+    </div>
+
+    <p style="
+        margin:0 0 18px 36px;
+        color:#64748b;
+        font-size:12px;
+        line-height:1.5;
+    ">
+        Guided Measurement is active for this Home Project.
+    </p>
+
+    <div style="
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:14px;
+">
+    <div style="
+        padding:12px;
+        border:1px solid #e5edf0;
+        border-radius:9px;
+        background:#f8fafc;
+    ">
+        <div style="font-size:11px;color:#64748b;">Project</div>
+        <strong style="font-size:15px;color:#102f5e;">
+            #${escapeHtml(currentGuidedProjectId)}
+        </strong>
+    </div>
+
+    <div style="
+        padding:12px;
+        border:1px solid #e5edf0;
+        border-radius:9px;
+        background:#f8fafc;
+    ">
+        <div style="font-size:11px;color:#64748b;">Subscription</div>
+       <strong
+    id="homePropertyInsightsGuidedMonthlyPrice"
+    style="font-size:15px;color:#102f5e;"
+>
+    Loading price...
+</strong>
+    </div>
+</div>
+
+<div style="
+    padding:13px;
+    border:1px solid #bde8d7;
+    border-radius:9px;
+    background:#f0fdf7;
+    margin-bottom:14px;
+">
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:8px;
+        margin-bottom:5px;
+        color:#087f5b;
+        font-size:13px;
+        font-weight:700;
+    ">
+        ✓ Payment confirmed
+    </div>
+
+    <div style="font-size:12px;color:#475569;line-height:1.5;">
+        <span id="homePropertyInsightsGuidedPaymentMessage">
+    Subscription payment confirmed.
+</span>
+    </div>
+</div>
+
+<div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:11px 0;
+    border-top:1px solid #edf2f5;
+    font-size:12px;
+">
+    <span style="color:#64748b;">
+        Paid through
+    </span>
+    <strong style="color:#102f5e;">
+        ${escapeHtml(guidedNextPaymentLabel)}
+    </strong>
+</div>
+
+<div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:11px 0;
+    border-top:1px solid #edf2f5;
+    font-size:12px;
+">
+    <span style="color:#64748b;">
+        ${guidedBillingDateLabel}
+    </span>
+    <strong style="color:#102f5e;">
+        ${escapeHtml(guidedNextPaymentLabel)}
+    </strong>
+</div>
+
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        padding:12px 0;
+        border-top:1px solid #edf2f5;
+        font-size:13px;
+        color:#475569;
+    ">
+        <span>Configured measurement points</span>
+        <strong style="color:#102f5e;font-size:14px;">
+            ${measurementPointCount}
+        </strong>
+    </div>
+
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        padding:12px 0;
+        border-top:1px solid #edf2f5;
+        font-size:13px;
+        color:#475569;
+    ">
+        <span>Workflow status</span>
+        <strong style="color:#102f5e;font-size:13px;">
+            ${escapeHtml(guidedState)}
+        </strong>
+    </div>
+
+    <button
+        type="button"
+        id="homePropertyInsightsOpenGuided"
+        style="
+            width:100%;
+            margin-top:14px;
+            padding:13px 16px;
+            border:0;
+            border-radius:8px;
+            background:#087f8c;
+            color:#ffffff;
+            font-size:13px;
+            font-weight:600;
+            cursor:pointer;
+            transition:background 0.2s ease;
+        "
+    >
+        Open Guided Measurement
+    </button>
+</section>
+        `
+                        : `
+            <section style="
+                border:1px solid #e2e8f0;
+                border-radius:10px;
+                padding:18px;
+                background:#ffffff;
+                margin-top:16px;
+            ">
+                <div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+">
+    <h3 style="
+        margin:0;
+        font-size:16px;
+        color:#102f5e;
+        font-weight:650;
+    ">
+        Guided Measurement
+    </h3>
+
+    <span style="
+        padding:5px 9px;
+        border-radius:20px;
+        background:#fff7ed;
+        color:#c2410c;
+        font-size:11px;
+        font-weight:600;
+        white-space:nowrap;
+    ">
+        Not active
+    </span>
+</div>
+
+<div style="
+    padding:13px;
+    margin-bottom:14px;
+    border:1px solid #e5edf0;
+    border-radius:9px;
+    background:#f8fafc;
+">
+    <div style="font-size:11px;color:#64748b;margin-bottom:5px;">
+        Monthly subscription
+    </div>
+
+    <strong
+        id="homePropertyInsightsGuidedMonthlyPrice"
+        style="font-size:20px;color:#102f5e;"
+    >
+        Loading price...
+    </strong>
+    <span style="font-size:12px;color:#64748b;"> / month</span>
+</div>
+
+               <div style="
+    margin:0 0 16px;
+">
+    <div style="
+        margin-bottom:10px;
+        color:#102f5e;
+        font-size:13px;
+        font-weight:650;
+    ">
+        What you get
+    </div>
+
+    <div style="
+        display:grid;
+        gap:10px;
+        font-size:12px;
+        color:#475569;
+        line-height:1.45;
+    ">
+        <div>✓ Guided physical EMF measurement workflow</div>
+        <div>✓ Measurement points and coverage tracking</div>
+        <div>✓ Record RF, electric and magnetic readings</div>
+        <div>✓ Organised measurement records for your Home Project</div>
+    </div>
+
+    <p style="
+        margin:14px 0 0;
+        padding-top:12px;
+        border-top:1px solid #edf2f5;
+        color:#64748b;
+        font-size:11px;
+        line-height:1.5;
+    ">
+        Detailed exposure analysis and personalised recommendations
+        are available separately with Deeper Understanding.
+    </p>
+</div>
+
+                <button
+                    type="button"
+                    id="homePropertyInsightsGuidedUnlock"
+                    style="
+                        width:100%;
+                        padding:12px 16px;
+                        border:0;
+                        border-radius:8px;
+                        background:#087f8c;
+                        color:#ffffff;
+                        font-size:13px;
+                        font-weight:600;
+                        cursor:pointer;
+                    "
+                >
+                    Activate Guided Measurement
+                </button>
+
+                <p style="
+                    margin:10px 0 0;
+                    color:#94a3b8;
+                    font-size:11px;
+                ">
+                    Subscription access is linked to this Home Project.
+Billed monthly until cancelled.
+                </p>
+            </section>
+        `
+                    : `
+        <p style="
+            margin:12px 0 0;
+            color:#64748b;
+            font-size:12px;
+        ">
+            Simple Report uses a modeled exposure assessment.
+            Physical measurement coverage is not applicable.
+        </p>
+    `;
+
+                if (workflowType === "not_selected") {
+
+                    insightsContainer.innerHTML = `
+                <div style="
+                    padding:24px;
+                    background:#ffffff;
+                    border:1px solid #e2e8f0;
+                    border-radius:10px;
+                ">
+                    Select a Home Project workflow to view
+                    Property Insights.
+                </div>
+            `;
+
+                } else {
+
+                    insightsContainer.innerHTML = `
+<!-- INITIAL HOME ASSESSMENT -->
+
+<section style="
+    display:grid;
+    grid-template-columns:minmax(0, 1.5fr) repeat(3, minmax(85px, 0.48fr)) minmax(175px, 0.9fr);
+    align-items:center;
+    gap:0;
+    padding:22px 24px;
+    margin-bottom:16px;
+    border:1px solid #0e7490;
+    border-radius:14px;
+    background:linear-gradient(110deg, #102f5e 0%, #075b70 52%, #07977f 100%);
+    color:#ffffff;
+    box-shadow:0 4px 14px rgba(15, 45, 80, 0.12);
+">
+
+    <!-- TITLE -->
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:16px;
+        padding-right:20px;
+    ">
+        <svg width="34" height="34" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor"
+     stroke-width="1.7" stroke-linecap="round"
+     stroke-linejoin="round" style="color:#ffffff;">
+    <path d="m3 10 9-7 9 7"/>
+    <path d="M5 9.5V21h14V9.5"/>
+    <path d="M9 21v-7h6v7"/>
+</svg>
+
+        <div>
+            <div style="
+                font-size:21px;
+                font-weight:750;
+                line-height:1.25;
+            ">
+                Initial Home Assessment
+            </div>
+
+            <div style="
+                margin-top:5px;
+                color:#d5edf0;
+                font-size:12px;
+            ">
+               ${projectName} · ${workflowType === "guided_measurement"
+                            ? "Real physical measurements and measurement-based analysis of your property."
+                            : "Simple, 3D modeled overview of your property."
+                        }
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOORS -->
+    <div style="
+        text-align:center;
+        padding:4px 10px;
+        border-left:1px solid rgba(255,255,255,0.3);
+    ">
+        <svg width="28" height="28" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round"
+     stroke-linejoin="round" style="color:#ffffff;">
+    <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+    <path d="m3 12 9 5 9-5"/>
+    <path d="m3 16 9 5 9-5"/>
+</svg>
+        <div style="font-size:25px;font-weight:750;">
+            ${floors.length}
+        </div>
+        <div style="font-size:12px;color:#d5edf0;">
+            Floors
+        </div>
+    </div>
+
+    <!-- LIFESTYLE AREAS -->
+    <div style="
+        text-align:center;
+        padding:4px 10px;
+        border-left:1px solid rgba(255,255,255,0.3);
+    ">
+        <svg width="28" height="28" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round"
+     stroke-linejoin="round" style="color:#ffffff;">
+    <rect x="3" y="3" width="7" height="7" rx="1.2"/>
+    <rect x="14" y="3" width="7" height="7" rx="1.2"/>
+    <rect x="3" y="14" width="7" height="7" rx="1.2"/>
+    <rect x="14" y="14" width="7" height="7" rx="1.2"/>
+</svg>
+        <div style="font-size:25px;font-weight:750;">
+            ${zones.length}
+        </div>
+        <div style="font-size:12px;color:#d5edf0;">
+            Lifestyle Areas
+        </div>
+    </div>
+
+    <!-- EMF SOURCES -->
+    <div style="
+        text-align:center;
+        padding:4px 10px;
+        border-left:1px solid rgba(255,255,255,0.3);
+    ">
+        <svg width="28" height="28" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round"
+     stroke-linejoin="round" style="color:#ffffff;">
+    <path d="M12 18v3"/>
+    <path d="m8 21 4-10 4 10"/>
+    <path d="M9.5 17h5"/>
+    <path d="M7.5 8.5a6.5 6.5 0 0 0 0 9"/>
+    <path d="M16.5 8.5a6.5 6.5 0 0 1 0 9"/>
+    <path d="M4.5 5.5a10.5 10.5 0 0 0 0 15"/>
+    <path d="M19.5 5.5a10.5 10.5 0 0 1 0 15"/>
+    <circle cx="12" cy="7" r="1.5"/>
+</svg>
+        <div style="font-size:25px;font-weight:750;">
+            ${allSources.length}
+        </div>
+        <div style="font-size:12px;color:#d5edf0;">
+            EMF Sources
+        </div>
+    </div>
+
+    <!-- ASSESSMENT TYPE -->
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:12px;
+        margin-left:12px;
+        border:1px solid rgba(255,255,255,0.65);
+        border-radius:12px;
+        background:#e9fff7;
+        color:#123c46;
+    ">
+        <svg width="27" height="27" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round"
+     stroke-linejoin="round" style="color:#059669;">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+    <path d="M14 2v6h6"/>
+    <path d="M8 13h8"/>
+    <path d="M8 17h8"/>
+</svg>
+
+        <div>
+            <div style="
+                font-size:10px;
+                color:#64748b;
+                font-weight:600;
+            ">
+                ASSESSMENT TYPE
+            </div>
+
+            <div style="
+                margin-top:3px;
+                font-size:12px;
+                font-weight:750;
+                line-height:1.3;
+            ">
+                ${escapeHtml(workflowLabel)}
+            </div>
+        </div>
+    </div>
+
+</section>
+
+
+
+                <!-- MAIN TWO-COLUMN LAYOUT -->
+
+                <div style="
+                    display:grid;
+                    grid-template-columns:
+                        minmax(0, 1.15fr)
+                        minmax(0, 0.85fr);
+                    gap:16px;
+                    align-items:start;
+                ">
+
+                    <!-- LEFT COLUMN -->
+
+                    <div style="
+                        display:flex;
+                        flex-direction:column;
+                        gap:16px;
+                    ">
+
+<!-- ASSESSMENT OVERVIEW -->
+
+<section style="
+    border:1px solid #dce7ed;
+    border-radius:13px;
+    padding:20px;
+    background:linear-gradient(145deg,#ffffff 0%,#f8fbfd 100%);
+    box-shadow:0 2px 8px rgba(15,45,80,0.04);
+">
+
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:10px;
+        margin-bottom:17px;
+    ">
+        <div style="
+            width:34px;
+            height:34px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:9px;
+            background:#e8f5f2;
+            color:#07856f;
+        ">
+            <svg width="20" height="20" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6"/>
+                <path d="M8 13h8"/>
+                <path d="M8 17h8"/>
+            </svg>
+        </div>
+
+        <h3 style="
+            margin:0;
+            font-size:16px;
+            font-weight:700;
+            color:#17324d;
+        ">
+            Assessment Overview
+        </h3>
+    </div>
+
+    <!-- ASSESSMENT TYPE -->
+    <div style="
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+        padding:12px 13px;
+        margin-bottom:10px;
+        border:1px solid #dceee9;
+        border-radius:9px;
+        background:#f0faf7;
+    ">
+        <span style="
+            color:#526579;
+            font-size:12px;
+            font-weight:600;
+        ">
+            Assessment Type
+        </span>
+
+        <span style="
+            display:inline-flex;
+            align-items:center;
+            padding:6px 11px;
+            border-radius:20px;
+            background:#d8f3e8;
+            color:#087653;
+            font-size:11px;
+            font-weight:700;
+            text-align:right;
+        ">
+            ${escapeHtml(workflowLabel)}
+        </span>
+    </div>
+
+    <!-- PROPERTY STRUCTURE -->
+    <div style="
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:10px;
+    ">
+
+        <div style="
+            display:flex;
+            align-items:center;
+            gap:11px;
+            padding:13px;
+            border:1px solid #e5edf2;
+            border-radius:9px;
+            background:#ffffff;
+        ">
+            <div style="
+                width:36px;
+                height:36px;
+                flex-shrink:0;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                border-radius:9px;
+                background:#edf3fb;
+                color:#285b91;
+            ">
+                <svg width="21" height="21" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="m3 8 9-5 9 5-9 5-9-5Z"/>
+                    <path d="m3 12 9 5 9-5"/>
+                    <path d="m3 16 9 5 9-5"/>
+                </svg>
+            </div>
+
+            <div>
+                <div style="
+                    color:#64788b;
+                    font-size:11px;
+                    font-weight:600;
+                ">
+                    Floors
+                </div>
+                <div style="
+                    margin-top:3px;
+                    color:#17324d;
+                    font-size:21px;
+                    font-weight:750;
+                    line-height:1.1;
+                ">
+                    ${floors.length}
+                </div>
+            </div>
+        </div>
+
+        <div style="
+            display:flex;
+            align-items:center;
+            gap:11px;
+            padding:13px;
+            border:1px solid #e5edf2;
+            border-radius:9px;
+            background:#ffffff;
+        ">
+            <div style="
+                width:36px;
+                height:36px;
+                flex-shrink:0;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                border-radius:9px;
+                background:#e9f6f5;
+                color:#078b83;
+            ">
+                <svg width="21" height="21" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+            </div>
+
+            <div>
+                <div style="
+                    color:#64788b;
+                    font-size:11px;
+                    font-weight:600;
+                ">
+                    Lifestyle Areas
+                </div>
+                <div style="
+                    margin-top:3px;
+                    color:#17324d;
+                    font-size:21px;
+                    font-weight:750;
+                    line-height:1.1;
+                ">
+                    ${zones.length}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    ${workflowType === "guided_measurement" ? `
+        <!-- GUIDED MEASUREMENT METRICS -->
+        <div style="
+            display:grid;
+            grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:10px;
+            margin-top:10px;
+        ">
+            <div style="
+                padding:12px;
+                border:1px solid #dceee9;
+                border-radius:9px;
+                background:#f0faf7;
+            ">
+                <div style="color:#64788b;font-size:11px;font-weight:600;">
+                    Measurement Coverage
+                </div>
+                <div style="margin-top:5px;color:#087653;font-size:21px;font-weight:750;">
+                    ${guidedCoveragePercent}%
+                </div>
+            </div>
+
+            <div style="
+                padding:12px;
+                border:1px solid #e5edf2;
+                border-radius:9px;
+                background:#ffffff;
+            ">
+                <div style="color:#64788b;font-size:11px;font-weight:600;">
+                    Measured Points
+                </div>
+                <div style="margin-top:5px;color:#17324d;font-size:21px;font-weight:750;">
+                    ${guidedMeasuredPoints.length}/${guidedAllPoints.length}
+                </div>
+            </div>
+
+            <div style="
+                padding:12px;
+                border:1px solid #e5edf2;
+                border-radius:9px;
+                background:#ffffff;
+            ">
+                <div style="color:#64788b;font-size:11px;font-weight:600;">
+                    Measurement Types
+                </div>
+                <div style="margin-top:5px;color:#17324d;font-size:13px;font-weight:700;line-height:1.4;">
+                    ${escapeHtml(guidedMeasuredTypesLabel)}
+                </div>
+            </div>
+        </div>
+    ` : ""}
+</section>
+
+
+
+                        <!-- LIFESTYLE AREAS -->
+
+
+<section style="
+    border:1px solid #dce7ed;
+    border-radius:13px;
+    padding:20px;
+    background:#ffffff;
+    box-shadow:0 2px 8px rgba(15,45,80,0.04);
+">
+
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:10px;
+        margin-bottom:16px;
+    ">
+        <div style="
+            width:36px;
+            height:36px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:9px;
+            background:#e8f5f2;
+            color:#07856f;
+        ">
+            <svg width="21" height="21" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M3 10.5 12 4l9 6.5"/>
+                <path d="M5 9.5V20h14V9.5"/>
+                <path d="M9 20v-6h6v6"/>
+            </svg>
+        </div>
+
+        <div>
+            <h3 style="
+                margin:0;
+                color:#17324d;
+                font-size:16px;
+                font-weight:700;
+            ">
+                Lifestyle Area Insights
+            </h3>
+            <p style="
+                margin:3px 0 0;
+                color:#64788b;
+                font-size:11px;
+            ">
+                Occupancy time and reference height by area
+            </p>
+        </div>
+    </div>
+
+    ${renderLifestyleAreas()}
+
+</section>
+
+
+                        <!-- EMF SOURCES -->
+
+<section style="
+    border:1px solid #dce7ed;
+    border-radius:13px;
+    padding:20px;
+    background:#ffffff;
+    box-shadow:0 2px 8px rgba(15,45,80,0.04);
+">
+
+    <!-- SECTION HEADER -->
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:10px;
+        margin-bottom:18px;
+    ">
+        <div style="
+            width:36px;
+            height:36px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:9px;
+            background:#e8f5f2;
+            color:#07856f;
+        ">
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M12 18v3"/>
+                <path d="m8 21 4-10 4 10"/>
+                <path d="M9.5 17h5"/>
+                <path d="M7.5 8.5a6.5 6.5 0 0 0 0 9"/>
+                <path d="M16.5 8.5a6.5 6.5 0 0 1 0 9"/>
+                <path d="M4.5 5.5a10.5 10.5 0 0 0 0 15"/>
+                <path d="M19.5 5.5a10.5 10.5 0 0 1 0 15"/>
+                <circle cx="12" cy="7" r="1.5"/>
+            </svg>
+        </div>
+
+        <div>
+            <h3 style="
+                margin:0;
+                color:#17324d;
+                font-size:16px;
+                font-weight:700;
+            ">
+                EMF Sources
+            </h3>
+            <p style="
+                margin:3px 0 0;
+                color:#64788b;
+                font-size:11px;
+            ">
+                Registered indoor and outdoor sources
+            </p>
+        </div>
+
+        <span style="
+            margin-left:auto;
+            padding:5px 10px;
+            border-radius:20px;
+            background:#edf3fb;
+            color:#285b91;
+            font-size:11px;
+            font-weight:700;
+            white-space:nowrap;
+        ">
+            ${allSources.length} Total
+        </span>
+    </div>
+
+    <!-- INDOOR SOURCES -->
+    <div style="
+        margin-bottom:16px;
+        padding:12px;
+        border:1px solid #d8e8f8;
+        border-radius:10px;
+        background:#f7faff;
+    ">
+        <div style="
+            display:flex;
+            align-items:center;
+            gap:9px;
+            margin-bottom:12px;
+            padding:0 2px;
+        ">
+            <div style="
+                width:27px;
+                height:27px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                border-radius:7px;
+                background:#dcecff;
+                color:#2863a0;
+            ">
+                <svg width="17" height="17" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M3 10.5 12 4l9 6.5"/>
+                    <path d="M5 9.5V20h14V9.5"/>
+                </svg>
+            </div>
+
+            <strong style="
+                color:#214f7c;
+                font-size:13px;
+            ">
+                Indoor Sources
+            </strong>
+
+            <span style="
+                margin-left:auto;
+                color:#6483a3;
+                font-size:11px;
+            ">
+                ${indoorSources.length} registered
+            </span>
+        </div>
+
+        ${renderSourceRows(indoorSources, indoorTypes)}
+    </div>
+
+    <!-- OUTDOOR SOURCES -->
+    <div style="
+        padding:12px;
+        border:1px solid #d5eee3;
+        border-radius:10px;
+        background:#f5fbf8;
+    ">
+        <div style="
+            display:flex;
+            align-items:center;
+            gap:9px;
+            margin-bottom:12px;
+            padding:0 2px;
+        ">
+            <div style="
+                width:27px;
+                height:27px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                border-radius:7px;
+                background:#dcf4e8;
+                color:#18845d;
+            ">
+                <svg width="17" height="17" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M12 3 5 21"/>
+                    <path d="M12 3 19 21"/>
+                    <path d="M8 13h8"/>
+                    <path d="M6.5 17h11"/>
+                    <path d="M4 7a11 11 0 0 1 16 0"/>
+                    <path d="M7 10a7 7 0 0 1 10 0"/>
+                </svg>
+            </div>
+
+            <strong style="
+                color:#176b4d;
+                font-size:13px;
+            ">
+                Outdoor Sources
+            </strong>
+
+            <span style="
+                margin-left:auto;
+                color:#5c967c;
+                font-size:11px;
+            ">
+                ${outdoorSources.length} registered
+            </span>
+        </div>
+
+        ${renderSourceRows(outdoorSources, outdoorTypes)}
+    </div>
+
+</section>
+
+                    </div>
+
+
+                    <!-- RIGHT COLUMN -->
+
+                    <div style="
+                        display:flex;
+                        flex-direction:column;
+                        gap:16px;
+                    ">
+
+                        <!-- PROPERTY PLAN -->
+
+                        <section style="
+                            border:1px solid #e2e8f0;
+                            border-radius:10px;
+                            padding:18px;
+                            background:#ffffff;
+                        ">
+                            <h3 style="
+                                margin:0 0 14px;
+                                font-size:16px;
+                            ">
+                                Property Plan
+                            </h3>
+
+                            ${floorPlanPreviewHtml}
+
+                            <p style="
+                                margin:10px 0 0;
+                                color:#64748b;
+                                font-size:12px;
+                            ">
+                                ${escapeHtml(
+                            firstFloor?.name || "Property Floor Plan"
+                        )}
+                            </p>
+
+                            ${measurementSection}
+
+                        </section>
+
+
+                       ${showSimpleReportUnlock ? `
+    <!-- SIMPLE PROPERTY REPORT CARD -->
+
+    <section style="
+    border:1px solid ${simpleReportPurchased ? "#a7e5ce" : "#cbdfea"};
+    border-radius:14px;
+    padding:20px;
+    background:linear-gradient(
+        145deg,
+        ${simpleReportPurchased ? "#f3fcf7" : "#f7fbff"} 0%,
+        #ffffff 100%
+    );
+    box-shadow:0 3px 12px rgba(15,45,80,0.06);
+">
+
+        <div style="
+    display:flex;
+    align-items:center;
+    gap:11px;
+    margin-bottom:18px;
+">
+    <div style="
+        width:40px;
+        height:40px;
+        flex-shrink:0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        border-radius:10px;
+        background:${simpleReportPurchased ? "#d9f4e8" : "#e5f1fb"};
+        color:${simpleReportPurchased ? "#07845e" : "#2863a0"};
+    ">
+        <svg width="23" height="23" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+            <path d="M8 13h8"/>
+            <path d="M8 17h8"/>
+        </svg>
+    </div>
+
+    <div>
+        <h3 style="
+            margin:0;
+            color:#17324d;
+            font-size:16px;
+            font-weight:750;
+        ">
+            ${simpleReportPurchased
+                                ? "Simple Property Report"
+                                : "Unlock Simple Report"}
+        </h3>
+
+        <p style="
+            margin:3px 0 0;
+            color:#64788b;
+            font-size:11px;
+        ">
+            ${simpleReportPurchased
+                                ? "Your property report is ready"
+                                : "Unlock your personalised property report"}
+        </p>
+    </div>
+
+    ${simpleReportPurchased ? `
+        <span style="
+            margin-left:auto;
+            padding:5px 9px;
+            border-radius:20px;
+            background:#dcfce7;
+            color:#166534;
+            font-size:10px;
+            font-weight:700;
+        ">
+            PURCHASED
+        </span>
+    ` : ""}
+</div>
+
+        ${simpleReportPurchased ? `
+
+            <!-- PURCHASED STATE -->
+
+            <div style="
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+    margin-bottom:14px;
+">
+
+    <!-- PROJECT -->
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:12px;
+        border:1px solid #e1eee9;
+        border-radius:10px;
+        background:#ffffff;
+    ">
+        <div style="color:#078b78;">
+            <svg width="21" height="21" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M3 7h7l2 2h9v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <path d="M3 7V5a2 2 0 0 1 2-2h5l2 2"/>
+            </svg>
+        </div>
+        <div>
+            <div style="font-size:11px;color:#64788b;">Project</div>
+            <strong style="font-size:14px;color:#17324d;">
+                #${escapeHtml(String(simpleReportProjectId || "—"))}
+            </strong>
+        </div>
+    </div>
+
+    <!-- REPORT -->
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:12px;
+        border:1px solid #e1eee9;
+        border-radius:10px;
+        background:#ffffff;
+    ">
+        <div style="color:#078b78;">
+            <svg width="21" height="21" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6"/>
+                <path d="M8 13h8"/>
+                <path d="M8 17h5"/>
+            </svg>
+        </div>
+        <div>
+            <div style="font-size:11px;color:#64788b;">Report</div>
+            <strong style="font-size:14px;color:#17324d;">
+                #${escapeHtml(String(simpleReportId || "—"))}
+            </strong>
+        </div>
+    </div>
+
+    <!-- PHR ACCESS -->
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:12px;
+        border:1px solid #e1eee9;
+        border-radius:10px;
+        background:#ffffff;
+    ">
+        <div style="color:#078b78;">
+            <svg width="21" height="21" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                <path d="m3 12 9 5 9-5"/>
+                <path d="m3 16 9 5 9-5"/>
+            </svg>
+        </div>
+        <div>
+            <div style="font-size:11px;color:#64788b;">
+                Property Health Record (PHR)
+            </div>
+            <strong style="font-size:13px;color:#087653;">
+                ${simpleReportDaysRemaining !== null
+                                    ? `${simpleReportDaysRemaining} days remaining`
+                                    : "Not available"}
+            </strong>
+        </div>
+    </div>
+
+    <!-- EXPIRY -->
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:12px;
+        border:1px solid #e1eee9;
+        border-radius:10px;
+        background:#ffffff;
+    ">
+        <div style="color:#078b78;">
+            <svg width="21" height="21" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M16 3v4M8 3v4M3 11h18"/>
+            </svg>
+        </div>
+        <div>
+            <div style="font-size:11px;color:#64788b;">
+                Access expires
+            </div>
+            <strong style="font-size:13px;color:#17324d;">
+                ${escapeHtml(simpleReportExpiryLabel)}
+            </strong>
+        </div>
+    </div>
+
+</div>
+
+            <div style="
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:13px 14px;
+    margin-bottom:16px;
+    border:1px solid #b9ead2;
+    border-radius:10px;
+    background:linear-gradient(100deg,#e7f9ef,#f2fcf6);
+">
+    <div style="
+        width:30px;
+        height:30px;
+        flex-shrink:0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        border-radius:50%;
+        background:#16a36a;
+        color:#ffffff;
+    ">
+        <svg width="17" height="17" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="m5 12 4 4L19 6"/>
+        </svg>
+    </div>
+
+    <div>
+        <div style="
+            color:#087653;
+            font-size:13px;
+            font-weight:750;
+        ">
+            Payment confirmed
+        </div>
+        <div style="
+            margin-top:3px;
+            color:#39745b;
+            font-size:11px;
+            line-height:1.45;
+        ">
+            Your payment has been received. No additional payment is required.
+        </div>
+    </div>
+</div>
+
+        ` : `
+<!-- NOT PURCHASED STATE -->
+
+<div style="
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:13px;
+">
+    <!-- PROPERTY OVERVIEW -->
+    <div style="
+        display:flex;
+        align-items:flex-start;
+        gap:10px;
+        padding:12px;
+        border:1px solid #dce8f1;
+        border-radius:10px;
+        background:#ffffff;
+    ">
+        <div style="color:#2863a0;flex-shrink:0;">
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="m3 10 9-7 9 7"/>
+                <path d="M5 9.5V21h14V9.5"/>
+                <path d="M9 21v-7h6v7"/>
+            </svg>
+        </div>
+        <div>
+            <strong style="display:block;color:#173b5b;font-size:12px;">
+                Property Overview
+            </strong>
+            <p style="margin:4px 0 0;color:#64788b;font-size:11px;line-height:1.4;">
+                Floor plan, floors and Lifestyle Areas.
+            </p>
+        </div>
+    </div>
+
+    <!-- EMF SOURCES -->
+    <div style="
+        display:flex;
+        align-items:flex-start;
+        gap:10px;
+        padding:12px;
+        border:1px solid #dceee9;
+        border-radius:10px;
+        background:#ffffff;
+    ">
+        <div style="color:#078b78;flex-shrink:0;">
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M12 18v3"/>
+                <path d="m8 21 4-10 4 10"/>
+                <path d="M7.5 8.5a6.5 6.5 0 0 0 0 9"/>
+                <path d="M16.5 8.5a6.5 6.5 0 0 1 0 9"/>
+                <circle cx="12" cy="7" r="1.5"/>
+            </svg>
+        </div>
+        <div>
+            <strong style="display:block;color:#173b5b;font-size:12px;">
+                Indoor & Outdoor Sources
+            </strong>
+            <p style="margin:4px 0 0;color:#64788b;font-size:11px;line-height:1.4;">
+                Overview of registered EMF sources.
+            </p>
+        </div>
+    </div>
+
+    <!-- ASSESSMENT METHOD -->
+    <div style="
+        display:flex;
+        align-items:flex-start;
+        gap:10px;
+        padding:12px;
+        border:1px solid #dce8f1;
+        border-radius:10px;
+        background:#ffffff;
+    ">
+        <div style="color:#2863a0;flex-shrink:0;">
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M3 3v18h18"/>
+                <path d="m7 14 4-4 4 3 5-7"/>
+            </svg>
+        </div>
+        <div>
+            <strong style="display:block;color:#173b5b;font-size:12px;">
+                Assessment Method
+            </strong>
+            <p style="margin:4px 0 0;color:#64788b;font-size:11px;line-height:1.4;">
+                3D modeled exposure assessment.
+            </p>
+        </div>
+    </div>
+
+    <!-- PDF REPORT -->
+    <div style="
+        display:flex;
+        align-items:flex-start;
+        gap:10px;
+        padding:12px;
+        border:1px solid #dceee9;
+        border-radius:10px;
+        background:#ffffff;
+    ">
+        <div style="color:#078b78;flex-shrink:0;">
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6"/>
+                <path d="M8 13h8"/>
+                <path d="M8 17h5"/>
+            </svg>
+        </div>
+        <div>
+            <strong style="display:block;color:#173b5b;font-size:12px;">
+                Personalised PDF Report
+            </strong>
+            <p style="margin:4px 0 0;color:#64788b;font-size:11px;line-height:1.4;">
+                Downloadable Property Report.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div style="
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 12px;
+    margin-bottom:14px;
+    border-radius:8px;
+    background:#f1f6fa;
+    color:#526b80;
+    font-size:11px;
+    line-height:1.4;
+">
+    <svg width="17" height="17" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round"
+         stroke-linejoin="round" style="flex-shrink:0;">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 11v5"/>
+        <path d="M12 8h.01"/>
+    </svg>
+    No physical EMF measurements required.
+</div>
+
+
+        `}
+
+        <button
+            type="button"
+            id="homePropertyInsightsUnlock"
+           style="
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    width:100%;
+    min-height:46px;
+    padding:12px 16px;
+    border:1px solid #087f8c;
+    border-radius:10px;
+    background:linear-gradient(100deg,#087f8c,#079b89);
+    color:#ffffff;
+    font-size:13px;
+    font-weight:750;
+    letter-spacing:0.01em;
+    cursor:pointer;
+    box-shadow:0 3px 8px rgba(8,127,140,0.16);
+"
+        >
+            ${reportButtonLabel}
+        </button>
+
+        ${!simpleReportPurchased ? `
+            <p style="
+                margin:9px 0 0;
+                text-align:center;
+                font-size:11px;
+                color:#64748b;
+            ">
+                One-time purchase ·
+                <span id="homePropertyInsightsPrice">
+                    Loading price...
+                </span>
+                ·
+                <a
+                    href="dashboard.html#billing"
+                    style="color:#087f8c;text-decoration:underline;"
+                >
+                    Read more...
+                </a>
+            </p>
+        ` : ""}
+
+    </section>
+` : ""}
+
+                    </div>
+
+                </div>
+            `;
+
+                    // CONNECT TO THE EXISTING SIMPLE REPORT WORKSPACE
+
+                    if (showSimpleReportUnlock) {
+
+                        const unlockButton = insightsContainer.querySelector(
+                            "#homePropertyInsightsUnlock"
+                        );
+
+                        unlockButton?.addEventListener("click", () => {
+
+                            // 1. NOT PURCHASED — OPEN STRIPE CHECKOUT
+                            if (!simpleReportPurchased) {
+                                if (typeof window.buyPlan !== "function") {
+                                    alert("Payment service is currently unavailable.");
+                                    return;
+                                }
+
+                                window.buyPlan("home_simple_report");
+                                return;
+                            }
+
+                            // 2. PURCHASED AND GENERATED — DOWNLOAD EXISTING PDF
+                            const reportId = simpleReportId;
+
+                            if (simpleReportUsed && reportId) {
+                                const token = localStorage.getItem("token");
+
+                                const apiBase =
+                                    window.location.hostname === "localhost" ||
+                                        window.location.hostname === "127.0.0.1"
+                                        ? "http://127.0.0.1:8000"
+                                        : "https://emf-insight.onrender.com";
+
+                                fetch(
+                                    `${apiBase}/reports/${encodeURIComponent(reportId)}/download`,
+                                    {
+                                        headers: {
+                                            "Authorization": `Bearer ${token}`
+                                        }
+                                    }
+                                )
+                                    .then(response => {
+                                        if (!response.ok) {
+                                            throw new Error("Unable to download report.");
+                                        }
+
+                                        return response.blob();
+                                    })
+                                    .then(blob => {
+                                        const pdfUrl = URL.createObjectURL(blob);
+                                        window.open(pdfUrl, "_blank");
+                                    })
+                                    .catch(error => {
+                                        console.error("[PROPERTY INSIGHTS] Download error:", error);
+
+                                        document.getElementById("homeSimpleReportDownloadErrorModal")?.remove();
+
+                                        const modal = document.createElement("div");
+                                        modal.id = "homeSimpleReportDownloadErrorModal";
+
+                                        modal.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:10000;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:20px;
+        background:rgba(15,23,42,0.55);
+    `;
+
+                                        modal.innerHTML = `
+        <div style="
+            width:100%;
+            max-width:420px;
+            position:relative;
+            padding:26px;
+            background:#ffffff;
+            border-radius:14px;
+            box-shadow:0 20px 60px rgba(0,0,0,0.2);
+            color:#334155;
+            font-size:13px;
+            line-height:1.6;
+        ">
+            <button
+                type="button"
+                id="homeSimpleReportDownloadErrorClose"
+                aria-label="Close"
+                style="
+                    position:absolute;
+                    top:12px;
+                    right:14px;
+                    border:0;
+                    background:transparent;
+                    color:#64748b;
+                    font-size:23px;
+                    cursor:pointer;
+                "
+            >×</button>
+
+            <h3 style="
+                margin:0 28px 14px 0;
+                color:#164e63;
+                font-size:19px;
+            ">Unable to Download Report</h3>
+
+            <p style="margin:0;">
+                We couldn't download your Simple Property Report.
+                Please try again.
+            </p>
+
+            <div style="text-align:right;margin-top:22px;">
+                <button
+                    type="button"
+                    id="homeSimpleReportDownloadErrorGotIt"
+                    style="
+                        padding:10px 24px;
+                        border:0;
+                        border-radius:8px;
+                        background:#087f8c;
+                        color:#ffffff;
+                        font-size:13px;
+                        font-weight:700;
+                        cursor:pointer;
+                    "
+                >Got it</button>
+            </div>
+        </div>
+    `;
+
+                                        document.body.appendChild(modal);
+
+                                        const closeErrorModal = () => {
+                                            document.removeEventListener("keydown", handleErrorModalKeydown);
+                                            modal.remove();
+                                        };
+
+                                        const handleErrorModalKeydown = event => {
+                                            if (event.key === "Escape") {
+                                                event.preventDefault();
+                                                closeErrorModal();
+                                            }
+                                        };
+
+                                        document.addEventListener("keydown", handleErrorModalKeydown);
+
+                                        modal.querySelector("#homeSimpleReportDownloadErrorClose")
+                                            ?.addEventListener("click", closeErrorModal);
+
+                                        modal.querySelector("#homeSimpleReportDownloadErrorGotIt")
+                                            ?.addEventListener("click", closeErrorModal);
+
+                                        modal.addEventListener("click", event => {
+                                            if (event.target === modal) {
+                                                closeErrorModal();
+                                            }
+                                        });
+                                    });
+
+                                return;
+                            }
+
+                            // 3. PURCHASED BUT NOT GENERATED — OPEN REPORT WORKSPACE
+                            if (typeof window.HomeMeasurements?.start !== "function") {
+                                console.error(
+                                    "[PROPERTY INSIGHTS] Home Measurements unavailable."
+                                );
+                                return;
+                            }
+
+                            window.HomeMeasurements.start("report");
+                        });
+
+                        const priceElement = insightsContainer.querySelector(
+                            "#homePropertyInsightsPrice"
+                        );
+
+                        const currency = String(
+                            window.EMF_SELECTED_CURRENCY ||
+                            localStorage.getItem("emf_selected_currency") ||
+                            "EUR"
+                        ).toUpperCase();
+
+                        const region = currency === "USD" ? "US" : "EU";
+
+                        const apiBase =
+                            window.location.hostname === "localhost" ||
+                                window.location.hostname === "127.0.0.1"
+                                ? "http://127.0.0.1:8000"
+                                : "https://emf-insight.onrender.com";
+
+                        fetch(`${apiBase}/pricing`)
+                            .then(response => {
+                                if (!response.ok) {
+                                    throw new Error("Unable to load pricing.");
+                                }
+                                return response.json();
+                            })
+                            .then(pricing => {
+                                const product =
+                                    pricing?.regions?.[region]?.products?.HOME_SIMPLE_REPORT;
+
+                                if (
+                                    !product ||
+                                    !product.available ||
+                                    !Number.isFinite(Number(product.price))
+                                ) {
+                                    throw new Error("Simple Report price unavailable.");
+                                }
+
+                                if (priceElement) {
+                                    priceElement.textContent =
+                                        new Intl.NumberFormat(undefined, {
+                                            style: "currency",
+                                            currency,
+                                            minimumFractionDigits: 0,
+                                            maximumFractionDigits: 2
+                                        }).format(Number(product.price));
+                                }
+                            })
+                            .catch(error => {
+                                console.error("[PROPERTY INSIGHTS] Pricing error:", error);
+
+                                if (priceElement) {
+                                    priceElement.textContent = "Price unavailable";
+                                }
+                            });
+                    }
+
+                    // LOAD DYNAMIC GUIDED MEASUREMENT PRICING
+                    if (isGuided) {
+                        window.loadHomeWorkflowSelectionPricing?.();
+                    }
+
+                    // GUIDED MEASUREMENT — PROPERTY INSIGHTS ACTIONS
+
+                    if (isGuided) {
+                        const guidedUnlockButton = insightsContainer.querySelector(
+                            "#homePropertyInsightsGuidedUnlock"
+                        );
+
+                        guidedUnlockButton?.addEventListener("click", async () => {
+                            if (typeof window.buyPlan !== "function") {
+                                alert("Payment service is currently unavailable.");
+                                return;
+                            }
+
+                            guidedUnlockButton.disabled = true;
+
+                            try {
+                                await window.buyPlan("home_measure_monthly");
+                            } finally {
+                                guidedUnlockButton.disabled = false;
+                            }
+                        });
+
+                        const openGuidedButton = insightsContainer.querySelector(
+                            "#homePropertyInsightsOpenGuided"
+                        );
+
+                        openGuidedButton?.addEventListener("click", () => {
+                            if (typeof window.HomeMeasurements?.start !== "function") {
+                                console.error(
+                                    "[PROPERTY INSIGHTS] Home Measurements unavailable."
+                                );
+                                return;
+                            }
+
+                            window.HomeMeasurements.start("guided");
+                        });
+                    }
+                }
+            }
+        }
+
 
         // ==================================================
         // HISTORICAL MEASUREMENT CYCLE — READ ONLY
@@ -5760,6 +8361,8 @@ ${window.AppState?.project?.homeMeasurementState
                 ?.addEventListener("click", closeWorkspace);
         }
 
+
+
         // Keep the legacy workspace as a hidden controller.
         workspace.style.display = "none";
         // Activate the main Canvas layout with the right panel.
@@ -7097,8 +9700,11 @@ ${window.AppState?.project?.homeMeasurementState
         // SIMPLE PROPERTY REPORT
         if (workflowType === "simple_report") {
 
-            canvasArea?.classList.remove("historical-read-only");
+            if (guidedPanel) {
+                guidedPanel.style.display = "none";
+            }
 
+            canvasArea?.classList.remove("historical-read-only");
             loadHomeDeeperAnalyses().then(() => {
 
                 if (
@@ -7126,6 +9732,11 @@ ${window.AppState?.project?.homeMeasurementState
         // GUIDED MEASUREMENT
         if (workflowType !== "guided_measurement") {
             return;
+        }
+
+        // Restore the Guided Measurement right panel.
+        if (guidedPanel) {
+            guidedPanel.style.display = "";
         }
 
         const status =

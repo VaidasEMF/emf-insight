@@ -114,7 +114,7 @@ window.OBJECT_CONFIGS = {
 
         risk: 0,
 
-        defaultHours: 6,
+        defaultHours: 8,
 
         zoneType: "child",
     },
@@ -275,7 +275,7 @@ window.OBJECT_CONFIGS = {
         risk: 10,
 
         placementType:
-            "outdoor",
+            "indoor",
     },
 
     [OBJECT_TYPES.BLUETOOTH]: {
@@ -1440,7 +1440,10 @@ function placeObject(evt) {
             "placed",
 
         hours:
-            null,
+            isLifestyle &&
+                window.AppMode?.current === "home"
+                ? (Number(meta?.defaultHours) || 8)
+                : null,
 
         hoursConfirmed:
             false,
@@ -1448,6 +1451,477 @@ function placeObject(evt) {
         isPreviewUnlocked:
             false
     };
+
+    // ==================================================
+    // HOME WELLNESS — WIFI EMISSION PROFILE
+    // ==================================================
+
+    if (
+        window.AppMode?.current === "home" &&
+        type === OBJECT_TYPES.WIFI_ROUTER
+    ) {
+        newObject.emissionProfile = {
+            methodologyVersion: "1.0",
+            modelStatus: "uncharacterized",
+
+            lifecycle: {
+                currentStatus: "source_uncharacterized",
+
+                statuses: [
+                    "source_uncharacterized",
+                    "source_documented",
+                    "calculation_ready",
+                    "model_calculated",
+                    "independently_validated"
+                ],
+
+                transitionPolicy: {
+                    requireDocumentedEvidence: true,
+                    requireCompleteTechnicalParameters: true,
+                    requireImplementedPhysicalModel: true,
+                    requireCalculationResults: true,
+                    requireIndependentValidation: true
+                },
+
+                validationScope: {
+                    frequencyBandsMHz: [],
+                    distanceRangeM: null,
+                    environmentTypes: [],
+                    applicableConditions: []
+                },
+
+                statusUpdatedAt: null
+            },
+
+            emissionCategories: [
+                "rf"
+            ],
+
+            components: [],
+
+            componentModel: {
+                schemaVersion: "1.0",
+
+                generationPolicy: "evidence_based",
+
+                linkage: {
+                    source: "radioConfiguration.radios",
+                    relation: "radio_id"
+                },
+
+                componentTypes: [
+                    "rf_transmission"
+                ],
+
+                componentStatus: "not_characterized"
+            },
+
+            radioConfiguration: {
+                architecture: "unknown",
+
+                inventoryStatus: "not_documented",
+
+                radios: []
+                /*
+                 * Radio component data structure.
+                 *
+                 * A radio entry may be created only when supported
+                 * by manufacturer documentation or other reliable evidence.
+                 *
+                 * {
+                 *     id: "radio_<unique_id>",
+                 *
+                 *     technology: null,
+                 *
+                 *     frequencyBandsMHz: [],
+                 *     channelBandwidthMHz: [],
+                 *
+                 *     maxTransmitPowerDbm: null,
+                 *     transmitPowerControl: "unknown",
+                 *
+                 *     antennaConfiguration: {
+                 *         type: "unknown",
+                 *         gainDbi: null,
+                 *         radiationPattern: null,
+                 *         orientation: "unknown"
+                 *     },
+                 *
+                 *     operatingProfile: {
+                 *         mode: "unknown",
+                 *         dutyCycle: null,
+                 *         temporalVariability: "unknown"
+                 *     },
+                 *
+                 *     evidence: {
+                 *         source: "not_available",
+                 *         reference: null,
+                 *         confidence: "unknown"
+                 *     }
+                 * }
+                 */
+            },
+
+            antennaConfiguration: {
+                type: "unknown",
+                gainDbi: null,
+                radiationPattern: null,
+                orientation: "unknown"
+            },
+
+            transmissionProfile: {
+                operatingMode: "unknown",
+                dutyCycle: null,
+                activityPattern: "unknown",
+                temporalVariability: "unknown"
+            },
+
+            propagationProfile: {
+                methodologyVersion: "1.0",
+
+                modelStatus: "not_selected",
+
+                propagationEnvironment: {
+                    type: "unknown",
+                    buildingMaterials: [],
+                    obstructions: [],
+                    reflectionConditions: "unknown"
+                },
+
+                propagationModel: {
+                    modelType: "not_selected",
+                    pathLossModel: null,
+
+                    selectionPolicy: "frequency_and_environment_based",
+
+                    selectionCriteria: {
+                        frequencyBand: "required",
+                        propagationEnvironment: "required",
+                        sourceReceiverDistance: "required",
+                        antennaCharacteristics: "required",
+                        buildingObstructions: "when_available",
+                        floorSeparation: "when_applicable"
+                    },
+
+                    propagationMechanisms: {
+                        directPath: "not_evaluated",
+                        obstructionLoss: "not_evaluated",
+                        reflection: "not_evaluated",
+                        penetrationLoss: "not_evaluated"
+                    },
+
+                    frequencyDependent: true,
+                    distanceDependent: true,
+
+                    validation: {
+                        status: "not_validated",
+                        evidence: [],
+                        uncertainty: "unknown"
+                    }
+                },
+
+                spatialFactors: {
+                    antennaOrientationIncluded: false,
+                    sourceHeightIncluded: false,
+                    receiverHeightIncluded: false,
+                    floorPlanGeometryIncluded: false
+                },
+
+                geometryInputs: {
+                    sourcePosition: {
+                        source: "existing_source_coordinates",
+                        status: "available_when_coordinates_valid"
+                    },
+
+                    sourceHeight: {
+                        source: "sourceHeightM",
+                        status: "available_when_documented"
+                    },
+
+                    receiverPosition: {
+                        source: "lifestyle_area_geometry",
+                        status: "available_when_geometry_valid"
+                    },
+
+                    receiverHeight: {
+                        source: "occupantHeightM",
+                        status: "available_when_documented"
+                    },
+
+                    horizontalDistance: {
+                        source: "existing_3d_relationship_model",
+                        status: "available_when_calculated"
+                    },
+
+                    verticalDistance: {
+                        source: "existing_3d_relationship_model",
+                        status: "available_when_calculated"
+                    },
+
+                    floorAlignment: {
+                        source: "existing_floor_alignment",
+                        status: "requires_verification"
+                    },
+
+                    wallsAndObstructions: {
+                        source: "floor_plan_obstruction_geometry",
+                        status: "not_available"
+                    }
+                },
+
+                evidence: {
+                    source: "not_available",
+                    reference: null,
+                    confidence: "unknown"
+                }
+            },
+
+            rfExposureEstimate: {
+                methodologyVersion: "1.0",
+
+                status: "not_calculated",
+
+                resultType: "modeled_exposure",
+
+                measurementEquivalent: false,
+
+                evaluationPoint: {
+                    lifestyleAreaId: null,
+                    position: null,
+                    heightM: null
+                },
+
+                electricField: {
+                    valueVm: null,
+                    status: "unavailable"
+                },
+
+                magneticField: {
+                    valueAm: null,
+                    status: "not_applicable"
+                },
+
+                powerDensity: {
+                    valueWm2: null,
+                    status: "unavailable"
+                },
+
+                frequencyResults: [],
+
+                aggregation: {
+                    methodologyVersion: "1.0",
+
+                    status: "not_calculated",
+
+                    frequencyAggregation: {
+                        method: "not_selected",
+                        frequencyIndependenceVerified: false,
+                        phaseRelationshipKnown: false
+                    },
+
+                    electricFieldAggregation: {
+                        method: "not_selected",
+                        resultVm: null
+                    },
+
+                    magneticFieldAggregation: {
+                        method: "not_selected",
+                        resultAm: null
+                    },
+
+                    powerDensityAggregation: {
+                        method: "not_selected",
+                        resultWm2: null
+                    },
+
+                    componentAggregation: {
+                        multipleRadiosSupported: true,
+                        duplicateContributionsChecked: false,
+                        operatingActivityIncluded: false
+                    },
+
+                    uncertaintyAggregation: {
+                        method: "not_selected",
+                        combinedUncertainty: null
+                    },
+
+                    validation: {
+                        status: "not_validated",
+                        evidence: []
+                    }
+                },
+
+                temporalAssessment: {
+                    methodologyVersion: "1.0",
+
+                    status: "not_calculated",
+
+                    sourceActivity: {
+                        operatingState: "unknown",
+                        transmissionDutyCycle: null,
+                        activityPattern: "unknown",
+                        temporalVariability: "unknown"
+                    },
+
+                    occupantPresence: {
+                        durationHoursPerDay: null,
+                        durationConfirmed: false,
+                        lifestyleAreaId: null
+                    },
+
+                    exposureMetrics: {
+                        instantaneousFieldVm: null,
+                        timeAveragedFieldVm: null,
+                        timeAveragedPowerDensityWm2: null,
+                        cumulativeExposure: null
+                    },
+
+                    assessmentPeriod: {
+                        type: "daily",
+                        durationHours: 24
+                    },
+
+                    validation: {
+                        sourceActivityVerified: false,
+                        occupantPresenceVerified: false,
+                        methodologyValidated: false
+                    }
+                },
+
+                uncertainty: {
+                    methodologyVersion: "1.0",
+
+                    level: "unknown",
+
+                    quantified: false,
+
+                    assessmentStatus: "not_assessed",
+
+                    contributors: {
+                        emissionPower: {
+                            status: "unknown",
+                            impact: "unknown"
+                        },
+
+                        frequencyData: {
+                            status: "unknown",
+                            impact: "unknown"
+                        },
+
+                        antennaCharacteristics: {
+                            status: "unknown",
+                            impact: "unknown"
+                        },
+
+                        transmissionActivity: {
+                            status: "unknown",
+                            impact: "unknown"
+                        },
+
+                        sourcePosition: {
+                            status: "unknown",
+                            impact: "unknown"
+                        },
+
+                        propagationEnvironment: {
+                            status: "unknown",
+                            impact: "unknown"
+                        },
+
+                        occupantPosition: {
+                            status: "unknown",
+                            impact: "unknown"
+                        },
+
+                        temporalExposure: {
+                            status: "unknown",
+                            impact: "unknown"
+                        }
+                    },
+
+                    confidenceAssessment: {
+                        level: "not_assessed",
+                        evidenceCompleteness: "unknown",
+                        modelValidation: "not_validated"
+                    },
+
+                    limitations: [],
+
+                    quantifiedUncertainty: {
+                        value: null,
+                        unit: null,
+                        confidenceInterval: null,
+                        method: null
+                    }
+                },
+
+                limitations: [
+                    "rf_physical_model_not_implemented",
+                    "propagation_conditions_not_evaluated"
+                ],
+
+                provenance: {
+                    sourceData: "documented_emission_profile",
+                    propagationModel: null,
+                    calculationTimestamp: null
+                },
+
+                validation: {
+                    methodologyVersion: "1.0",
+
+                    status: "not_validated",
+
+                    validationType: "independent_measurement_comparison",
+
+                    referenceMeasurements: {
+                        datasetId: null,
+                        measurementProtocol: null,
+                        instrumentModel: null,
+                        instrumentCalibrationDate: null,
+                        measurementTimestamp: null,
+                        measurementLocation: null,
+                        frequencyBandsMHz: []
+                    },
+
+                    comparisonMetrics: {
+                        absoluteErrorVm: null,
+                        relativeErrorPercent: null,
+                        meanAbsoluteError: null,
+                        rootMeanSquareError: null,
+                        bias: null
+                    },
+
+                    acceptanceCriteria: {
+                        defined: false,
+                        criteriaReference: null,
+                        passed: false
+                    },
+
+                    validationEvidence: [],
+
+                    validatedModelVersion: null,
+
+                    reviewer: null,
+
+                    validationTimestamp: null
+                },
+            },
+
+            evidence: {
+                source: "not_available",
+                manufacturer: null,
+                model: null,
+                documentation: [],
+                confidence: "unknown"
+            },
+
+            uncertainty: {
+                level: "high",
+                reasons: [
+                    "wifi_emission_parameters_unknown"
+                ]
+            }
+        };
+    }
 
 
     // ==================================================
@@ -1617,6 +2091,14 @@ function placeObject(evt) {
 
 
         requestRender?.();
+
+        // HOME — open Time Spent confirmation for a newly placed Lifestyle Area.
+        if (
+            window.AppMode?.current === "home" &&
+            isLifestyle
+        ) {
+            window.showLifestyleAreaPopup?.(newObject, { isNew: true });
+        }
 
         const guidedPanel = document.getElementById("homeGuidedRightPanel");
 
@@ -1885,11 +2367,23 @@ function placeObject(evt) {
         window.activePopupSource =
             newObject;
 
-
+        // HOME — open the new Indoor Source popup immediately.
         if (
+            window.AppMode?.current === "home"
+        ) {
+            if (
+                typeof showHomeIndoorSourcePopup === "function"
+            ) {
+                showHomeIndoorSourcePopup(
+                    newObject,
+                    { isNew: true }
+                );
+            }
+        }
+        // Preserve the existing Professional Workspace behaviour.
+        else if (
             typeof showIndoorDistancePopup === "function"
         ) {
-
             showIndoorDistancePopup(
                 newObject
             );
@@ -5429,6 +5923,11 @@ function showLifestyleAreaPopup(
         return;
     }
 
+    const isNewZone = options.isNew === true;
+
+    const suggestedHours = Number(
+        window.OBJECT_CONFIGS?.[zone.type]?.defaultHours
+    );
 
     const popup =
         document.getElementById(
@@ -5526,6 +6025,20 @@ function showLifestyleAreaPopup(
             "lifestyleAreaHoursInput"
         );
 
+    const hoursSuggestion =
+        document.getElementById(
+            "lifestyleAreaHoursSuggestion"
+        );
+
+    const occupantHeightInput =
+        document.getElementById(
+            "lifestyleAreaOccupantHeight"
+        );
+
+    const occupantHeightUnit =
+        document.getElementById(
+            "lifestyleAreaOccupantHeightUnit"
+        );
 
     const contextualSources =
         document.getElementById(
@@ -5538,6 +6051,10 @@ function showLifestyleAreaPopup(
             "lifestyleAreaSaveBtn"
         );
 
+    if (saveBtn) {
+        saveBtn.textContent =
+            isNewZone ? "Create" : "Save";
+    }
 
     const deleteBtn =
         document.getElementById(
@@ -5883,6 +6400,19 @@ function showLifestyleAreaPopup(
     const selectedPreset =
         HOME_LIFESTYLE_PRESETS[presetType]?.presets?.[presetKey];
 
+    // Suggested occupant reference height (meters)
+    const occupantHeightSuggestions = {
+        bed: 0.45,
+        play: 0.40,
+        study: 0.80,
+        combined: 0.60
+    };
+
+    const suggestedOccupantHeightM =
+        presetType === "child_area"
+            ? occupantHeightSuggestions[presetKey] ?? null
+            : null;
+
     const presetLabel =
         zone.lifestylePresetLabel ||
         zone.presetLabel ||
@@ -6083,15 +6613,205 @@ function showLifestyleAreaPopup(
         }
     }
 
-
     if (
         hoursInput
     ) {
 
         hoursInput.value =
-            currentHours;
+            isNewZone ? "" : currentHours;
     }
 
+    // ==================================================
+    // OCCUPANT REFERENCE HEIGHT
+    // Stored in meters; displayed in project units.
+    // ==================================================
+
+    const projectUnits =
+        typeof getProjectUnits === "function"
+            ? getProjectUnits()
+            : null;
+
+    const isFeet =
+        projectUnits === "ft";
+
+    if (occupantHeightUnit) {
+        occupantHeightUnit.textContent =
+            isFeet ? "ft" : "m";
+    }
+
+    if (occupantHeightInput) {
+
+        const storedHeightM =
+            zone.occupantHeightM;
+
+        occupantHeightInput.value =
+            isNewZone ||
+                storedHeightM === null ||
+                storedHeightM === undefined ||
+                storedHeightM === ""
+                ? ""
+                : isFeet
+                    ? (Number(storedHeightM) * 3.280839895).toFixed(2)
+                    : Number(storedHeightM).toFixed(2);
+    }
+
+    if (occupantHeightInput) {
+
+        const shouldPulse =
+            !isNewZone &&
+            (
+                zone.occupantHeightM === null ||
+                zone.occupantHeightM === undefined ||
+                zone.occupantHeightM === ""
+            );
+
+        occupantHeightInput.classList.toggle(
+            "lifestyle-hours-attention",
+            shouldPulse
+        );
+
+        if (!occupantHeightInput._occupantHeightInputHandler) {
+
+            occupantHeightInput._occupantHeightInputHandler = () => {
+
+                if (occupantHeightInput.value.trim() !== "") {
+                    occupantHeightInput.classList.remove(
+                        "lifestyle-hours-attention"
+                    );
+                }
+            };
+
+            occupantHeightInput.addEventListener(
+                "input",
+                occupantHeightInput._occupantHeightInputHandler
+            );
+        }
+    }
+
+    if (hoursInput) {
+
+        const shouldPulse =
+            isNewZone &&
+            hoursInput.value.trim() === "";
+
+        hoursInput.classList.toggle(
+            "lifestyle-hours-attention",
+            shouldPulse
+        );
+
+        if (!hoursInput._hoursPulseInputHandler) {
+
+            hoursInput._hoursPulseInputHandler = () => {
+
+                if (hoursInput.value.trim() !== "") {
+                    hoursInput.classList.remove(
+                        "lifestyle-hours-attention"
+                    );
+                }
+            };
+
+            hoursInput.addEventListener(
+                "input",
+                hoursInput._hoursPulseInputHandler
+            );
+        }
+    }
+
+    if (hoursSuggestion) {
+
+        if (
+            isNewZone &&
+            Number.isFinite(suggestedHours)
+        ) {
+            hoursSuggestion.style.setProperty("display", "block", "important");
+
+            hoursSuggestion.innerHTML = `
+            <div style="
+                display:flex;
+                align-items:center;
+                gap:6px;
+                margin-bottom:5px;
+                color:#8a5b12;
+                font-size:11px;
+                font-weight:700;
+                letter-spacing:0.25px;
+            ">
+                <span style="font-size:13px;">⚠</span>
+                <span>SUGGESTED: ${suggestedHours} h/day</span>
+            </div>
+
+            <div style="
+                font-size:11px;
+                line-height:1.45;
+                font-weight:400;
+                color:#725d38;
+            ">
+                Please enter how many hours per day you usually spend in this area.
+                This helps us assess exposure more accurately and provide more relevant insights and reports.
+            </div>
+        `;
+        } else {
+            hoursSuggestion.style.setProperty("display", "none", "important");
+            hoursSuggestion.innerHTML = "";
+        }
+    }
+
+    // ==================================================
+    // OCCUPANT HEIGHT SUGGESTION
+    // ==================================================
+
+    const occupantHeightSuggestion =
+        document.getElementById("lifestyleAreaOccupantHeightSuggestion");
+    if (
+        occupantHeightSuggestion &&
+        occupantHeightInput?.value.trim() === "" &&
+        suggestedOccupantHeightM !== null &&
+        suggestedOccupantHeightM !== undefined
+    ) {
+
+        const suggestedDisplayHeight =
+            isFeet
+                ? (suggestedOccupantHeightM * 3.280839895).toFixed(2)
+                : suggestedOccupantHeightM.toFixed(2);
+
+        occupantHeightSuggestion.style.setProperty(
+            "display",
+            "block",
+            "important"
+        );
+
+        occupantHeightSuggestion.innerHTML = `
+        <div style="
+            margin-bottom:5px;
+            color:#8a5b12;
+            font-size:11px;
+            font-weight:700;
+            letter-spacing:0.25px;
+        ">
+            SUGGESTED: ${suggestedDisplayHeight} ${isFeet ? "ft" : "m"}
+        </div>
+
+        <div style="
+            font-size:11px;
+            line-height:1.45;
+            font-weight:400;
+            color:#725d38;
+        ">
+            Suggested reference height for this activity.
+            Adjust it to match the occupant's actual position.
+        </div>
+    `;
+
+    } else if (occupantHeightSuggestion) {
+
+        occupantHeightSuggestion.style.setProperty(
+            "display",
+            "none",
+            "important"
+        );
+
+        occupantHeightSuggestion.innerHTML = "";
+    }
 
     // ==================================================
     // TIME SPENT â€” MOUSE WHEEL
@@ -6410,11 +7130,7 @@ function showLifestyleAreaPopup(
         line-height:1.35;
     "
 >
-    <span aria-hidden="true">⚠</span>
-    <span>
-        Measurement zone extends beyond the room.
-        Only the area inside the room counts toward room coverage and analysis.
-    </span>
+
 </div>
             </div>
             `
@@ -7598,6 +8314,26 @@ function showLifestyleAreaPopup(
                 event?.preventDefault();
                 event?.stopPropagation();
 
+                if (isNewZone) {
+
+                    const rawHours =
+                        hoursInput?.value?.trim() ?? "";
+
+                    const enteredHours =
+                        Number(rawHours);
+
+                    if (
+                        rawHours === "" ||
+                        !Number.isFinite(enteredHours) ||
+                        enteredHours < 0 ||
+                        enteredHours > 24
+                    ) {
+                        alert(
+                            "Please enter Time Spent to create this Lifestyle Area."
+                        );
+                        return;
+                    }
+                }
 
                 const value =
                     Number(
@@ -7637,6 +8373,64 @@ function showLifestyleAreaPopup(
                     }
                 }
 
+                // ==================================================
+                // SAVE OCCUPANT REFERENCE HEIGHT
+                // Canonical storage unit: meters.
+                // ==================================================
+
+                const rawOccupantHeight =
+                    occupantHeightInput?.value.trim() ?? "";
+
+                if (rawOccupantHeight === "") {
+
+                    zone.occupantHeightM = null;
+
+                } else {
+
+                    const enteredOccupantHeight =
+                        Number(rawOccupantHeight);
+
+                    const occupantHeightInMeters =
+                        isFeet
+                            ? enteredOccupantHeight / 3.280839895
+                            : enteredOccupantHeight;
+
+                    if (
+                        !Number.isFinite(enteredOccupantHeight) ||
+                        occupantHeightInMeters < 0 ||
+                        occupantHeightInMeters > 3
+                    ) {
+                        setHomeFieldError(
+                            occupantHeightInput,
+                            isFeet
+                                ? "Enter a height between 0 and 9.84 ft."
+                                : "Enter a height between 0 and 3 m."
+                        );
+
+                        const heightError =
+                            occupantHeightInput?.parentElement?.querySelector(
+                                ".home-profile-field-error"
+                            );
+
+                        if (heightError) {
+                            heightError.style.fontSize = "11px";
+                            heightError.style.color = "#b06a6a";
+                            heightError.style.marginTop = "6px";
+                            heightError.style.lineHeight = "1.35";
+                        }
+
+                        occupantHeightInput?.focus();
+                        return;
+                    }
+
+                    setHomeFieldError(
+                        occupantHeightInput,
+                        ""
+                    );
+
+                    zone.occupantHeightM =
+                        occupantHeightInMeters;
+                }
 
                 // Save the edited physical dimensions in meters.
                 const fw = Number(
@@ -8268,12 +9062,107 @@ function showHomeIndoorSourcePopup(
             "homeIndoorSourceState"
         );
 
+    // ==================================================
+    // WIFI-SPECIFIC DEVICE INFORMATION
+    // ==================================================
+
+    const wifiEmissionInfo =
+        document.getElementById(
+            "homeWifiEmissionInfo"
+        );
+
+    const wifiManufacturer =
+        document.getElementById(
+            "homeWifiManufacturer"
+        );
+
+    const wifiModel =
+        document.getElementById(
+            "homeWifiModel"
+        );
+
+    const isWifiRouter =
+        window.AppMode?.current === "home" &&
+        source.type === OBJECT_TYPES.WIFI_ROUTER;
+
+    if (wifiEmissionInfo) {
+        wifiEmissionInfo.style.display =
+            isWifiRouter ? "block" : "none";
+    }
+
+    // WIFI STATE GUIDE VISIBILITY
+
+    stateContainer
+        ?.querySelectorAll(".wifi-state-guide")
+        .forEach(element => {
+            element.style.display =
+                isWifiRouter ? "block" : "none";
+        });
+
+    if (isWifiRouter) {
+        const deviceInfo =
+            source.deviceInfo || {};
+
+        if (wifiManufacturer) {
+            wifiManufacturer.value =
+                deviceInfo.manufacturer || "";
+        }
+
+        if (wifiModel) {
+            wifiModel.value =
+                deviceInfo.model || "";
+        }
+    }
 
     const floorElement =
         document.getElementById(
             "homeIndoorSourceFloor"
         );
 
+    const sourceHeightElement =
+        document.getElementById(
+            "homeIndoorSourceHeight"
+        );
+
+    const sourceHeightSuggestion =
+        document.getElementById(
+            "homeIndoorSourceHeightSuggestion"
+        );
+
+    const updateSourceHeightSuggestion = () => {
+        const value = Number(
+            sourceHeightElement?.value
+        );
+
+        const hasHeight =
+            sourceHeightElement?.value.trim() !== "" &&
+            Number.isFinite(value) &&
+            value > 0;
+
+        if (sourceHeightSuggestion) {
+            sourceHeightSuggestion.style.display =
+                hasHeight ? "none" : "block";
+        }
+    };
+
+    if (
+        sourceHeightElement &&
+        !sourceHeightElement._suggestionHandlerAttached
+    ) {
+        sourceHeightElement.addEventListener(
+            "input",
+            updateSourceHeightSuggestion
+        );
+
+        sourceHeightElement._suggestionHandlerAttached = true;
+    }
+
+    updateSourceHeightSuggestion();
+
+    const sourceHeightUnitElement =
+        document.getElementById(
+            "homeIndoorSourceHeightUnit"
+        );
 
     const lifestyleContainer =
         document.getElementById(
@@ -8644,6 +9533,35 @@ function showHomeIndoorSourcePopup(
             );
     }
 
+    // ==================================================
+    // SOURCE HEIGHT
+    // ==================================================
+
+    const projectUnits =
+        typeof getProjectUnits === "function"
+            ? getProjectUnits()
+            : null;
+
+    const isFeet =
+        projectUnits === "ft";
+
+    if (sourceHeightUnitElement) {
+        sourceHeightUnitElement.textContent =
+            isFeet ? "ft" : "m";
+    }
+
+    if (sourceHeightElement) {
+
+        const storedHeightM =
+            Number(source.sourceHeightM);
+
+        sourceHeightElement.value =
+            source.sourceHeightM == null
+                ? ""
+                : isFeet
+                    ? (storedHeightM * 3.280839895).toFixed(2)
+                    : storedHeightM.toFixed(2);
+    }
 
     // ==================================================
     // FLOOR
@@ -9126,10 +10044,7 @@ function showHomeIndoorSourcePopup(
         28;
 
 
-    let top =
-        rect.top +
-        p.y -
-        90;
+    let top = 16;
 
 
     if (
@@ -9215,6 +10130,37 @@ function showHomeIndoorSourcePopup(
                 event?.preventDefault();
                 event?.stopPropagation();
 
+                const rawSourceHeight =
+                    sourceHeightElement?.value.trim() ?? "";
+
+                if (rawSourceHeight === "") {
+
+                    source.sourceHeightM = null;
+
+                } else {
+
+                    const enteredHeight =
+                        Number(rawSourceHeight);
+
+                    if (
+                        !Number.isFinite(enteredHeight) ||
+                        enteredHeight < 0
+                    ) {
+                        alert("Please enter a valid Source Height (0 or greater).");
+                        sourceHeightElement?.focus();
+                        return;
+                    }
+
+                    const currentUnits =
+                        typeof getProjectUnits === "function"
+                            ? getProjectUnits()
+                            : null;
+
+                    source.sourceHeightM =
+                        currentUnits === "ft"
+                            ? enteredHeight / 3.280839895
+                            : enteredHeight;
+                }
 
                 const selectedState =
                     stateContainer
@@ -9228,6 +10174,22 @@ function showHomeIndoorSourcePopup(
                 source.state =
                     selectedState;
 
+                // ==================================================
+                // WIFI DEVICE INFORMATION
+                // ==================================================
+
+                if (isWifiRouter) {
+
+                    source.deviceInfo = {
+                        ...(source.deviceInfo || {}),
+
+                        manufacturer:
+                            wifiManufacturer?.value.trim() || null,
+
+                        model:
+                            wifiModel?.value.trim() || null
+                    };
+                }
 
                 popup.style.display =
                     "none";
@@ -10918,6 +11880,8 @@ function closeLifestyleSizeSelector() {
         }
     });
 })();
+
+
 function confirmLifestyleSizeSelector() {
     if (window.AppMode?.current !== "home") return;
 
@@ -11128,10 +12092,7 @@ function updateLifestyleAreaBoundaryWarning(zone, floor) {
     const warning = document.getElementById("lifestyleAreaBoundaryWarning");
     if (!warning) return;
 
-    const result = isLifestyleMeasurementZoneInsideRoom(zone, floor);
-
-    // Unknown geometry should not show a potentially false warning.
-    warning.style.display = result === false ? "flex" : "none";
+    warning.style.display = "none";
 }
 
 window.showLifestyleAreaPopup =

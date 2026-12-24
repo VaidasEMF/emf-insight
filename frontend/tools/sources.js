@@ -679,6 +679,14 @@ function showIndoorDistancePopup(
     options = {}
 ) {
 
+
+    // Home Wellness uses homeIndoorSourcePopup.
+    // Prevent the legacy Indoor Distance popup from opening.
+    if (window.AppMode?.current === "home") {
+        closeIndoorDistancePopup();
+        return;
+    }
+
     const viewOnly =
         options.viewOnly === true;
 

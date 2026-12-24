@@ -7150,6 +7150,36 @@ function updateHomeSidebarStatus() {
     const sourceCount =
         floor.sources?.length || 0;
 
+    const project = window.AppState?.project;
+
+    const indoorSourceCount = Array.isArray(project?.floors)
+        ? project.floors.reduce(
+            (total, item) =>
+                total + (Array.isArray(item?.sources) ? item.sources.length : 0),
+            0
+        )
+        : 0;
+
+    const outdoorSourceCount = Array.isArray(project?.outdoorSources)
+        ? project.outdoorSources.length
+        : 0;
+
+    const indoorCountElement = document.getElementById(
+        "homeIndoorSourceCount"
+    );
+
+    const outdoorCountElement = document.getElementById(
+        "homeOutdoorSourceCount"
+    );
+
+    if (indoorCountElement) {
+        indoorCountElement.textContent = indoorSourceCount;
+    }
+
+    if (outdoorCountElement) {
+        outdoorCountElement.textContent = outdoorSourceCount;
+    }
+
     // ==================================================
     // LAYOUT
     // ==================================================
@@ -7835,6 +7865,14 @@ window.loadHomeWorkflowSelectionPricing = async function () {
         "#homeWorkflowGuidedMeasurementPrice"
     );
 
+    const guidedInsightsPriceElement = document.getElementById(
+        "homePropertyInsightsGuidedMonthlyPrice"
+    );
+
+    const guidedInsightsPaymentMessage = document.getElementById(
+        "homePropertyInsightsGuidedPaymentMessage"
+    );
+
     const simpleSidebarPriceElement =
         document.getElementById("homeBtnSimpleReport")
             ?.querySelector("#homeWorkflowSimpleReportPrice");
@@ -7882,6 +7920,7 @@ window.loadHomeWorkflowSelectionPricing = async function () {
         const simpleProduct = products?.HOME_SIMPLE_REPORT;
         const guidedProduct = products?.HOME_MEASURE_MONTHLY;
 
+
         const formatPrice = product => {
 
             if (
@@ -7899,6 +7938,28 @@ window.loadHomeWorkflowSelectionPricing = async function () {
                 maximumFractionDigits: 2
             }).format(Number(product.price));
         };
+
+        window.homeMeasureMonthlyPricing = {
+            available: guidedProduct?.available === true,
+            price: Number(guidedProduct?.price),
+            currency
+        };
+
+        window.homeMeasureMonthlyFormattedPrice =
+            formatPrice(guidedProduct);
+
+        if (guidedInsightsPriceElement) {
+            guidedInsightsPriceElement.textContent =
+                `${formatPrice(guidedProduct)} / month`;
+        }
+
+        if (guidedInsightsPaymentMessage) {
+            guidedInsightsPaymentMessage.textContent =
+                guidedProduct?.available &&
+                    Number.isFinite(Number(guidedProduct.price))
+                    ? `Your monthly subscription is active at ${formatPrice(guidedProduct)}. No additional payment is required for the current period.`
+                    : "Your subscription is active. Payment amount is currently unavailable.";
+        }
 
         if (simplePriceElement) {
             simplePriceElement.textContent =

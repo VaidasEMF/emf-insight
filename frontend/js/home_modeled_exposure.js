@@ -258,7 +258,6 @@
         };
     }
 
-
     function calculateVerticalDistance(source, zone, sourceFloor, zoneFloor) {
         if (!source || !zone || !sourceFloor || !zoneFloor) {
             return {
@@ -267,8 +266,8 @@
             };
         }
 
-        const sourceElevation = Number(sourceFloor.elevation_m);
-        const zoneElevation = Number(zoneFloor.elevation_m);
+        const sourceElevation = Number(sourceFloor.elevationM);
+        const zoneElevation = Number(zoneFloor.elevationM);
 
         if (
             !Number.isFinite(sourceElevation) ||
@@ -279,16 +278,17 @@
                 reason: "floor_elevation_unavailable"
             };
         }
-        const sourceHeight = Number(source.z);
-        const zoneHeight = Number(zone.z);
+
+        const sourceHeight = Number(source.source?.sourceHeightM);
+        const occupantHeight = Number(zone.source?.occupantHeightM);
 
         if (
-            source.z === null ||
-            source.z === undefined ||
-            zone.z === null ||
-            zone.z === undefined ||
+            source.source?.sourceHeightM === null ||
+            source.source?.sourceHeightM === undefined ||
+            zone.source?.occupantHeightM === null ||
+            zone.source?.occupantHeightM === undefined ||
             !Number.isFinite(sourceHeight) ||
-            !Number.isFinite(zoneHeight)
+            !Number.isFinite(occupantHeight)
         ) {
             return {
                 available: false,
@@ -298,15 +298,18 @@
             };
         }
 
-        const sourceAbsoluteZ = sourceElevation + sourceHeight;
-        const zoneAbsoluteZ = zoneElevation + zoneHeight;
+        const sourceAbsoluteZ =
+            sourceElevation + sourceHeight;
+
+        const occupantAbsoluteZ =
+            zoneElevation + occupantHeight;
 
         return {
             available: true,
             verticalDistanceM:
-                sourceAbsoluteZ - zoneAbsoluteZ,
+                sourceAbsoluteZ - occupantAbsoluteZ,
             sourceAbsoluteZM: sourceAbsoluteZ,
-            zoneAbsoluteZM: zoneAbsoluteZ,
+            occupantAbsoluteZM: occupantAbsoluteZ,
             distanceBasis: "floor_elevation_plus_object_height",
             spatialConfidence: "geometry_based"
         };
@@ -375,6 +378,165 @@
         };
     }
 
+    function getWifiEmissionReadiness(source) {
+        const profile = source?.source?.emissionProfile;
+
+        if (profile?.methodologyVersion !== "1.0") {
+            return {
+                ready: false,
+                status: "methodology_profile_unavailable",
+                reason: "wifi_emission_profile_unavailable"
+            };
+        }
+
+        const radioConfig = profile.radioConfiguration;
+        const radios = radioConfig?.radios;
+        const components = profile.components;
+
+        if (
+            radioConfig?.inventoryStatus !== "documented" ||
+            !Array.isArray(radios) ||
+            radios.length === 0
+        ) {
+            return {
+                ready: false,
+                status: "radio_inventory_unavailable",
+                reason: "wifi_radio_inventory_unavailable"
+            };
+        }
+
+        const radioIds = new Set(
+            radios
+                .map(radio => radio?.id)
+                .filter(Boolean)
+        );
+
+        if (radioIds.size !== radios.length) {
+            return {
+                ready: false,
+                status: "radio_inventory_invalid",
+                reason: "wifi_radio_ids_missing_or_duplicate"
+            };
+        }
+
+        if (!Array.isArray(components) || components.length === 0) {
+            return {
+                ready: false,
+                status: "emission_components_unavailable",
+                reason: "wifi_emission_components_unavailable"
+            };
+        }
+
+        const invalidComponents = components.filter(component =>
+            !component?.id ||
+            !component?.radioId ||
+            !radioIds.has(component.radioId) ||
+            component.category !== "rf"
+        );
+
+        if (invalidComponents.length > 0) {
+            return {
+                ready: false,
+                status: "emission_components_invalid",
+                reason: "wifi_emission_component_linkage_invalid"
+            };
+        }
+
+        const undocumentedComponents = components.filter(component =>
+            !component.evidence ||
+            component.evidence.source === "not_available" ||
+            !component.evidence.reference
+        );
+
+        if (undocumentedComponents.length > 0) {
+            return {
+                ready: false,
+                status: "emission_evidence_incomplete",
+                reason: "wifi_emission_evidence_incomplete"
+            };
+        }
+
+        // Validate essential RF emission parameters.
+
+        const incompleteTechnicalProfiles = components.filter(component => {
+            const bands = component.frequencyBandsMHz;
+            const power = component.transmitPowerDbm;
+            const operating = component.operatingProfile;
+
+            const validFrequencyBands =
+                Array.isArray(bands) &&
+                bands.length > 0 &&
+                bands.every(value =>
+                    Number.isFinite(value) && value > 0
+                );
+
+            const validTransmitPower =
+                Number.isFinite(power);
+
+            const validOperatingProfile =
+                operating &&
+                Number.isFinite(operating.dutyCycle) &&
+                operating.dutyCycle >= 0 &&
+                operating.dutyCycle <= 1;
+
+            return (
+                !validFrequencyBands ||
+                !validTransmitPower ||
+                !validOperatingProfile
+            );
+        });
+
+        if (incompleteTechnicalProfiles.length > 0) {
+            return {
+                ready: false,
+                status: "rf_technical_parameters_incomplete",
+                reason: "wifi_rf_technical_parameters_missing"
+            };
+        }
+
+        // Validate antenna characteristics for each RF component.
+
+        const incompleteAntennaProfiles = components.filter(component => {
+            const radio = radios.find(
+                item => item.id === component.radioId
+            );
+
+            const antenna = radio?.antennaConfiguration;
+
+            const validGain =
+                Number.isFinite(antenna?.gainDbi);
+
+            const validRadiationPattern =
+                antenna?.radiationPattern !== null &&
+                antenna?.radiationPattern !== undefined;
+
+            const validOrientation =
+                typeof antenna?.orientation === "string" &&
+                antenna.orientation !== "unknown";
+
+            return (
+                !validGain ||
+                !validRadiationPattern ||
+                !validOrientation
+            );
+        });
+
+        if (incompleteAntennaProfiles.length > 0) {
+            return {
+                ready: false,
+                status: "rf_antenna_parameters_incomplete",
+                reason: "wifi_rf_antenna_parameters_missing"
+            };
+        }
+
+        return {
+            ready: false,
+            status: "rf_model_not_implemented",
+            reason: "wifi_rf_calculation_not_implemented"
+        };
+    }
+
+
     function calculateSourceExposureContribution(
         source,
         relationship,
@@ -405,6 +567,40 @@
                 state: "OFF",
                 contribution: 0,
                 reason: "source_inactive"
+            };
+        }
+
+        // ==================================================
+        // HOME WELLNESS — SOURCE-SPECIFIC WIFI METHODOLOGY
+        // ==================================================
+
+        const emissionProfile = source.source?.emissionProfile;
+
+        if (source.type === "wifi_router") {
+            const readiness = getWifiEmissionReadiness(source);
+
+            return {
+                available: false,
+                state: operating.state,
+                contribution: null,
+
+                emissionStatus:
+                    emissionProfile?.lifecycle?.currentStatus ||
+                    "source_uncharacterized",
+
+                emissionReadinessStatus:
+                    readiness.status || "unknown",
+
+                modelStatus:
+                    emissionProfile?.modelStatus ||
+                    "uncharacterized",
+
+                reason: readiness.reason,
+
+                calculationBasis: "none",
+
+                methodologyVersion:
+                    emissionProfile?.methodologyVersion || null
             };
         }
 
@@ -569,6 +765,20 @@
                     operating: source.operating,
                     sourceProfile: source.sourceProfile,
                     exposureContribution,
+
+                    exposureStatus: !exposureContribution.available
+                        ? "not_calculated"
+                        : exposureContribution.reason === "source_inactive"
+                            ? "inactive"
+                            : "calculated",
+
+                    emissionStatus: exposureContribution.emissionStatus || null,
+
+                    emissionModelStatus: exposureContribution.modelStatus || null,
+
+                    emissionMethodologyVersion:
+                        exposureContribution.methodologyVersion || null,
+
                     zoneId: zone.id,
                     zoneType: zone.type,
                     zoneFloorIndex: zone.floorIndex,
@@ -594,7 +804,59 @@
 
                 unavailableRelationships: relationships.filter(
                     item => !item.available
-                ).length
+                ).length,
+
+                calculatedExposureRelationships: relationships.filter(
+                    item => item.exposureStatus === "calculated"
+                ).length,
+
+                inactiveSourceRelationships: relationships.filter(
+                    item => item.exposureStatus === "inactive"
+                ).length,
+
+                notCalculatedExposureRelationships: relationships.filter(
+                    item => item.exposureStatus === "not_calculated"
+                ).length,
+
+                emissionLifecycleSummary: {
+                    sourceUncharacterized: relationships.filter(
+                        item => item.emissionStatus === "source_uncharacterized"
+                    ).length,
+
+                    sourceDocumented: relationships.filter(
+                        item => item.emissionStatus === "source_documented"
+                    ).length,
+
+                    calculationReady: relationships.filter(
+                        item => item.emissionStatus === "calculation_ready"
+                    ).length,
+
+                    modelCalculated: relationships.filter(
+                        item => item.emissionStatus === "model_calculated"
+                    ).length,
+
+                    independentlyValidated: relationships.filter(
+                        item => item.emissionStatus === "independently_validated"
+                    ).length
+                },
+
+                emissionModelSummary: {
+                    uncharacterized: relationships.filter(
+                        item => item.emissionModelStatus === "uncharacterized"
+                    ).length,
+
+                    notImplemented: relationships.filter(
+                        item => item.emissionModelStatus === "not_implemented"
+                    ).length,
+
+                    implemented: relationships.filter(
+                        item => item.emissionModelStatus === "implemented"
+                    ).length,
+
+                    validated: relationships.filter(
+                        item => item.emissionModelStatus === "validated"
+                    ).length
+                }
             },
 
             relationships

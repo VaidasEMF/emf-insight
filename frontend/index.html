@@ -4009,7 +4009,7 @@
 
     .sectionBlock {
 
-      margin-top: 16px;
+      margin-top: 8px;
     }
 
     .mutedLabel {
@@ -7075,6 +7075,89 @@
 
       padding: 4px 8px;
 
+      font-size: 12px;
+    }
+
+    /* HOME WELLNESS – ENVIRONMENT SOURCE GROUPS */
+
+    .environment-source-group {
+      box-sizing: border-box;
+      padding: 11px 10px 12px;
+      margin-bottom: 10px;
+      border: 1px solid;
+      border-radius: 14px;
+    }
+
+    .environment-indoor {
+      background: #f3f7fc;
+      border-color: #e1eaf5;
+    }
+
+    .environment-outdoor {
+      background: #f3f8f4;
+      border-color: #e0ebe2;
+    }
+
+    .environment-source-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+      min-height: 22px;
+    }
+
+    .environment-source-header strong {
+      font-size: 13px;
+      font-weight: 650;
+      color: #26364a;
+    }
+
+    .environment-indoor .environment-source-icon {
+      color: #527da9;
+    }
+
+    .environment-outdoor .environment-source-icon {
+      color: #57866a;
+    }
+
+    .environment-source-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .environment-source-count {
+      margin-left: auto;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: rgba(100, 116, 139, 0.10);
+      color: #718096;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .environment-source-group .source-grid {
+      gap: 1px 3px;
+      margin-top: 2px;
+    }
+
+    .environment-source-group .source-grid .secondary-btn {
+      min-height: 31px;
+      height: 31px;
+      padding: 2px 5px;
+      line-height: 1.1;
+    }
+
+    .environment-source-group .source-grid .secondary-btn {
+      min-height: 34px;
+      height: 34px;
+      padding: 2px 4px;
+      line-height: 1.15;
       font-size: 12px;
     }
 
@@ -18397,7 +18480,7 @@
    ========================================================= */
 
     #homeProfessionalAssessment {
-      margin-top: 14px;
+      margin-top: 6px;
       padding: 12px;
       border: 1px solid #dbe3ef;
       border-radius: 12px;
@@ -32117,6 +32200,16 @@
       box-sizing: border-box;
     }
 
+    /* SIMPLE REPORT — REMOVE EMPTY RIGHT COLUMN */
+
+    .canvas-area.home-guided-layout.home-simple-report-mode {
+      grid-template-columns: 52px minmax(0, 1fr) !important;
+    }
+
+    .canvas-area.home-guided-layout.home-simple-report-mode #homeGuidedRightPanel {
+      display: none !important;
+    }
+
     .canvas-area.historical-read-only #canvasNavigation,
     .canvas-area.historical-read-only #canvasWrap,
     body:has(.canvas-area.historical-read-only) #panel {
@@ -32150,6 +32243,77 @@
 
     .canvas-area.home-deeper-report-mode #homeDeeperUnderstandingAccess {
       display: none !important;
+    }
+
+    /* PROPERTY INSIGHTS — FULL MAIN WORKSPACE */
+
+    .canvas-area.home-property-insights-mode {
+      grid-template-columns: 52px minmax(0, 1fr) !important;
+    }
+
+    .canvas-area.home-property-insights-mode #canvasWrap {
+      display: block !important;
+      grid-column: 2;
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+    }
+
+    .canvas-area.home-property-insights-mode #homeGuidedRightPanel {
+      display: none !important;
+    }
+
+
+    /* SIMPLE REPORT — USE FULL MAIN WORKSPACE */
+
+    .canvas-area.home-simple-report-mode {
+      grid-template-columns: 52px minmax(0, 1fr) !important;
+    }
+
+    .canvas-area.home-simple-report-mode #canvasWrap {
+      grid-column: 2;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .canvas-area.home-simple-report-mode #homeGuidedRightPanel {
+      display: none !important;
+    }
+
+    /* HOME WELLNESS — PROPERTY INSIGHTS MOBILE */
+
+    @media (max-width: 1000px) {
+
+      .canvas-area.home-property-insights-mode {
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+      }
+
+      .canvas-area.home-property-insights-mode #canvasNavigation {
+        display: none !important;
+      }
+
+      .canvas-area.home-property-insights-mode #canvasWrap {
+        grid-column: 1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 100% !important;
+        overflow-x: hidden !important;
+      }
+
+      .canvas-area.home-property-insights-mode #homePropertyInsightsWorkspace>#homePropertyInsightsPageContent>.home-measurements-placeholder>div {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+
+      #homePropertyInsightsWorkspace [style*="grid-template-columns: minmax(0px, 1.15fr)"] {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+
     }
 
     /* LEFT / RIGHT PANELS */
@@ -36212,6 +36376,241 @@
       font-size: 17px;
       color: #94a3b8;
     }
+
+    /* =========================================
+   HOME WELLNESS – PROJECT SIDEBAR
+   FINAL COMPACT LAYOUT
+========================================= */
+
+    /* Main Project container */
+    .group.sidebar-section.home-only {
+      box-sizing: border-box;
+      margin: 0 0 6px !important;
+      padding: 4px !important;
+    }
+
+    /* Plan and Scale cards */
+    #homePlanActions,
+    #homeScaleActions {
+      box-sizing: border-box;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #homePlanActions .sidebar-section-header,
+    #homeScaleActions .sidebar-section-header {
+      margin: 0 0 6px !important;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    /* Remove empty Plan container spacing */
+    .group.sidebar-section.home-only:has(#homePlanActions[style*="display: none"]) {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      margin-bottom: 4px !important;
+    }
+
+    /* Set Scale card */
+    #homeScaleActions {
+      margin: 0 0 6px !important;
+    }
+
+    #homeScaleActions .workflow-action-btn {
+      min-height: 46px;
+      height: auto;
+      margin: 0;
+      padding: 5px 7px;
+      gap: 7px;
+    }
+
+    /* Lifestyle Areas */
+    .home-only.sectionBlock {
+      box-sizing: border-box;
+      margin: 0 !important;
+      padding: 0 4px !important;
+    }
+
+    .home-only.sectionBlock>.sidebar-section {
+      margin: 0 0 5px !important;
+      padding: 0 !important;
+    }
+
+    /* HOME WELLNESS – SECTION TITLES */
+
+    .home-only.sectionBlock .sidebar-title,
+    #homeSourcesSection~.sidebar-section .sidebar-title,
+    .sidebar-section.home-only .sidebar-title {
+      margin: 0 0 4px !important;
+      font-size: 13px !important;
+      line-height: 1.25 !important;
+      font-weight: 650 !important;
+      letter-spacing: 0;
+      color: #26364a;
+    }
+
+    .home-only.sectionBlock {
+      padding: 5px 4px 3px !important;
+    }
+
+    .home-only.sectionBlock .sidebar-subtitle {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* Lifestyle buttons */
+    .home-only.sectionBlock .lifestyle-grid {
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .home-only.sectionBlock>.sidebar-section {
+      margin-bottom: 4px !important;
+    }
+
+    .home-only.sectionBlock .lifestyle-grid .secondary-btn {
+      min-height: 46px;
+      height: 46px;
+      padding: 4px 6px;
+      border-radius: 11px;
+      font-size: 12px;
+    }
+
+    /* Discover Your Environment */
+    #homeSourcesSection {
+      margin: 4px 0 0 !important;
+      padding: 0 4px !important;
+    }
+
+    #homeSourcesSection .sidebar-title {
+      margin-bottom: 4px !important;
+    }
+
+    #homeSourcesSection .sidebar-subtitle {
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* Indoor and Outdoor source cards */
+    #homeSourcesSection .environment-source-group {
+      box-sizing: border-box;
+      margin: 5px 0 !important;
+      padding: 9px !important;
+      border-radius: 12px;
+    }
+
+    #homeSourcesSection .environment-source-header {
+      gap: 6px;
+      min-height: 20px;
+      margin-bottom: 5px;
+    }
+
+    #homeSourcesSection .environment-source-header strong {
+      font-size: 12px;
+    }
+
+    #homeSourcesSection .source-grid {
+      gap: 4px !important;
+      margin-top: 3px !important;
+    }
+
+    #homeSourcesSection .source-grid .secondary-btn {
+      min-height: 32px;
+      height: 32px;
+      padding: 3px 5px;
+      font-size: 11px;
+      line-height: 1.15;
+      border-radius: 9px;
+    }
+
+    .home-only.sectionBlock {
+      margin-top: 0 !important;
+      margin-bottom: 2px !important;
+    }
+
+    .home-only.sectionBlock>.sidebar-section {
+      margin: 0 0 3px !important;
+      padding: 0 !important;
+    }
+
+    .home-only.sectionBlock .lifestyle-grid {
+      margin-top: 5px !important;
+      margin-bottom: 5px !important;
+      gap: 5px !important;
+    }
+
+    #homeSourcesSection {
+      margin-top: 2px !important;
+      margin-bottom: 0 !important;
+    }
+
+    /* HOME WELLNESS – PROJECT HEADER SPACING */
+
+    #homeProjectActions>.sidebar-section-header.business-only {
+      display: block !important;
+      margin: 0 0 4px !important;
+      padding: 0 0 2px !important;
+      line-height: 1.2 !important;
+    }
+
+    #homeProjectActions {
+      margin-top: 0 !important;
+      margin-bottom: 2px !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+
+    #homeCurrentPropertyProjects {
+      margin-bottom: 0 !important;
+    }
+
+
+    /* ENVIRONMENT – UNIFIED PARENT CARD */
+
+    .environment-section-card {
+      display: block !important;
+      box-sizing: border-box;
+      margin: 6px 0 5px !important;
+      padding: 10px !important;
+      border: 1px solid #dce5ed !important;
+      border-radius: 13px !important;
+      background: #f8fafc !important;
+    }
+
+    .environment-section-heading {
+      margin: 0 0 9px !important;
+      padding: 0 !important;
+    }
+
+    .environment-section-card .environment-section-heading .sidebar-title {
+      margin: 0 0 4px !important;
+      font-size: 13px !important;
+      line-height: 1.25 !important;
+      font-weight: 650 !important;
+      color: #26364a !important;
+    }
+
+    .environment-section-card .environment-section-heading .sidebar-subtitle {
+      margin: 0 !important;
+      font-size: 12px !important;
+      line-height: 1.4 !important;
+      color: #64748b !important;
+    }
+
+    .environment-section-card #homeSourcesSection {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+    }
+
+    .environment-section-card .environment-source-group {
+      margin: 0 0 7px !important;
+    }
+
+    .environment-section-card .environment-outdoor {
+      margin-bottom: 0 !important;
+    }
   </style>
 
   <div id="paErrorModal">
@@ -37274,8 +37673,15 @@
               </div>
             </button>
 
+          </div>
 
-            <button id="homeBtnScale" class="workflow-action-btn" type="button" style="display:none;">
+          <div id="homeScaleActions" class="home-only sidebar-section" style="display:none;">
+
+            <div class="sidebar-section-header">
+              Set Scale
+            </div>
+
+            <button id="homeBtnScale" class="workflow-action-btn" type="button">
               <div class="workflow-action-icon">📏</div>
 
               <div>
@@ -37284,7 +37690,7 @@
                 </div>
 
                 <div class="workflow-action-subtitle">
-                  Calibrate the floor plan scale
+                  Calibrate the floor plan scale.
                 </div>
               </div>
             </button>
@@ -37327,158 +37733,71 @@
             </div>
 
 
-            <!-- ===================== -->
-            <!-- 🔥 EMF SOURCES -->
-            <!-- ===================== -->
-
-            <div class="sidebar-section">
-
-
-              <div class="sidebar-title">
-                DISCOVER YOUR ENVIRONMENT
-              </div>
-              <div class="sidebar-subtitle">
-                Add the sources you know about or want to explore.
-              </div>
-
-              <div id="sourceStatus" class="workflow-status">
-
-                No sources added
-
-              </div>
-
-            </div>
-
-
-            <!-- ===================== -->
-            <!-- 🔥 INDOOR SOURCES -->
-            <!-- ===================== -->
-
-            <div id="homeSourcesSection" class="workflow-locked">
-
-              <div class="sidebar-section-header">
-
-                📡 Indoor Sources
-
-              </div>
-
-
-
-              <div class="source-grid">
-
-                <button id="btnWifiRouter" class="secondary-btn" onclick="startObjectPlacement('wifi_router')">
-
-                  📶 WiFi
-
-                </button>
-
-                <button id="btnBluetooth" class="secondary-btn" onclick="startObjectPlacement('bluetooth')">
-
-                  🎧 Bluetooth
-
-                </button>
-
-                <button id="btnSmartMeter" class="secondary-btn" onclick="startObjectPlacement('smart_meter')">
-
-                  📡 Smart Meter
-
-                </button>
-
-                <button id="btnElectricalPanel" class="secondary-btn"
-                  onclick="startObjectPlacement('electrical_panel')">
-
-                  ⚡ Panel
-
-                </button>
-
-              </div>
-
-            </div>
-
-
-            <!-- ===================== -->
-            <!-- 🔥 OUTDOOR SOURCES -->
-            <!-- ===================== -->
-
-            <div class="home-only sidebar-section">
-
-              <div class="sidebar-collapse-header" onclick="toggleSidebarSection('outdoorSources')">
-
-                <span>
-                  ⚡ Outdoor Sources
-                </span>
-
-                <span id="outdoorArrow">
-                  ▶
-                </span>
-
-              </div>
-
-              <div class="sidebar-subtitle">
-
-                Nearby infrastructure and outdoor sources around your home.
-
-              </div>
-
-
-              <div id="outdoorSourcesBlock" class="workflow-locked">
-
-
-
-                <!-- 🔥 COLLAPSIBLE CONTENT -->
-
-                <div id="outdoorSources" style="display:none;">
-
-                  <div class="source-grid">
-
-                    <button class="secondary-btn" onclick="startObjectPlacement('mobile_tower')">
-                      📡 Tower
-                    </button>
-
-                    <button class="secondary-btn" onclick="startObjectPlacement('solar_inverter')">
-                      ☀ Solar
-                    </button>
-
-                    <button class="secondary-btn" onclick="startObjectPlacement('ev_charger')">
-                      🔋 EV Charger
-                    </button>
-
-                    <button class="secondary-btn" onclick="startObjectPlacement('heat_pump')">
-                      🌡 Heat Pump
-                    </button>
-
-                    <button class="secondary-btn" onclick="startObjectPlacement('battery_storage')">
-                      🔋 Battery
-                    </button>
-
-                    <button class="secondary-btn" onclick="startObjectPlacement('power_lines')">
-                      ⚡ Power Lines
-                    </button>
-
-                    <button class="secondary-btn" onclick="startObjectPlacement('electrical_substation')">
-
-                      🔌 Substation
-
-                    </button>
-
-                    <button class="secondary-btn" onclick="startObjectPlacement('generator')">
-
-                      ⚙️ Generator
-
-                    </button>
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
           </div>
 
         </div>
+        <!-- ENVIRONMENT SECTION -->
+        <div class="home-only environment-section-card">
 
+          <div class="environment-section-heading">
+            <div class="sidebar-title">
+              DISCOVER YOUR ENVIRONMENT
+            </div>
+
+            <div class="sidebar-subtitle">
+              Add the sources you know about or want to explore.
+            </div>
+          </div>
+
+          <!-- ENVIRONMENT SOURCES -->
+          <div id="homeSourcesSection" class="workflow-locked">
+
+            <div class="environment-source-group environment-indoor">
+
+              <div class="environment-source-header">
+                <span class="environment-source-icon">🏠</span>
+                <strong>Indoor Sources</strong>
+                <span class="environment-source-count" id="homeIndoorSourceCount">0</span>
+              </div>
+
+              <div class="source-grid">
+                <button id="btnWifiRouter" class="secondary-btn" onclick="startObjectPlacement('wifi_router')">📶
+                  WiFi</button>
+                <button id="btnBluetooth" class="secondary-btn" onclick="startObjectPlacement('bluetooth')">🎧
+                  Bluetooth</button>
+                <button id="btnSmartMeter" class="secondary-btn" onclick="startObjectPlacement('smart_meter')">📡 Smart
+                  Meter</button>
+                <button id="btnElectricalPanel" class="secondary-btn"
+                  onclick="startObjectPlacement('electrical_panel')">⚡ Panel</button>
+              </div>
+
+            </div>
+
+            <div class="home-only sidebar-section environment-source-group environment-outdoor">
+
+              <div class="environment-source-header">
+                <span class="environment-source-icon">🌳</span>
+                <strong>Outdoor Sources</strong>
+                <span class="environment-source-count" id="homeOutdoorSourceCount">0</span>
+              </div>
+
+              <div id="outdoorSourcesBlock" class="workflow-locked">
+                <div id="outdoorSources" class="source-grid">
+                  <button class="secondary-btn" onclick="startObjectPlacement('mobile_tower')">📡 Tower</button>
+                  <button class="secondary-btn" onclick="startObjectPlacement('solar_inverter')">☀ Solar</button>
+                  <button class="secondary-btn" onclick="startObjectPlacement('ev_charger')">🔋 EV Charger</button>
+                  <button class="secondary-btn" onclick="startObjectPlacement('heat_pump')">🌡 Heat Pump</button>
+                  <button class="secondary-btn" onclick="startObjectPlacement('battery_storage')">🔋 Battery</button>
+                  <button class="secondary-btn" onclick="startObjectPlacement('power_lines')">⚡ Power Lines</button>
+                  <button class="secondary-btn" onclick="startObjectPlacement('electrical_substation')">🔌
+                    Substation</button>
+                  <button class="secondary-btn" onclick="startObjectPlacement('generator')">⚙️ Generator</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
         <!-- =============================== -->
         <!-- PROFESSIONAL ASSESSMENT NEXT STEP -->
         <!-- =============================== -->
@@ -45735,6 +46054,31 @@ gap:8px;
         ">
                     </div>
 
+                    <style>
+                      @keyframes lifestyleHoursPulse {
+
+                        0%,
+                        100% {
+                          border-color: #cbd5e1;
+                          box-shadow: 0 0 0 0 rgba(217, 164, 65, 0);
+                        }
+
+                        50% {
+                          border-color: #d6a94b;
+                          box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.16);
+                        }
+                      }
+
+                      .lifestyle-hours-attention {
+                        animation: lifestyleHoursPulse 2s ease-in-out infinite;
+                      }
+
+                      @media (prefers-reduced-motion: reduce) {
+                        .lifestyle-hours-attention {
+                          animation: none;
+                        }
+                      }
+                    </style>
 
                     <!-- TIME -->
 
@@ -45771,6 +46115,75 @@ gap:8px;
 
                     </div>
 
+                    <div id="lifestyleAreaHoursSuggestion" style="
+    display:none;
+    margin-top:9px;
+    padding:9px 11px;
+    background:#fff8e8;
+    border:1px solid #ead8aa;
+    border-radius:8px;
+    font-size:11px;
+    line-height:1.5;
+    color:#725d38;
+    box-sizing:border-box;
+">
+                    </div>
+
+                    <!-- OCCUPANT REFERENCE HEIGHT -->
+
+                    <div style="
+    margin-top:16px;
+    font-size:13px;
+    font-weight:600;
+    color:#475569;
+">
+                      Occupant reference height
+                    </div>
+
+                    <div style="
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:6px;
+">
+                      <input id="lifestyleAreaOccupantHeight" type="number" min="0" max="3" step="0.01" p="0.01"
+                        placeholder="e.g. 0.80" style="
+            width:90px;
+            padding:8px 10px;
+            border:1px solid #cbd5e1;
+            border-radius:7px;
+            box-sizing:border-box;
+        ">
+
+                      <span id="lifestyleAreaOccupantHeightUnit" style="
+            font-size:13px;
+            color:#64748b;
+        ">m</span>
+                    </div>
+
+                    <div style="
+    margin-top:7px;
+    font-size:11px;
+    line-height:1.5;
+    color:#64748b;
+">
+                      Height from the floor to the occupant's reference point
+                      during the time spent in this area.
+                    </div>
+
+                    <div id="lifestyleAreaOccupantHeightSuggestion" style="
+    display:none;
+    margin-top:9px;
+    padding:9px 11px;
+    background:#fff8e8;
+    border:1px solid #ead8aa;
+    border-radius:8px;
+    font-size:11px;
+    line-height:1.5;
+    color:#725d38;
+    box-sizing:border-box;
+">
+                    </div>
 
                     <!-- CONTEXTUAL SOURCES -->
 
@@ -45835,9 +46248,6 @@ gap:8px;
                   <!-- ==================================================
      BUSINESS SOURCE POPUP
      ================================================== -->
-
-                  <!--==================================================BUSINESS SOURCE
-                    POPUP==================================================-->
 
                   <div id="businessSourcePopup" class="source-distance-popup" tabindex="0" style="
         display:none;
@@ -47059,256 +47469,57 @@ gap:8px;
 
                   </div>
 
-
-                  <!-- ================================================== -->
-                  <!-- HOME INDOOR SOURCE POPUP -->
-                  <!-- ================================================== -->
-
-                  <div id="homeIndoorSourcePopup" tabindex="-1" style="
-        display:none;
-        position:fixed;
-        width:300px;
-        max-width:calc(100vw - 32px);
-        box-sizing:border-box;
-        z-index:999999;
-        pointer-events:auto;
-        background:#fff;
-        border:1px solid #d9e3ef;
-        border-radius:12px;
-        box-shadow:0 18px 50px rgba(15,23,42,.18);
-        padding:16px;
-    ">
-
-                    <!-- HEADER -->
-
-                    <div id="homeIndoorSourcePopupHeader" style="
-            display:flex;
-            align-items:center;
-            justify-content:space-between;
-            gap:12px;
-            cursor:grab;
-            user-select:none;
-            touch-action:none;
-        ">
-
-                      <div style="
-                font-size:16px;
-                font-weight:700;
-                color:#0f172a;
-            ">
-                        Indoor Source
-                      </div>
-
-                      <button type="button" id="homeIndoorSourcePopupClose" style="
-                width:28px;
-                height:28px;
-                border:0;
-                background:transparent;
-                font-size:20px;
-                line-height:28px;
-                color:#64748b;
-                cursor:pointer;
-                padding:0;
-            ">
-                        ×
-                      </button>
-
-                    </div>
-
-
-                    <!-- SOURCE SUMMARY -->
-
-                    <div id="homeIndoorSourceSummary" style="
-            margin-top:12px;
-        "></div>
-
-
-                    <!-- OPERATING STATE -->
-
-                    <div style="
-            margin-top:14px;
-            font-size:11px;
-            font-weight:700;
-            color:#64748b;
-            text-transform:uppercase;
-            letter-spacing:.04em;
-        ">
-                      Operating state
-                    </div>
-                    <div id="homeIndoorSourceState" style="
-    display:grid;
-    grid-template-columns:repeat(2, minmax(0, 1fr));
-    column-gap:16px;
-    row-gap:12px;
-    margin-top:10px;
-    font-size:12px;
-    color:#334155;
-    align-items:center;
+                  <div id="homeIndoorPopupOutdoorFields" style="
+    display:block;
+    margin-top:12px;
 ">
 
-                      <label style="
-        display:flex;
-        align-items:center;
-        gap:6px;
-        white-space:nowrap;
-        cursor:pointer;
-    ">
-                        <input type="radio" name="homeIndoorSourceState" value="ON">
-                        ON
-                      </label>
-
-                      <label style="
-        display:flex;
-        align-items:center;
-        gap:6px;
-        white-space:nowrap;
-        cursor:pointer;
-    ">
-                        <input type="radio" name="homeIndoorSourceState" value="OFF">
-                        OFF
-                      </label>
-
-                      <label style="
-        display:flex;
-        align-items:center;
-        gap:6px;
-        white-space:nowrap;
-        cursor:pointer;
-    ">
-                        <input type="radio" name="homeIndoorSourceState" value="STANDBY">
-                        STANDBY
-                      </label>
-
-                      <label style="
-        display:flex;
-        align-items:center;
-        gap:6px;
-        white-space:nowrap;
-        cursor:pointer;
-    ">
-                        <input type="radio" name="homeIndoorSourceState" value="INTERMITTENT">
-                        INTERMITTENT
-                      </label>
-
-                      <label style="
-        display:flex;
-        align-items:center;
-        gap:6px;
-        white-space:nowrap;
-        cursor:pointer;
-    ">
-                        <input type="radio" name="homeIndoorSourceState" value="UNKNOWN">
-                        UNKNOWN
-                      </label>
-
-                    </div>
-
-
-                    <!-- FLOOR -->
+                    <!-- ================================================== -->
+                    <!-- OPTIONAL EXACT DISTANCE -->
+                    <!-- ================================================== -->
 
                     <div style="
-            margin-top:14px;
-            font-size:11px;
-            font-weight:700;
-            color:#64748b;
-            text-transform:uppercase;
-            letter-spacing:.04em;
-        ">
-                      Floor
-                    </div>
-
-                    <div id="homeIndoorSourceFloor" style="
-            margin-top:5px;
-            font-size:13px;
-            color:#334155;
-        "></div>
-
-
-                    <!-- LIFESTYLE AREAS -->
-
-                    <div style="
-            margin-top:14px;
-            font-size:11px;
-            font-weight:700;
-            color:#64748b;
-            text-transform:uppercase;
-            letter-spacing:.04em;
-        ">
-                      Lifestyle Areas
-                    </div>
-
-                    <div id="homeIndoorSourceLifestyleAreas" style="
-            margin-top:5px;
-        "></div>
-
-
-                    <!-- FOOTER -->
-
-                    <div style="
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            gap:10px;
-            margin-top:16px;
-        ">
-
-                      <button type="button" id="homeIndoorSourceDeleteBtn" class="room-mini-btn">
-                        Delete
-                      </button>
-
-                      <button type="button" id="homeIndoorSourceSaveBtn" class="distance-save-btn">
-                        Save
-                      </button>
-
-                    </div>
-
-                  </div>
-
-
-                  <!-- ================================================== -->
-                  <!-- OPTIONAL EXACT DISTANCE -->
-                  <!-- ================================================== -->
-
-                  <div style="
       margin-top:12px;
   ">
 
-                    <div style="
+                      <div style="
         font-size:10px;
         line-height:14px;
 
         color:#64748b;
     ">
 
-                      Know the approximate distance?
+                        Know the approximate distance?
 
-                      <span style="
+                        <span style="
           color:#94a3b8;
       ">
 
-                        Optional
+                          Optional
 
-                      </span>
+                        </span>
 
-                    </div>
+                      </div>
 
 
-                    <input id="outdoorDistanceInput" class="distance-input" placeholder="e.g. 25 m" inputmode="decimal"
-                      style="
+
+
+                      <input id="outdoorDistanceInput" class="distance-input" placeholder="e.g. 25 m"
+                        inputmode="decimal" style="
             margin-top:6px;
 
             width:100%;
             box-sizing:border-box;
         ">
 
-                  </div>
+                    </div>
 
 
-                  <!-- ================================================== -->
-                  <!-- SPATIAL CONFIDENCE -->
-                  <!-- ================================================== -->
+                    <!-- ================================================== -->
+                    <!-- SPATIAL CONFIDENCE -->
+                    <!-- ================================================== -->
 
-                  <div style="
+                    <div style="
       margin-top:14px;
 
       padding:9px 10px;
@@ -47320,7 +47531,7 @@ gap:8px;
       border-radius:7px;
   ">
 
-                    <div style="
+                      <div style="
         font-size:10px;
         line-height:14px;
 
@@ -47329,12 +47540,12 @@ gap:8px;
         color:#475569;
     ">
 
-                      Location confidence
+                        Location confidence
 
-                    </div>
+                      </div>
 
 
-                    <div id="outdoorSpatialConfidence" style="
+                      <div id="outdoorSpatialConfidence" style="
             margin-top:3px;
 
             font-size:11px;
@@ -47343,12 +47554,12 @@ gap:8px;
             color:#64748b;
         ">
 
-                      Approximate location
+                        Approximate location
 
-                    </div>
+                      </div>
 
 
-                    <div id="outdoorDistanceBasis" style="
+                      <div id="outdoorDistanceBasis" style="
             margin-top:2px;
 
             font-size:9px;
@@ -47357,34 +47568,34 @@ gap:8px;
             color:#94a3b8;
         ">
 
-                      User-estimated distance
+                        User-estimated distance
+
+                      </div>
 
                     </div>
 
-                  </div>
 
+                    <!-- ================================================== -->
+                    <!-- LIFESTYLE AREA -->
+                    <!-- ================================================== -->
 
-                  <!-- ================================================== -->
-                  <!-- LIFESTYLE AREA -->
-                  <!-- ================================================== -->
-
-                  <div style="
+                    <div style="
       margin-top:12px;
   ">
 
-                    <div style="
+                      <div style="
         font-size:10px;
         line-height:14px;
 
         color:#64748b;
     ">
 
-                      Closest lifestyle area
+                        Closest lifestyle area
 
-                    </div>
+                      </div>
 
 
-                    <div id="outdoorLinkedZone" style="
+                      <div id="outdoorLinkedZone" style="
             margin-top:4px;
 
             font-size:11px;
@@ -47395,49 +47606,421 @@ gap:8px;
             color:#334155;
         ">
 
-                      No lifestyle area linked
+                        No lifestyle area linked
+
+                      </div>
 
                     </div>
 
-                  </div>
 
+                    <!-- ================================================== -->
+                    <!-- ACTIONS -->
+                    <!-- ================================================== -->
 
-                  <!-- ================================================== -->
-                  <!-- ACTIONS -->
-                  <!-- ================================================== -->
-
-                  <div class="distance-popup-actions" style="
+                    <div class="distance-popup-actions" style="
       display:flex;
 
       gap:8px;
 
       justify-content:space-between;
 
-      margin-top:18px;
+      margin-top:8px;
   ">
 
 
-                    <button type="button" class="room-mini-btn" onclick="deleteSelectedSource()">
+                      <button type="button" class="room-mini-btn" onclick="deleteSelectedSource()">
 
-                      Delete
+                        Delete
 
+                      </button>
+
+
+                      <button type="button" class="distance-save-btn" onclick="saveOutdoorSourceSettings()">
+
+                        Save
+
+                      </button>
+
+
+                    </div>
+
+
+                  </div>
+                </div>
+
+                <!-- ================================================== -->
+                <!-- HOME INDOOR SOURCE POPUP -->
+                <!-- ================================================== -->
+
+                <div id="homeIndoorSourcePopup" tabindex="-1" style="
+        display:none;
+position:fixed;
+width:380px;
+max-width:calc(100vw - 32px);
+max-height:calc(100vh - 32px);
+overflow-y:auto;
+box-sizing:border-box;
+z-index:999999;
+pointer-events:auto;
+background:#fff;
+border:1px solid #d9e3ef;
+border-radius:12px;
+box-shadow:0 18px 50px rgba(15,23,42,.18);
+padding:16px;
+    ">
+
+                  <!-- HEADER -->
+
+                  <div id="homeIndoorSourcePopupHeader" style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+            cursor:grab;
+            user-select:none;
+            touch-action:none;
+        ">
+
+                    <div style="
+                font-size:16px;
+                font-weight:700;
+                color:#0f172a;
+            ">
+                      Indoor Source
+                    </div>
+
+                    <button type="button" id="homeIndoorSourcePopupClose" style="
+                width:28px;
+                height:28px;
+                border:0;
+                background:transparent;
+                font-size:20px;
+                line-height:28px;
+                color:#64748b;
+                cursor:pointer;
+                padding:0;
+            ">
+                      ×
                     </button>
-
-
-                    <button type="button" class="distance-save-btn" onclick="saveOutdoorSourceSettings()">
-
-                      Save
-
-                    </button>
-
 
                   </div>
 
 
+                  <!-- SOURCE SUMMARY -->
+
+                  <div id="homeIndoorSourceSummary" style="
+            margin-top:12px;
+        "></div>
+
+
+                  <!-- OPERATING STATE -->
+
+                  <div style="
+            margin-top:14px;
+            font-size:11px;
+            font-weight:700;
+            color:#64748b;
+            text-transform:uppercase;
+            letter-spacing:.04em;
+        ">
+                    Operating state
+                  </div>
+                  <div id="homeIndoorSourceState" style="
+    display:grid;
+    gap:0;
+    padding:2px 0;
+">
+                    <div class="home-source-state-row">
+                      <label>
+                        <input type="radio" name="homeIndoorSourceState" value="ON">
+                        ON
+                      </label>
+                      <span class="wifi-state-guide">
+                        Router is actively providing wireless connectivity.
+                      </span>
+                    </div>
+
+                    <div class="home-source-state-row">
+                      <label>
+                        <input type="radio" name="homeIndoorSourceState" value="OFF">
+                        OFF
+                      </label>
+                      <span class="wifi-state-guide">
+                        Router is switched off and not transmitting.
+                      </span>
+                    </div>
+
+                    <div class="home-source-state-row">
+                      <label>
+                        <input type="radio" name="homeIndoorSourceState" value="STANDBY">
+                        STANDBY
+                      </label>
+                      <span class="wifi-state-guide">
+                        Reduced activity; some wireless functions may remain active.
+                      </span>
+                    </div>
+
+                    <div class="home-source-state-row">
+                      <label>
+                        <input type="radio" name="homeIndoorSourceState" value="INTERMITTENT">
+                        INTERMITTENT
+                      </label>
+                      <span class="wifi-state-guide">
+                        Wireless transmission activity varies over time.
+                      </span>
+                    </div>
+
+                    <div class="home-source-state-row">
+                      <label>
+                        <input type="radio" name="homeIndoorSourceState" value="UNKNOWN">
+                        UNKNOWN
+                      </label>
+                      <span class="wifi-state-guide">
+                        Operating state is not known.
+                      </span>
+                    </div>
+
+                  </div>
+
+                  <style>
+                    .home-source-state-row {
+                      display: grid;
+                      grid-template-columns: 125px minmax(0, 1fr);
+                      align-items: center;
+                      gap: 5px;
+                      padding: 4px 8px;
+                      border-bottom: 1px solid #e8edf3;
+                    }
+
+                    .home-source-state-row:last-child {
+                      border-bottom: none;
+                    }
+
+                    .home-source-state-row label {
+                      display: flex;
+                      align-items: center;
+                      gap: 7px;
+                      font-size: 13px;
+                      color: #334155;
+                      white-space: nowrap;
+                    }
+
+                    .home-source-state-row .wifi-state-guide {
+                      font-size: 11px;
+                      line-height: 1.35;
+                      color: #64748b;
+                    }
+                  </style>
+
+                  <!-- WIFI-SPECIFIC INFORMATION -->
+
+                  <div id="homeWifiEmissionInfo" style="display:none;">
+
+                    <div style="
+        margin-top:12px;
+        padding:10px;
+        background:#f0f7ff;
+        border:1px solid #dbeafe;
+        border-radius:8px;
+        font-size:12px;
+        line-height:1.5;
+        color:#475569;
+    ">
+
+
+                      <div style="
+        margin-top:8px;
+        font-size:11px;
+        font-weight:700;
+        color:#64748b;
+        text-transform:uppercase;
+        letter-spacing:.04em;
+    ">
+                        Device information
+                      </div>
+
+                      <label style="
+        display:block;
+        margin-top:8px;
+        font-size:12px;
+        color:#475569;
+    ">
+                        Manufacturer / Brand
+                        <input type="text" id="homeWifiManufacturer" maxlength="120" placeholder="e.g. TP-Link" style="
+                display:block;
+                width:100%;
+                box-sizing:border-box;
+                margin-top:5px;
+                padding:8px;
+                border:1px solid #d9e3ef;
+                border-radius:6px;
+                font-size:13px;
+            ">
+                      </label>
+
+                      <label style="
+        display:block;
+        margin-top:10px;
+        font-size:12px;
+        color:#475569;
+    ">
+                        Model
+                        <input type="text" id="homeWifiModel" maxlength="120" placeholder="e.g. Archer AX55" style="
+                display:block;
+                width:100%;
+                box-sizing:border-box;
+                margin-top:5px;
+                padding:8px;
+                border:1px solid #d9e3ef;
+                border-radius:6px;
+                font-size:13px;
+            ">
+                      </label>
+
+                      <div style="
+        margin-top:6px;
+        font-size:11px;
+        line-height:1.4;
+        color:#94a3b8;
+    ">
+                        Optional. This information can help identify the router's wireless configuration.
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                  <!-- FLOOR -->
+
+                  <div style="
+            margin-top:9px;
+            font-size:11px;
+            font-weight:700;
+            color:#64748b;
+            text-transform:uppercase;
+            letter-spacing:.04em;
+        ">
+                    Floor
+                  </div>
+
+                  <div id="homeIndoorSourceFloor" style="
+            margin-top:5px;
+            font-size:13px;
+            color:#334155;
+        "></div>
+
+                  <!-- SOURCE HEIGHT -->
+                  <div style="
+    margin-top:9px;
+    font-size:11px;
+    font-weight:700;
+    color:#64748b;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+">
+                    Source Height
+                  </div>
+
+                  <div style="
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:6px;
+">
+                    <input type="number" id="homeIndoorSourceHeight" min="0" step="0.01" placeholder="e.g. 1.20"
+                      inputmode="decimal" style="
+            width:100%;
+            box-sizing:border-box;
+            padding:8px;
+            border:1px solid #d9e3ef;
+            border-radius:6px;
+            font-size:13px;
+            color:#334155;
+        ">
+
+                    <span id="homeIndoorSourceHeightUnit" style="
+            font-size:12px;
+            color:#64748b;
+        ">m</span>
+                  </div>
+
+                  <!-- SOURCE HEIGHT SUGGESTION -->
+                  <div id="homeIndoorSourceHeightSuggestion" style="
+    margin-top:10px;
+    padding:10px;
+    background:#fffbeb;
+    border:1px solid #f1dfb5;
+    border-radius:8px;
+">
+                    <div style="
+        display:flex;
+        align-items:center;
+        gap:6px;
+        font-size:11px;
+        font-weight:700;
+        color:#946b16;
+        text-transform:uppercase;
+    ">
+                      ⚠ SUGGESTED: Enter actual height
+                    </div>
+
+                    <div style="
+        margin-top:6px;
+        font-size:12px;
+        line-height:1.5;
+        color:#78633b;
+    ">
+                      Please enter the approximate height of this source above the floor.
+                      This helps us calculate its spatial relationship with your Lifestyle Areas.
+                    </div>
+                  </div>
+
+
+                  <!-- LIFESTYLE AREAS -->
+
+                  <div style="
+            margin-top:14px;
+            font-size:11px;
+            font-weight:700;
+            color:#64748b;
+            text-transform:uppercase;
+            letter-spacing:.04em;
+        ">
+                    Lifestyle Areas
+                  </div>
+
+                  <div id="homeIndoorSourceLifestyleAreas" style="
+            margin-top:5px;
+        "></div>
+
+
+                  <!-- FOOTER -->
+
+                  <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+            margin-top:16px;
+        ">
+
+                    <button type="button" id="homeIndoorSourceDeleteBtn" class="room-mini-btn">
+                      Delete
+                    </button>
+
+                    <button type="button" id="homeIndoorSourceSaveBtn" class="distance-save-btn">
+                      Save
+                    </button>
+
+                  </div>
+
+
+
+
+
                 </div>
-
-
               </div>
+
 
 
               <!-- HOME GUIDED MEASUREMENT — RIGHT PANEL -->
