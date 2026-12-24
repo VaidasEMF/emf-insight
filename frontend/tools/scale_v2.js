@@ -116,7 +116,11 @@ function openScalePopup() {
         backdropFilter: "none",
         WebkitBackdropFilter: "none",
         margin: "0",
-        transform: "none"
+        top: "50%",
+        left: "50%",
+        right: "auto",
+        bottom: "auto",
+        transform: "translate(-50%, -50%)"
     });
 
 
@@ -203,53 +207,12 @@ function openScalePopup() {
         scaleCard.dataset.scaleEventsBound = "true";
     }
 
-    const points = pendingScalePoints;
-    const canvas = window.canvas;
-    const rect = canvas?.getBoundingClientRect();
-
-    if (rect && points?.length >= 2) {
-        const p1 = points[0];
-        const p2 = points[1];
-
-        // Convert canvas coordinates to viewport coordinates.
-        const scaleX = rect.width / (canvas.width || rect.width);
-        const scaleY = rect.height / (canvas.height || rect.height);
-
-        const x1 = rect.left + p1.x * scaleX;
-        const y1 = rect.top + p1.y * scaleY;
-        const x2 = rect.left + p2.x * scaleX;
-        const y2 = rect.top + p2.y * scaleY;
-
-        const margin = 16;
-        const gap = 10;
-        const cardWidth = scaleCard.offsetWidth || 360;
-        const cardHeight = scaleCard.offsetHeight || 400;
-
-        // Prefer the right side of the selected line.
-        let left = Math.max(x1, x2) + gap;
-
-        if (left + cardWidth > window.innerWidth - margin) {
-            left = Math.min(x1, x2) - cardWidth - gap;
-        }
-
-        left = Math.max(
-            margin,
-            Math.min(left, window.innerWidth - cardWidth - margin)
-        );
-
-        const top = Math.max(
-            270,
-            Math.min(
-                Math.min(y1, y2),
-                window.innerHeight - cardHeight - margin
-            )
-        );
-
-        scaleCard.style.left = `${left}px`;
-        scaleCard.style.top = `${top}px`;
-        scaleCard.style.right = "auto";
-        scaleCard.style.bottom = "auto";
-    }
+    // Keep the scale popup centered in the viewport.
+    scaleCard.style.left = "50%";
+    scaleCard.style.top = "50%";
+    scaleCard.style.right = "auto";
+    scaleCard.style.bottom = "auto";
+    scaleCard.style.transform = "translate(-50%, -50%)";
 
     setTimeout(() => {
         input?.focus();
@@ -366,17 +329,24 @@ if (!window.scalePopupKeyboardBound) {
 
     document.addEventListener("keydown", function (event) {
         const modal = document.getElementById("scaleModal");
+        const guidance = document.getElementById("scaleGuidance");
 
-        if (!modal || getComputedStyle(modal).display === "none") {
-            return;
-        }
+        const modalVisible =
+            modal && getComputedStyle(modal).display !== "none";
+
+        const guidanceVisible =
+            guidance && getComputedStyle(guidance).display !== "none";
 
         if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            closeScalePopup();
+            if (modalVisible || guidanceVisible || window.scaleTool?.active) {
+                event.preventDefault();
+                event.stopPropagation();
+                closeScalePopup();
+            }
             return;
         }
+
+        if (!modalVisible) return;
 
         if (event.key === "Enter") {
             const input = document.getElementById("scaleDistanceInput");
@@ -2553,6 +2523,36 @@ function showUnitsSelector() {
     }
 
 
+    // ==================================================
+    // KEYBOARD SUPPORT
+    // ==================================================
+
+    modal.tabIndex = -1;
+
+    modal.onkeydown = (event) => {
+
+        // ENTER = CONTINUE
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+            confirmButton.click();
+
+            return;
+        }
+
+        // ESC = CANCEL
+        if (event.key === "Escape") {
+
+            event.preventDefault();
+
+            modal.remove();
+        }
+    };
+
+    modal.focus();
+
+
     confirmButton.onclick =
         async () => {
 
@@ -3137,61 +3137,40 @@ function showScaleGuidance(
         `;
     }
 
-    // ==================================================
-    // SHOW — POSITION BELOW TO DO
-    // ==================================================
-
-    const todoHeading = Array.from(
-        document.querySelectorAll("body *")
-    ).find(el =>
-        el.children.length === 0 &&
-        el.textContent.trim() ===
-        "What would you like to do next?"
-    );
+    // SHOW — POSITION BELOW WORKSPACE HEADER
 
     guidance.style.position = "fixed";
-    guidance.style.zIndex = "1000";
+    guidance.style.zIndex = "2147483002";
     guidance.style.display = "block";
-    guidance.style.width = "";
-    guidance.style.maxWidth = "";
+    guidance.style.width = "min(400px, calc(100vw - 32px))";
+    guidance.style.maxWidth = "400px";
 
-    if (todoHeading) {
-        const card =
-            todoHeading.closest(
-                ".next-step-card, .next-step-panel, .todo-card"
-            ) || todoHeading.parentElement;
+    const canvasWrap = document.getElementById("canvasWrap");
+    const workspaceRect = canvasWrap?.getBoundingClientRect();
 
-        const rect = card.getBoundingClientRect();
+    const popupWidth = guidance.offsetWidth;
+    const popupHeight = guidance.offsetHeight;
+    const gap = 12;
 
-        const sidebar = document.querySelector(
-            "#businessPlanActions"
-        );
-
-        const sidebarRight = sidebar
-            ? sidebar.getBoundingClientRect().right
-            : 308;
-
-        const gap = 12;
-        const popupWidth = guidance.offsetWidth;
-        const popupHeight = guidance.offsetHeight;
-
-        // Never place the popup over the left sidebar.
-        const minLeft = sidebarRight + gap;
-        const maxLeft = window.innerWidth - popupWidth - gap;
-
-        // Align with the To Do card, clamped to workspace.
+    if (workspaceRect) {
         const left = Math.max(
-            minLeft,
-            Math.min(rect.left, maxLeft)
+            gap,
+            Math.min(
+                workspaceRect.left + (workspaceRect.width - popupWidth) / 2,
+                window.innerWidth - popupWidth - gap
+            )
         );
 
-        const top = Math.min(
-            rect.bottom + gap,
-            window.innerHeight - popupHeight - gap
+        const top = Math.max(
+            gap,
+            Math.min(
+                workspaceRect.top + 12,
+                window.innerHeight - popupHeight - gap
+            )
         );
 
         guidance.style.left = `${left}px`;
-        guidance.style.top = `${Math.max(gap, top)}px`;
+        guidance.style.top = `${top}px`;
     }
 }
 
@@ -3308,16 +3287,16 @@ function startScaleTool() {
     }
 
 
-      // ==================================================
-  // BUTTON — PRESERVE FULL CONTENT
-  // ==================================================
+    // ==================================================
+    // BUTTON — PRESERVE FULL CONTENT
+    // ==================================================
 
-  const btn =
-      document.getElementById("btnScale");
+    const btn =
+        document.getElementById("btnScale");
 
-  if (btn) {
-      if (!btn.querySelector(".workflow-action-icon")) {
-          btn.innerHTML = `
+    if (btn) {
+        if (!btn.querySelector(".workflow-action-icon")) {
+            btn.innerHTML = `
               <div class="workflow-action-icon">📏</div>
               <div class="workflow-action-content">
                   <div class="workflow-action-title">Set Scale</div>
@@ -3326,15 +3305,15 @@ function startScaleTool() {
                   </div>
               </div>
           `;
-      }
+        }
 
-      btn.style.outline = "none";
-      btn.style.outlineOffset = "";
-      btn.style.background = "";
-      btn.style.color = "";
+        btn.style.outline = "none";
+        btn.style.outlineOffset = "";
+        btn.style.background = "";
+        btn.style.color = "";
 
-      btn.classList.add("workflow-next-action");
-  }
+        btn.classList.add("workflow-next-action");
+    }
 
 
     // ==================================================

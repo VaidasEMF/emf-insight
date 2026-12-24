@@ -1000,6 +1000,8 @@ function loadFloorImage(floor) {
 
         if (isActiveFloor()) {
 
+            window.updateHomeLocks?.();
+
             window.planImage = img;
             planImage = img;
 
@@ -1021,6 +1023,8 @@ function loadFloorImage(floor) {
         floor.image = null;
 
         if (isActiveFloor()) {
+
+            window.updateHomeLocks?.();
 
             window.planImage = null;
             planImage = null;
@@ -6203,6 +6207,7 @@ function confirmRenameFloor() {
     updateProjectHeader?.();
 }
 
+
 function openNewFloorPopup() {
 
     const popup =
@@ -6210,8 +6215,11 @@ function openNewFloorPopup() {
             "floorPopup"
         );
 
-    popup.style.display =
-        "flex";
+    if (popup.parentElement !== document.body) {
+        document.body.appendChild(popup);
+    }
+
+    popup.style.display = "flex";
 
     const input =
         document.getElementById(

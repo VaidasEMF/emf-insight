@@ -184,19 +184,23 @@ function openRoomModal(room) {
     ).value =
         room.name || "";
 
-    document.getElementById(
-        "modalRoomDescription"
-    ).value =
-        room.description || "";
+    const modal = document.getElementById("roomModal");
 
-    document.getElementById(
-        "roomModal"
-    ).style.display =
-        "flex";
+    modal.style.display = "flex";
 
-    document.getElementById(
-        "modalRoomName"
-    ).select();
+    modal.onkeydown = function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            saveRoomModal();
+        }
+
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closeRoomModal();
+        }
+    };
+
+    document.getElementById("modalRoomName").select();
 }
 
 

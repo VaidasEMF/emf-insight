@@ -3513,23 +3513,14 @@
     }
 
     #homeWorkflowBar {
-
       display: flex;
-
       flex-direction: row;
-
       align-items: center;
-
-      gap: 10px;
-
+      gap: 7px;
       width: 100%;
-
       overflow-x: auto;
-
       white-space: nowrap;
-
-      padding: 12px 16px;
-
+      padding: 5px 16px;
       box-sizing: border-box;
     }
 
@@ -3543,7 +3534,7 @@
 
       align-items: center !important;
 
-      gap: 8px;
+      gap: 6px;
 
       flex-shrink: 0;
     }
@@ -3552,7 +3543,7 @@
 
     #homeWorkflowBar .workflow-line {
 
-      width: 32px;
+      width: 24px;
 
       height: 1px;
 
@@ -3678,9 +3669,9 @@
 
     .workflow-dot {
 
-      width: 28px;
+      width: 24px;
 
-      height: 28px;
+      height: 24px;
 
       border-radius: 999px;
 
@@ -3692,7 +3683,7 @@
 
       justify-content: center;
 
-      font-size: 13px;
+      font-size: 12px;
 
       font-weight: 700;
 
@@ -14482,6 +14473,99 @@
 
     }
 
+    /* NEW ROOM — EMF INSIGHT MODAL */
+
+    #roomModal {
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    #roomModal .new-room-modal-card {
+      width: 420px;
+      max-width: calc(100vw - 36px);
+      box-sizing: border-box;
+      padding: 24px 24px 18px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid #e5eaf2;
+      box-shadow: 0 20px 55px rgba(15, 35, 65, 0.18);
+    }
+
+    #roomModal .new-room-modal-card .room-modal-title {
+      margin: 0 0 26px;
+      color: #17365f;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    #roomModal .new-room-modal-card .room-code-block {
+      margin-bottom: 24px;
+    }
+
+    #roomModal .new-room-modal-card .room-code-label {
+      color: #64748b;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    #roomModal .new-room-modal-card .room-code-value {
+      color: #17365f;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    #roomModal .new-room-modal-card label {
+      display: block;
+      margin: 0 0 5px;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    #roomModal .new-room-modal-card .room-help-text {
+      margin: 0 0 12px;
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    #roomModal .new-room-modal-card input {
+      display: block;
+      width: 100%;
+      height: 48px;
+      box-sizing: border-box;
+      padding: 0 14px;
+      margin: 0 0 20px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #roomModal .new-room-modal-card input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+
+    #roomModal .new-room-modal-card .room-save-btn {
+      min-height: 48px;
+      margin: 0;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    #roomModal .new-room-modal-card .room-skip-btn {
+      margin-top: 17px;
+      padding: 5px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
     /* ==================================================
    MEASUREMENT POPUP — COMPACT
    ================================================== */
@@ -14903,79 +14987,143 @@
     }
 
     /* ==================================================
-   NEW FLOOR — COMPACT STANDARD
+   NEW FLOOR — EMF INSIGHT MODAL
    Only New Floor popup.
-   Does NOT affect Scale / Rename / Delete.
    ================================================== */
 
-    #floorPopup .new-floor-modal-card {
-
-      width:
-        360px !important;
-
-      max-width:
-        calc(100vw - 32px) !important;
-
-      box-sizing:
-        border-box;
-
-      padding:
-        18px 20px 16px !important;
-
-      border-radius:
-        16px;
+    #floorPopup {
+      background: rgba(15, 35, 65, 0.18) !important;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
     }
 
+    #floorPopup .new-floor-modal-card {
+      width: 420px !important;
+      max-width: calc(100vw - 36px) !important;
+      box-sizing: border-box;
+
+      padding: 32px 32px 26px !important;
+
+      border-radius: 18px !important;
+      background: #ffffff;
+      border: 1px solid #e5eaf2;
+
+      box-shadow: 0 20px 55px rgba(15, 35, 65, 0.18);
+    }
+
+    /* TITLE */
 
     #floorPopup .new-floor-modal-card .room-modal-title {
+      margin: 0 0 30px !important;
 
-      margin:
-        0 0 16px;
-
-      font-size:
-        20px;
-
-      line-height:
-        1.2;
+      color: #17365f;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: left;
     }
 
+    /* LABEL */
+
+    #floorPopup .new-floor-modal-card label {
+      margin: 0 0 5px;
+    }
+
+    #floorPopup .new-floor-modal-card .room-help-text {
+      margin: 0 0 12px;
+    }
+
+
+
+    /* FLOOR NAME INPUT */
 
     #floorPopup .new-floor-modal-card input {
+      display: block;
 
-      width:
-        100%;
+      width: 100%;
+      height: 48px;
 
-      height:
-        44px;
+      box-sizing: border-box;
+      padding: 0 14px;
+      margin: 0 0 18px;
 
-      box-sizing:
-        border-box;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
 
-      padding:
-        10px 12px;
+      background: #ffffff;
+      color: #1e293b;
+
+      font-size: 14px;
+      outline: none;
+
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
+    #floorPopup .new-floor-modal-card input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+
+    /* CREATE FLOOR BUTTON */
+
+    #floorPopup .new-floor-modal-card .room-save-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      width: 100%;
+      min-height: 48px;
+
+      margin: 0;
+      padding: 12px 16px;
+
+      border: none;
+      border-radius: 9px;
+
+      background: #2563eb;
+      color: #ffffff;
+
+      font-size: 14px;
+      font-weight: 650;
+
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    #floorPopup .new-floor-modal-card .room-save-btn:hover {
+      background: #1d4ed8;
+    }
+
+    /* CANCEL */
+
+    #floorPopup .new-floor-modal-card .room-skip-btn {
+      margin-top: 17px;
+      padding: 5px;
+
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+
+      cursor: pointer;
+    }
+
+    #floorPopup .new-floor-modal-card .room-skip-btn:hover {
+      color: #2563eb;
+    }
+
+    /* DESCRIPTION REMOVED */
 
     #floorPopup .new-floor-modal-card textarea {
-
-      width:
-        100%;
-
-      height:
-        70px;
-
-      min-height:
-        70px;
-
-      box-sizing:
-        border-box;
-
-      padding:
-        9px 11px;
+      display: none !important;
     }
 
-    #roomZonesPopup {
-      transform: none !important;
+    /* NEW FLOOR — BACKGROUND FOCUS */
+
+    #floorPopup {
+      background: rgba(15, 35, 65, 0.18) !important;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
     }
 
     /* ==================================================
@@ -24361,6 +24509,11 @@
     body.home-settings-open #homeEmptyPlanState,
     body.home-settings-open .project-meta,
     body.home-settings-open .business-workspace-body {
+      display: none !important;
+    }
+
+    body:has(#userAccountBtn.menu-open) #homeCurrentFloorCard,
+    body:has(#userAccountBtn.menu-open) #homeFloorHeaderControl {
       display: none !important;
     }
 
@@ -36569,7 +36722,7 @@
     /* ENVIRONMENT – UNIFIED PARENT CARD */
 
     .environment-section-card {
-      display: block !important;
+      display: block;
       box-sizing: border-box;
       margin: 6px 0 5px !important;
       padding: 10px !important;
@@ -39277,7 +39430,7 @@ flex:0 0 350px;
                 <div style="
     display:flex;
     align-items:center;
-    justify-content:space-between;
+    justify-content:flex-start;
     gap:6px;
 ">
 
@@ -46835,7 +46988,7 @@ gap:8px;
                   <div class="room-modal-card floor-modal-card new-floor-modal-card">
 
                     <h2 class="room-modal-title">
-                      🏢 New Floor
+                      New Floor
                     </h2>
 
                     <label>
@@ -46847,12 +47000,6 @@ gap:8px;
                     </div>
 
                     <input id="floorNameInput" placeholder="Floor 2" />
-
-                    <label>
-                      Description (optional)
-                    </label>
-
-                    <textarea id="floorDescriptionInput"></textarea>
 
                     <button class="room-save-btn" onclick="addFloor()">
                       Create Floor
@@ -48649,27 +48796,23 @@ padding:16px;
 
   <script src="js/events.js"></script>
 
-
   <div id="roomModal" class="room-modal" style="display:none;">
 
-    <div class="room-modal-card">
+    <div class="room-modal-card new-room-modal-card">
 
       <h2 class="room-modal-title">
-        🏠 New Room
+        New Room
       </h2>
 
       <div class="room-code-block">
-
         <div class="room-code-label">
           Room Code
         </div>
 
-        <div class="room-code-value" id="modalRoomCodeLabel">
-        </div>
-
+        <div class="room-code-value" id="modalRoomCodeLabel"></div>
       </div>
 
-      <label>
+      <label for="modalRoomName">
         Room Name
       </label>
 
@@ -48679,23 +48822,12 @@ padding:16px;
 
       <input id="modalRoomName" placeholder="Bedroom, Kitchen, Office..." />
 
-      <label>
-        Description (optional)
-      </label>
-
-      <textarea id="modalRoomDescription">
-      </textarea>
-
-      <button class="room-save-btn" onclick="saveRoomModal()">
-
-        Save Room
-
+      <button class="room-save-btn" type="button" onclick="saveRoomModal()">
+        Create Room
       </button>
 
       <div class="room-skip-btn" onclick="closeRoomModal()">
-
-        Skip for now
-
+        Cancel
       </div>
 
     </div>
@@ -52906,12 +53038,6 @@ gap:16px;
 
       document.getElementById(
         "modalRoomName"
-      ).value;
-
-    selectedRoom.description =
-
-      document.getElementById(
-        "modalRoomDescription"
       ).value;
 
     closeRoomModal();

@@ -162,8 +162,18 @@ function updateHomeWorkflow() {
         project.floors?.[
         floorIndex
         ];
-
     if (!floor) {
+
+        if (window.AppMode?.current === "home") {
+
+            const lifestyleBlock = document.getElementById(
+                "homeLifestyleSection"
+            );
+
+            lifestyleBlock?.classList.add("workflow-locked");
+            lifestyleBlock?.classList.remove("workflow-unlocked");
+        }
+
         return;
     }
 
@@ -809,6 +819,11 @@ function updateNextStepCard() {
     const el = document.getElementById("workflowNextStep");
     if (!el) return;
 
+    // Recommended Next Step is exclusive to Business Survey.
+    if (window.AppMode?.current !== "business") {
+        el.style.display = "none";
+        return;
+    }
 
     // --------------------------------------------------
     // TO DO CARD — COLLAPSE STATE
@@ -7239,37 +7254,6 @@ function updateHomeSidebarStatus() {
                 : "No lifestyle areas added";
     }
 
-    // ==================================================
-    // SOURCES
-    // ==================================================
-
-    const sourceStatus =
-        document.getElementById(
-            "sourceStatus"
-        );
-
-    if (sourceStatus) {
-
-        sourceStatus.innerText =
-
-            sourceCount > 0
-
-                ? `✓ ${sourceCount} sources added`
-
-                : "No sources added";
-    }
-
-    console.log(
-        "HOME SIDEBAR STATE",
-        {
-            hasPlan,
-            hasScale,
-            scaleConfirmed:
-                floor.scaleConfirmed,
-            currentScale:
-                floor.currentScale
-        }
-    );
 }
 
 
@@ -7278,12 +7262,43 @@ function updateHomeLocks() {
     const floor =
         getCurrentFloor?.();
 
+    // No active Home Project or floor: lock Home Wellness sections.
     if (!floor) {
+
+        if (window.AppMode?.current === "home") {
+
+            const lifestyleBlock = document.getElementById(
+                "homeLifestyleSection"
+            );
+
+            const sourcesBlock = document.getElementById(
+                "homeSourcesSection"
+            );
+
+            const outdoorSources = document.getElementById(
+                "outdoorSourcesBlock"
+            );
+
+            const insightsBlock = document.getElementById(
+                "insightsBlock"
+            );
+
+            [
+                lifestyleBlock,
+                sourcesBlock,
+                outdoorSources,
+                insightsBlock
+            ].forEach(element => {
+                element?.classList.add("workflow-locked");
+                element?.classList.remove("workflow-unlocked");
+            });
+        }
+
         return;
     }
 
-    const hasScale =
-        !!floor?.scaleConfirmed;
+    const hasPlan =
+        !!floor?.image;
 
     const hasSources =
         Array.isArray(floor?.sources) &&
@@ -7293,7 +7308,7 @@ function updateHomeLocks() {
         floor: floor.name,
         scaleConfirmed: floor.scaleConfirmed,
         currentScale: floor.currentScale,
-        hasScale
+        hasPlan
     });
 
     // ==================================================
@@ -7374,7 +7389,7 @@ function updateHomeLocks() {
     // Scale → Lifestyle Areas
     // ==================================================
 
-    if (hasScale) {
+    if (hasPlan) {
 
         lifestyleBlock?.classList.remove(
             "workflow-locked"
